@@ -963,7 +963,8 @@
         alertBox.style.display = (profile.role === 'owner' && adminAlerts > 0) ? 'block' : 'none';
         document.getElementById('pendingAlertCount').innerText = adminAlerts;
       }
-      if(document.getElementById('admMem      if(document.getElementById('admMemMini')) document.getElementById('admMemMini').innerText = pendingMembers ? '('+pendingMembers+')' : '';
+            if(document.getElementById('admMemMini')) document.getElementById('admMemMini').innerText = pendingMembers ? '('+pendingMembers+')' : '';
+      
       if(document.getElementById('admRepMini')) document.getElementById('admRepMini').innerText = supportCount ? '('+supportCount+')' : '';
     }
 
