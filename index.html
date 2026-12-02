@@ -2301,11 +2301,8 @@
       } else if(channel === 'copy'){
         if(navigator.clipboard) navigator.clipboard.writeText(currentShareData.url);
         document.getElementById('copyShareBtnText').innerText = 'Copied Link!';
-            } else if(channel === 'email'){
-        window.location.href = 'mailto:?subject=' + encodeURIComponent(currentShareData.title) + '&body=' + t;
-      } else if(channel === 'copy'){
-        if(navigator.clipboard) navigator.clipboard.writeText(currentShareData.url);
-        document.getElementById('copyShareBtnText').innerText = 'Copied Link!';
+  
+        
       } else if(channel === 'native'){
         if(navigator.share){
           navigator.share({ title: currentShareData.title, text: currentShareData.text, url: currentShareData.url }).catch(function(){});
