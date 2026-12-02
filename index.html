@@ -1704,7 +1704,7 @@
       });
       document.getElementById('itemPrice').innerText = '$' + item.price;
       var origEl = document.getElementById('itemOrigPrice');
-          if(item.orig_price && item.orig_price > item.price){ origEl.innerText = '$' + item.orig_price; origEl.style.display = 'inline'; } else { origEl.style.display = 'none'; }
+            if(item.orig_price && item.orig_price > item.price){ origEl.innerText = '$' + item.orig_price; origEl.style.display = 'inline'; } else { origEl.style.display = 'none'; }
       document.getElementById('itemTitle').innerText = item.title;
       document.getElementById('itemMeta').innerText = getDaysListedText(item) + ' • ' + (item.condition || 'Like New') + (item.shipping ? ' • Shipping Available' : ' • Local Pickup (Tempe, AZ)');
       document.getElementById('itemDesc').innerText = item.desc || 'Verified listing.';
