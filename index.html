@@ -1516,14 +1516,16 @@
         img.onload = async function(){
           var canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 240;
           canvas.getContext('2d').drawImage(img, 0, 0, 240, 240);
-                    if(db) await db.from('members').update({ avatar: url }).eq('id', adminEditingMemberId);
+          var url = canvas.toDataURL('image/jpeg', 0.85);
+          if(db) await db.from('members').update({ avatar: url }).eq('id', adminEditingMemberId);
           await loadMembers();
           alert('Member photo updated!');
         };
         img.src = e.target.result;
       };
       r.readAsDataURL(inp.files[0]);
-    }
+      }
+      
 
     function handleAdminTargetCover(inp){
       if(profile.role !== 'owner' || !adminEditingMemberId || !inp.files || !inp.files[0]) return;
