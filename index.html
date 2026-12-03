@@ -1756,7 +1756,9 @@
         return isSameOwner(x.seller, dispName);
       });
                   var isAdm = (name === 'Admin' || name === (homeAppearance.hero_title || 'Admin'));
-      var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (mem ? (parseInt(mem.sold_count || 0, 10)) : 0);
+            var foundMem = (Array.isArray(membersList) ? membersList : []).find(function(m){ return isSameOwner(m.name, name); });
+      var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (foundMem ? (parseInt(foundMem.sold_count || 0, 10)) : 0);
+      
       
       document.getElementById('mpSubStats').innerText = memberItems.length + ' Active • ' + soldTotal + ' Sold • ' + followerCount + ' Followers';
       
