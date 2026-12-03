@@ -762,42 +762,27 @@
         <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
       </div>
       <div class="chat-box" id="memberSupportThread" style="height:170px;"></div>
-      <form onsubmit="sendMemberSupportMsg(event)">
-        <div class="form-group">
-          <label>Topic</label>
-          <select id="supportTopic">
-            <option value="General Question">General Question</option>
-            <option value="Report Listing / Spam">Report Listing / Spam</option>
-            <option value="Account Approval">Account Approval</option>
-          </select>
+          <!-- Main Hamburger Menu Modal -->
+    <div class="modal-overlay" id="menuModal">
+      <div class="modal-box">
+        <div class="modal-nav-bar">
+          <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <span style="font-size:14px;font-weight:900;">Marketplace Menu</span>
+          <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
         </div>
-        <div class="form-group"><label>Message</label><input type="text" id="supportMsgInput" required placeholder="Write directly to Admin..."></div>
-        <button type="submit" class="btn-submit">Send to Admin</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Main Hamburger Menu Modal -->
-  <div class="modal-overlay" id="menuModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Marketplace Menu</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
+        <div id="founderPendingAlert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:11px;font-weight:700;">
+          <i class="fa-solid fa-bell"></i> Admin Alert: <span id="pendingAlertCount">0</span> pending approvals or reports
+        </div>
+        <div class="menu-row" onclick="openMyProfileHub()"><i class="fa-solid fa-circle-user" style="color:#0284c7;width:20px;"></i> My Profile &amp; Hub</div>
+        <div class="menu-row" onclick="openGroupChat()"><i class="fa-solid fa-comments" style="color:#0284c7;width:20px;"></i> Group Chat</div>
+        <div class="menu-row" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;width:20px;"></i> Members Directory</div>
+        <div class="menu-row" onclick="openM('savedModal')"><i class="fa-solid fa-heart" style="color:#ef4444;width:20px;"></i> Saved Items</div>
+        <div class="menu-row" onclick="openContactAdmin()"><i class="fa-solid fa-headset" style="color:#16a34a;width:20px;"></i> Contact Admin</div>
+        <div class="menu-row" onclick="openM('authModal')"><i class="fa-solid fa-user-plus" style="color:#4f46e5;width:20px;"></i> Join / Membership</div>
+        <div class="menu-row" id="adminMenuBtn" style="display:none;color:#dc2626;" onclick="openAdminMasterHub('home')"><i class="fa-solid fa-shield-halved" style="width:20px;"></i> Admin Control Center</div>
       </div>
-      <div id="founderPendingAlert" style="display:none;background:#fee2e2;border:1px solid #dc2626;color:#991b1b;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px;cursor:pointer;" onclick="openAdminMasterHub('members')">
-        <i class="fa-solid fa-bell"></i> Admin Alert: <span id="pendingAlertCount">0</span> pending approvals or reports!
-      </div>
-      <div class="menu-row" onclick="openMyProfileHub()"><i class="fa-solid fa-circle-user" style="color:#0284c7;width:20px;"></i> My Profile & Notifications <span class="inline-badge" id="menuNotifBadge">0</span></div>
-      <div class="menu-row" onclick="openGroupChat()"><i class="fa-solid fa-comments" style="color:#0284c7;width:20px;"></i> Community Group Chat <span class="inline-badge" id="menuChatBadge">0</span></div>
-      <div class="menu-row" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;width:20px;"></i> Members & 1-on-1 Chats</div>
-      <div class="menu-row" onclick="openM('savedModal')"><i class="fa-solid fa-heart" style="color:#ef4444;width:20px;"></i> Saved Items <span class="inline-badge" id="menuSavedBadge">0</span></div>
-      <div class="menu-row" onclick="openContactAdmin()"><i class="fa-solid fa-headset" style="color:#16a34a;width:20px;"></i> Contact Admin / Report</div>
-      <div class="menu-row" onclick="openM('authModal')"><i class="fa-solid fa-user-plus" style="color:#f59e0b;width:20px;"></i> Join / Admin PIN Login</div>
-      <div class="menu-row" id="adminMenuBtn" style="display:none;color:#dc2626;" onclick="openAdminMasterHub('home')"><i class="fa-solid fa-shield-halved" style="width:20px;"></i> Admin Control Center <span class="inline-badge" id="menuAdminBadge">0</span></div>
-          </div>
     </div>
-
+      
     <!-- Share Sheet Modal -->
       
   <!-- Share Sheet Modal -->
