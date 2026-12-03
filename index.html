@@ -1755,7 +1755,9 @@
         if(isAdminCard) return isSameOwner(x.seller, 'Admin');
         return isSameOwner(x.seller, dispName);
       });
-            var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (mem ? (parseInt(mem.sold_count || 0, 10)) : 0);
+                  var isAdm = (name === 'Admin' || name === (homeAppearance.hero_title || 'Admin'));
+      var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (mem ? (parseInt(mem.sold_count || 0, 10)) : 0);
+      
       document.getElementById('mpSubStats').innerText = memberItems.length + ' Active • ' + soldTotal + ' Sold • ' + followerCount + ' Followers';
       
 
