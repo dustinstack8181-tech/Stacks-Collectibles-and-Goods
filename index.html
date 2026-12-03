@@ -1755,7 +1755,9 @@
         if(isAdminCard) return isSameOwner(x.seller, 'Admin');
         return isSameOwner(x.seller, dispName);
       });
-      document.getElementById('mpSubStats').innerText = memberItems.length + ' Listings • ' + followerCount + ' Followers';
+            var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (mem ? (parseInt(mem.sold_count || 0, 10)) : 0);
+      document.getElementById('mpSubStats').innerText = memberItems.length + ' Active • ' + soldTotal + ' Sold • ' + followerCount + ' Followers';
+      
 
       mpCurrentTab = 'all';
       setProfileTab('all');
@@ -1967,9 +1969,18 @@
       await loadCloudItems();
     }
 
+        function isExpiredListing(item){
+      var createdMs = Number(item && item.id);
+      if(!createdMs || createdMs < 1700000000000) return false;
+      var twoWeeksMs = 14 * 24 * 60 * 60 * 1000;
+      return (Date.now() - createdMs) > twoWeeksMs;
+    }
+
     async function loadCloudItems(){
       var statusEl = document.getElementById('syncStatus');
-      var cached = JSON.parse(localStorage.getItem('stacks_items')) || [];
+      var cached = [];
+      try { cached = JSON.parse(localStorage.getItem('stacks_items')) || []; } catch(err){ cached = []; }
+      cached = cached.filter(function(x){ return !x.sold && !isExpiredListing(x); });
       if(!db){
         statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> Supabase Not Connected';
         items = cached;
@@ -1981,11 +1992,18 @@
             items = cached;
           } else {
             statusEl.innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
-            items = res.data || [];
-            localStorage.setItem('stacks_items', JSON.stringify(items));
+            var rawList = res.data || [];
+            var expired = rawList.filter(function(x){ return !x.sold && isExpiredListing(x); });
+            if(expired.length){
+              for(var i = 0; i < expired.length; i++){
+                await db.from('listings').delete().eq('id', expired[i].id);
+              }
+            }
+            items = rawList.filter(function(x){ return !x.sold && !isExpiredListing(x); });
+            cacheListingsSafe(items);
           }
         } catch(e){
-          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> ' + (e.message || 'Connection Error');
+          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> ' + (e.message || 'Sync error');
           items = cached;
         }
       }
@@ -1997,6 +2015,7 @@
         if(targetIt) show(targetIt);
       }
     }
+      
 
     function getDaysListedText(item){
       var ts = item.id || Date.now();
