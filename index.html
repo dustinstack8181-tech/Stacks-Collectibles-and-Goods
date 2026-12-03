@@ -2209,16 +2209,55 @@
       render();
     }
 
+        function cacheListingsSafe(list){
+      try {
+        var slim = (Array.isArray(list) ? list : []).map(function(it){
+          var copy = Object.assign({}, it);
+          if(Array.isArray(copy.images)){
+            copy.images = copy.images.filter(function(img){
+              return typeof img === 'string' && !img.startsWith('data:');
+            });
+          }
+          return copy;
+        });
+        localStorage.setItem('stacks_items', JSON.stringify(slim));
+      } catch(e){
+        try { localStorage.removeItem('stacks_items'); } catch(err){}
+      }
+    }
+
+    async function incrementSellerSoldCount(sellerName){
+      if(!sellerName) return;
+      var isAdmSeller = isSameOwner(sellerName, homeAppearance.hero_title || 'Admin') || isSameOwner(sellerName, 'Admin');
+      if(isAdmSeller){
+        var curAdm = parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) + 1;
+        localStorage.setItem('stacks_admin_sold_count', String(curAdm));
+        return;
+      }
+      var targetMem = membersList.find(function(m){ return isSameOwner(m.name, sellerName); });
+      if(targetMem){
+        var nextCount = (parseInt(targetMem.sold_count || 0, 10)) + 1;
+        targetMem.sold_count = nextCount;
+        if(db) await db.from('members').update({ sold_count: nextCount }).eq('id', targetMem.id);
+      }
+    }
+
     async function delItem(){
-      if(!active || !confirm('Delete this listing?')) return;
+      if(!active) return;
+      if(profile.role !== 'owner' && !isSameOwner(active.seller, profile.name)){
+        alert('You can only delete your own listings.');
+        return;
+      }
+      if(!confirm('Delete this listing?')) return;
       var ownerOfPost = active.seller;
       var deletedByAdmin = (profile.role === 'owner' && !isSameOwner(ownerOfPost, profile.name));
       if(db) await db.from('listings').delete().eq('id', active.id);
       if(deletedByAdmin) await sendModerationNotice(ownerOfPost);
       items = items.filter(function(x){ return x.id !== active.id; });
-      localStorage.setItem('stacks_items', JSON.stringify(items));
+      cacheListingsSafe(items);
       goBackStep(); render();
     }
+      
 
     function openOffer(){ var b = document.getElementById('offerBox'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; }
 
