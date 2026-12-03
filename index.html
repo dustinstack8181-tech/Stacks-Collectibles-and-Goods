@@ -2316,7 +2316,7 @@
       }
     }
 
-    function shareCurrentItem(){
+        function shareCurrentItem(){
       if(!active) return;
       openShareSheet('item', active.id, null);
     }
@@ -2324,7 +2324,7 @@
     async function subPost(e){
       e.preventDefault();
       var btn = document.getElementById('publishBtn'); btn.innerText = 'Posting...'; btn.disabled = true;
-      var imgs = uploadPhotos.length ? uploadPhotos.slice(0, 12) : ['https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=400&q=80'];
+      var imgs = uploadPhotos.length ? uploadPhotos.slice(0, 5) : ['https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=400&q=80'];
       var sellerName = profile.role === 'owner' ? (homeAppearance.hero_title || 'Admin') : profile.name;
       var newItem = { id: Date.now(), title: document.getElementById('postTitle').value, cat: document.getElementById('postCat').value, price: parseInt(document.getElementById('postPrice').value, 10), orig_price: null, shipping: document.getElementById('postShip').checked, images: imgs, seller: sellerName, seller_id: profile.id || 0, desc: document.getElementById('postDesc').value, condition: document.getElementById('postCondition').value, nego: document.getElementById('postNego').checked, sold: false, comments: [] };
       if(db){
@@ -2347,6 +2347,7 @@
     }
 
     loadSiteSettings(); updateProfileDisplay(); loadCloudItems(); loadChats(); loadMembers();
+      
     setInterval(function(){
       if(typeof loadChats === 'function') loadChats();
       if(typeof loadMembers === 'function') loadMembers();
