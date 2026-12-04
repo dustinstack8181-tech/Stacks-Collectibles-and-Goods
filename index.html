@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Stacks Collectibles and Goods</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #f1f5f9; color: #0f172a; padding-bottom: 84px; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 88px; overflow-x: hidden; }
+    button { touch-action: manipulation; }
 
     /* Top Header */
     .top-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
@@ -25,15 +25,15 @@
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .join-btn { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
-    .menu-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .menu-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; }
+    .menu-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .menu-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; pointer-events: none; }
     .menu-badge.show { display: flex; }
 
     .search-bar-wrap { margin-top: 9px; position: relative; }
-    .search-bar-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    .search-bar-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; pointer-events: none; }
     .search-input { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 13px; color: #0f172a; outline: none; }
 
-    /* Home Hero Card - Matched to Profile Layout (Clean Wide Banner + Centered Avatar) */
+    /* Home Hero Card - Matched to Profile Layout */
     .home-hero-card { background: #ffffff; margin: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
     .hero-banner-img { width: 100%; height: 165px; background-color: #0b2563; background-size: cover; background-position: center center; background-repeat: no-repeat; position: relative; }
     .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -44px; position: relative; z-index: 2; }
@@ -47,7 +47,7 @@
     .hero-stars { color: #f59e0b; letter-spacing: 1px; }
 
     .hero-btn-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
-    .hero-btn { border: none; border-radius: 10px; padding: 9px 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .hero-btn { border: none; border-radius: 10px; padding: 10px 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
     .hero-btn.primary { background: #0284c7; color: #ffffff; }
     .hero-btn.secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; }
     .hero-btn.share { background: #e0f2fe; color: #0369a1; }
@@ -71,23 +71,24 @@
     .item-price { font-size: 15px; font-weight: 800; color: #0f172a; }
     .item-title { font-size: 13px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
-    .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: #64748b; font-size: 14px; font-weight: 600; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 32px 16px; color: #64748b; font-size: 14px; font-weight: 600; }
 
     /* Bottom Navigation */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; padding: 0 6px; }
-    .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
+    .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
     .nav-item.active { color: #0284c7; }
-    .nav-item i { font-size: 18px; }
+    .nav-item i { font-size: 18px; pointer-events: none; }
+    .nav-item span { pointer-events: none; }
     .nav-post-wrap { display: flex; justify-content: center; }
     .nav-post-btn { width: 52px; height: 52px; border-radius: 50%; background: #0284c7; color: #ffffff; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); font-size: 22px; display: flex; align-items: center; justify-content: center; margin-top: -22px; cursor: pointer; }
 
-    /* Modals */
-    .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.58); display: none; align-items: flex-end; justify-content: center; }
-    .modal-overlay.active { display: flex; }
+    /* Modals - Closed overlays never block pointer events */
+    .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.58); display: none; pointer-events: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.active { display: flex; pointer-events: auto; }
     .modal-box { background: #ffffff; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 14px 16px 28px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.2); }
     .modal-nav-bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px; }
     .back-arrow-btn { background: #f1f5f9; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #0f172a; cursor: pointer; }
-    .modal-close { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: 700; color: #475569; cursor: pointer; }
+    .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 700; color: #475569; cursor: pointer; }
 
     .menu-list-btn { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: left; }
     .menu-list-btn.admin-only { background: #0f172a; color: #ffffff; border-color: #0f172a; }
@@ -97,12 +98,12 @@
     .btn-submit { width: 100%; background: #0284c7; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn-dark { width: 100%; background: #0f172a; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
 
-    /* Profile Modal Header (Exact Match to Screenshot 1) */
+    /* Profile Modal Header */
     .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
     .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -42px; }
     .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
     .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .chat-box { height: 280px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
     .chat-msg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
   </style>
@@ -128,8 +129,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="join-btn" onclick="openM('authModal')"><i class="fa-solid fa-user-plus"></i> Join</button>
-        <button type="button" class="menu-btn" id="hamburgerMenuBtn" aria-label="Open menu" onclick="openM('menuModal')">
+        <button type="button" class="join-btn" data-open="authModal"><i class="fa-solid fa-user-plus"></i> Join</button>
+        <button type="button" class="menu-btn" id="hamburgerMenuBtn" aria-label="Open menu" data-open="menuModal">
           <i class="fa-solid fa-bars"></i>
           <span class="menu-badge" id="menuBadgeCount">1</span>
         </button>
@@ -141,7 +142,7 @@
     </div>
   </header>
 
-  <!-- Home Hero Card (Matches Profile Layout: Wide Clean Wallpaper + Centered Avatar) -->
+  <!-- Home Hero Card -->
   <section class="home-hero-card">
     <div class="hero-banner-img" id="homeHeroBanner"></div>
     <div class="hero-center-profile">
@@ -153,18 +154,18 @@
       <div class="hero-meta-line" id="homeHeroSub">Admin: Dustin Stacks • Tempe, AZ</div>
       <div class="hero-sync-line">
         <span class="hero-stars">★★★★★</span>
-        <span><i class="fa-solid fa-cloud"></i> Live Cloud Sync</span>
+        <span id="syncStatusLabel"><i class="fa-solid fa-cloud"></i> Live Cloud Sync</span>
       </div>
     </div>
     <div class="hero-btn-grid">
-      <button type="button" class="hero-btn primary" onclick="openM('sellingModal')"><i class="fa-solid fa-chart-line"></i> Selling Hub</button>
-      <button type="button" class="hero-btn secondary" onclick="openM('profileModal')"><i class="fa-solid fa-user"></i> My Profile</button>
+      <button type="button" class="hero-btn primary" data-open="sellingModal"><i class="fa-solid fa-chart-line"></i> Selling Hub</button>
+      <button type="button" class="hero-btn secondary" data-open="profileModal"><i class="fa-solid fa-user"></i> My Profile</button>
       <button type="button" class="hero-btn share" onclick="shareMarketplace()"><i class="fa-solid fa-share-nodes"></i> Share</button>
     </div>
     <div class="hero-stats-bar">
       <div><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span id="likesCountText">142</span> Likes <button type="button" class="like-plus-btn" onclick="addPageLike()">+1</button></div>
       <div><i class="fa-solid fa-store" style="color:#0284c7;"></i> <span id="activeCountText">0</span> Active</div>
-      <div style="cursor:pointer;" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="membersCountText">4</span> Members</div>
+      <div style="cursor:pointer;" data-open="membersDirModal"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="membersCountText">4</span> Members</div>
     </div>
   </section>
 
@@ -187,12 +188,12 @@
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" onclick="goToMarket()"><i class="fa-solid fa-house"></i><span>Home</span></button>
-    <button type="button" class="nav-item" onclick="openM('sellingModal')"><i class="fa-solid fa-tag"></i><span>Selling</span></button>
+    <button type="button" class="nav-item" data-open="sellingModal"><i class="fa-solid fa-tag"></i><span>Selling</span></button>
     <div class="nav-post-wrap">
-      <button type="button" class="nav-post-btn" aria-label="Add listing" onclick="openM('postModal')"><i class="fa-solid fa-plus"></i></button>
+      <button type="button" class="nav-post-btn" aria-label="Add listing" data-open="postModal"><i class="fa-solid fa-plus"></i></button>
     </div>
-    <button type="button" class="nav-item" onclick="openM('chatModal')"><i class="fa-solid fa-comments"></i><span>Group Chat</span></button>
-    <button type="button" class="nav-item" onclick="openM('profileModal')"><i class="fa-solid fa-circle-user"></i><span>Profile</span></button>
+    <button type="button" class="nav-item" data-open="chatModal"><i class="fa-solid fa-comments"></i><span>Group Chat</span></button>
+    <button type="button" class="nav-item" data-open="profileModal"><i class="fa-solid fa-circle-user"></i><span>Profile</span></button>
   </nav>
 
   <!-- Three-Line Menu Modal -->
@@ -204,32 +205,32 @@
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
       <div id="adminMenuSection" style="display:none;">
-        <button type="button" class="menu-list-btn admin-only" onclick="openM('adminModal')">
+        <button type="button" class="menu-list-btn admin-only" data-open="adminModal">
           <span><i class="fa-solid fa-shield-halved"></i> Admin Control Center</span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
-      <button type="button" class="menu-list-btn" onclick="openM('profileModal')">
+      <button type="button" class="menu-list-btn" data-open="profileModal">
         <span><i class="fa-solid fa-user"></i> My Profile & Role Switcher</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <button type="button" class="menu-list-btn" onclick="openM('postModal')">
+      <button type="button" class="menu-list-btn" data-open="postModal">
         <span><i class="fa-solid fa-plus-circle"></i> Post New Listing</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <button type="button" class="menu-list-btn" onclick="openM('sellingModal')">
+      <button type="button" class="menu-list-btn" data-open="sellingModal">
         <span><i class="fa-solid fa-store"></i> Selling Hub & Inventory</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <button type="button" class="menu-list-btn" onclick="openM('membersDirModal')">
+      <button type="button" class="menu-list-btn" data-open="membersDirModal">
         <span><i class="fa-solid fa-users"></i> Community Members</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <button type="button" class="menu-list-btn" onclick="openM('chatModal')">
+      <button type="button" class="menu-list-btn" data-open="chatModal">
         <span><i class="fa-solid fa-comments"></i> Community Group Chat</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <button type="button" class="menu-list-btn" onclick="openM('authModal')">
+      <button type="button" class="menu-list-btn" data-open="authModal">
         <span><i class="fa-solid fa-user-plus"></i> Join / Member Registration</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
@@ -252,11 +253,12 @@
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
-        <button type="button" class="hero-btn primary" onclick="openM('postModal')"><i class="fa-solid fa-plus"></i> Add Listing</button>
-        <button type="button" class="hero-btn secondary" onclick="openM('authModal')"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+        <button type="button" class="hero-btn primary" data-open="postModal"><i class="fa-solid fa-plus"></i> Add Listing</button>
+        <button type="button" class="hero-btn secondary" data-open="authModal"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
       </div>
+            </div>
       <div id="profAdminBtnWrap" style="display:none;margin-bottom:12px;">
-        <button type="button" class="btn-dark" onclick="openM('adminModal')"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</button>
+        <button type="button" class="btn-dark" data-open="adminModal"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</button>
       </div>
 
       <div class="form-group">
@@ -435,13 +437,6 @@
     var FOUNDER_PIN = '1309';
     var FALLBACK_IMG = 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80';
 
-    var db = null;
-    try {
-      if (window.supabase && window.supabase.createClient) {
-        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {}
-
     var items = [];
     var membersList = [];
     var chatLog = [];
@@ -449,8 +444,7 @@
     var modalStack = [];
     var uploadPhotos = [];
 
-    var defaultVisitor = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', role: 'visitor' };
-    var profile = defaultVisitor;
+    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', role: 'visitor' };
     try {
       var savedProf = JSON.parse(localStorage.getItem('stacks_profile'));
       if (savedProf && savedProf.name) profile = savedProf;
@@ -466,14 +460,50 @@
       var savedApp = JSON.parse(localStorage.getItem('stacks_appearance'));
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
+        /* Direct Non-Blocking Supabase REST Helper */
+    function sbFetch(path, options) {
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+      var opts = Object.assign({
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        }
+      }, options || {});
+      if (controller) opts.signal = controller.signal;
+      return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
+        .then(function (r) {
+          if (timer) clearTimeout(timer);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text().then(function (txt) { return txt ? JSON.parse(txt) : []; });
+        })
+        .catch(function (err) {
+          if (timer) clearTimeout(timer);
+          throw err;
+        });
+    }
 
-    /* Modal Navigation (Zero URL Hash Clutter) */
+    /* Delegated Click Listener so NO button can ever freeze */
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-open]');
+      if (opener) {
+        e.preventDefault();
+        openM(opener.getAttribute('data-open'));
+        return;
+      }
+      if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+        closeAllModals();
+      }
+    });
+
     function renderActiveModal() {
       var topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
       document.querySelectorAll('.modal-overlay').forEach(function (el) {
         var isTop = el.id === topId;
         el.classList.toggle('active', isTop);
-        el.style.display = isTop ? 'flex' : '';
+        el.style.display = isTop ? 'flex' : 'none';
       });
     }
 
@@ -511,7 +541,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* Role & UI State Sync */
     function applyRoleUI() {
       var badge = document.getElementById('topRoleBadge');
       var adminMenu = document.getElementById('adminMenuSection');
@@ -582,7 +611,7 @@
       pinGroup.style.display = 'none';
       profile.role = val;
       if (val === 'member' && profile.name === 'Guest Visitor') profile.name = 'Community Member';
-      localStorage.setItem('stacks_profile', JSON.stringify(profile));
+      try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
     }
 
@@ -591,7 +620,7 @@
       if (entered === FOUNDER_PIN) {
         profile.name = 'Dustin Stacks';
         profile.role = 'owner';
-        localStorage.setItem('stacks_profile', JSON.stringify(profile));
+        try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
         document.getElementById('adminPinGroup').style.display = 'none';
         document.getElementById('adminPinInput').value = '';
         applyRoleUI();
@@ -611,57 +640,57 @@
       reader.readAsDataURL(files[0]);
     }
 
-    async function saveAdminAppearance() {
+    function saveAdminAppearance() {
       homeAppearance.title = document.getElementById('adminSiteTitleInput').value.trim() || 'Stacks Collectibles and Goods';
       homeAppearance.subtitle = document.getElementById('adminSiteSubInput').value.trim() || 'Admin: Dustin Stacks • Tempe, AZ';
-      localStorage.setItem('stacks_appearance', JSON.stringify(homeAppearance));
+      try { localStorage.setItem('stacks_appearance', JSON.stringify(homeAppearance)); } catch (e) {}
       applyAppearanceUI();
-      if (db) {
-        try {
-          await db.from('site_settings').upsert({
-            id: 1,
-            hero_title: homeAppearance.title,
-            hero_subtitle: homeAppearance.subtitle,
-            hero_wallpaper: homeAppearance.banner,
-            hero_avatar: homeAppearance.avatar
-          });
-        } catch (e) {}
-      }
+      sbFetch('site_settings?on_conflict=id', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          id: 1,
+          hero_title: homeAppearance.title,
+          hero_subtitle: homeAppearance.subtitle,
+          hero_wallpaper: homeAppearance.banner,
+          hero_avatar: homeAppearance.avatar
+        })
+      }).catch(function () {});
       closeAllModals();
     }
 
-    /* Supabase Data Loading */
-    async function loadSiteSettings() {
-      if (!db) return;
-      try {
-        var res = await db.from('site_settings').select('*').limit(1);
-        if (res.data && res.data[0]) {
-          var s = res.data[0];
-          if (s.hero_title) homeAppearance.title = s.hero_title;
-          if (s.hero_subtitle) homeAppearance.subtitle = s.hero_subtitle;
-          if (s.hero_wallpaper && !homeAppearance.banner) homeAppearance.banner = s.hero_wallpaper;
-          if (s.hero_avatar && !homeAppearance.avatar) homeAppearance.avatar = s.hero_avatar;
-          applyAppearanceUI();
-        }
-      } catch (e) {}
+    function loadSiteSettings() {
+      sbFetch('site_settings?select=*&limit=1')
+        .then(function (rows) {
+          if (rows && rows[0]) {
+            var s = rows[0];
+            if (s.hero_title) homeAppearance.title = s.hero_title;
+            if (s.hero_subtitle) homeAppearance.subtitle = s.hero_subtitle;
+            if (s.hero_wallpaper && !homeAppearance.banner) homeAppearance.banner = s.hero_wallpaper;
+            if (s.hero_avatar && !homeAppearance.avatar) homeAppearance.avatar = s.hero_avatar;
+            applyAppearanceUI();
+          }
+        })
+        .catch(function () {});
     }
 
-    async function loadListings() {
+    function loadListings() {
       var grid = document.getElementById('listingsGrid');
-      if (!db) {
-        grid.innerHTML = '<div class="empty-state">Unable to connect to live database.</div>';
-        return;
-      }
-      try {
-        var res = await db.from('items').select('*').order('id', { ascending: false });
-        if (res.error) throw res.error;
-        items = res.data || [];
-        document.getElementById('activeCountText').textContent = items.length;
-        document.getElementById('profActiveStat').textContent = items.length;
-        renderListings();
-      } catch (err) {
-        grid.innerHTML = '<div class="empty-state">Connection hiccup loading listings. Pull down to refresh.</div>';
-      }
+      sbFetch('items?select=*&order=id.desc')
+        .then(function (rows) {
+          items = Array.isArray(rows) ? rows : [];
+          document.getElementById('activeCountText').textContent = items.length;
+          document.getElementById('profActiveStat').textContent = items.length;
+          renderListings();
+        })
+        .catch(function () {
+          grid.innerHTML = '<div class="empty-state">Could not reach live feed right now. Tap + to post or pull down to retry.</div>';
+        });
     }
 
     function setCategory(cat, btn) {
@@ -684,7 +713,7 @@
       });
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="empty-state">No matching listings found.</div>';
+        grid.innerHTML = '<div class="empty-state">No listings found in this view.</div>';
         return;
       }
 
@@ -694,7 +723,7 @@
         return (
           '<article class="item-card" onclick="openItemDetail(' + it.id + ')">' +
             '<div class="item-img-wrap">' +
-              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
               '<span class="ships-tag"><i class="fa-solid fa-truck"></i> Ships</span>' +
             '</div>' +
             '<div class="item-info">' +
@@ -716,12 +745,12 @@
         : '';
 
       document.getElementById('itemDetailBody').innerHTML =
-        '<img src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:12px;" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+        '<img src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:12px;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
         '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
         '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
         '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Seller: ' + escapeHtml(it.seller_name || 'Dustin Stacks') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
         '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:14px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
-        '<button type="button" class="btn-submit" onclick="openM('chatModal')"><i class="fa-solid fa-comment-dots"></i> Ask About This Item</button>' +
+        '<button type="button" class="btn-submit" data-open="chatModal"><i class="fa-solid fa-comment-dots"></i> Ask About This Item</button>' +
         deleteBtn;
       openM('itemDetailModal');
     }
@@ -737,7 +766,7 @@
       });
     }
 
-    async function publishListing() {
+    function publishListing() {
       var title = document.getElementById('postTitleInput').value.trim();
       var price = parseFloat(document.getElementById('postPriceInput').value) || 0;
       var category = document.getElementById('postCatInput').value;
@@ -754,24 +783,28 @@
         photos: uploadPhotos
       };
 
-      if (db) {
-        var res = await db.from('items').insert([payload]).select();
-        if (res.error) { alert('Could not save listing: ' + res.error.message); return; }
-      }
-      document.getElementById('postTitleInput').value = '';
-      document.getElementById('postPriceInput').value = '';
-      document.getElementById('postDescInput').value = '';
-      uploadPhotos = [];
-      document.getElementById('photoCountLabel').textContent = '0 selected';
-      closeAllModals();
-      loadListings();
+      sbFetch('items', { method: 'POST', body: JSON.stringify(payload) })
+        .then(function () {
+          document.getElementById('postTitleInput').value = '';
+          document.getElementById('postPriceInput').value = '';
+          document.getElementById('postDescInput').value = '';
+          uploadPhotos = [];
+          document.getElementById('photoCountLabel').textContent = '0 selected';
+          closeAllModals();
+          loadListings();
+        })
+        .catch(function (err) {
+          alert('Could not save listing: ' + err.message);
+        });
     }
 
-    async function deleteListing(id) {
-      if (!db) return;
-      await db.from('items').delete().eq('id', id);
-      closeAllModals();
-      loadListings();
+    function deleteListing(id) {
+      sbFetch('items?id=eq.' + id, { method: 'DELETE' })
+        .then(function () {
+          closeAllModals();
+          loadListings();
+        })
+        .catch(function () {});
     }
 
     function renderSellingHub() {
@@ -790,17 +823,15 @@
       }).join('');
     }
 
-    async function loadMembers() {
-      if (!db) return;
-      try {
-        var res = await db.from('members').select('*').order('id', { ascending: true });
-        if (res.data) {
-          membersList = res.data;
+    function loadMembers() {
+      sbFetch('members?select=*&order=id.asc')
+        .then(function (rows) {
+          membersList = Array.isArray(rows) ? rows : [];
           var count = Math.max(membersList.length, 4);
           document.getElementById('membersCountText').textContent = count;
           document.getElementById('profFollowersStat').textContent = count;
-        }
-      } catch (e) {}
+        })
+        .catch(function () {});
     }
 
     function renderMembersDirectory() {
@@ -814,7 +845,7 @@
       }).join('');
     }
 
-    async function saveMemberProfile() {
+    function saveMemberProfile() {
       var name = document.getElementById('joinNameInput').value.trim();
       var city = document.getElementById('joinCityInput').value.trim() || 'Tempe, AZ';
       var contact = document.getElementById('joinContactInput').value.trim();
@@ -824,52 +855,49 @@
       profile.city = city;
       profile.contact = contact;
       if (profile.role === 'visitor') profile.role = 'member';
-      localStorage.setItem('stacks_profile', JSON.stringify(profile));
+      try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
 
-      if (db) {
-        try {
-          await db.from('members').insert([{ name: name, city: city, contact: contact }]);
-          loadMembers();
-        } catch (e) {}
-      }
+      sbFetch('members', { method: 'POST', body: JSON.stringify({ name: name, city: city, contact: contact }) })
+        .then(function () { loadMembers(); })
+        .catch(function () {});
       closeAllModals();
     }
 
-    async function loadChatMessages() {
+    function loadChatMessages() {
       var box = document.getElementById('chatMessagesBox');
-      if (!db) return;
-      try {
-        var res = await db.from('chat_messages').select('*').order('id', { ascending: true }).limit(50);
-        chatLog = res.data || [];
-        if (!chatLog.length) {
-          box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Welcome to Stacks Collectibles & Goods chat!</div>';
-          return;
-        }
-        box.innerHTML = chatLog.map(function (m) {
-          return (
-            '<div class="chat-msg">' +
-              '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || 'Member') + '</span></div>' +
-              '<div>' + escapeHtml(m.message || m.text || '') + '</div>' +
-            '</div>'
-          );
-        }).join('');
-        box.scrollTop = box.scrollHeight;
-      } catch (e) {}
+      sbFetch('chat_messages?select=*&order=id.asc&limit=50')
+        .then(function (rows) {
+          chatLog = Array.isArray(rows) ? rows : [];
+          if (!chatLog.length) {
+            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Welcome to Stacks Collectibles & Goods chat!</div>';
+            return;
+          }
+          box.innerHTML = chatLog.map(function (m) {
+            return (
+              '<div class="chat-msg">' +
+                '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || 'Member') + '</span></div>' +
+                '<div>' + escapeHtml(m.message || m.text || '') + '</div>' +
+              '</div>'
+            );
+          }).join('');
+          box.scrollTop = box.scrollHeight;
+        })
+        .catch(function () {});
     }
 
-    async function sendChatMessage() {
+    function sendChatMessage() {
       var input = document.getElementById('chatMessageInput');
       var text = input.value.trim();
-      if (!text || !db) return;
+      if (!text) return;
       input.value = '';
-      try {
-        await db.from('chat_messages').insert([{
+      sbFetch('chat_messages', {
+        method: 'POST',
+        body: JSON.stringify({
           sender: profile.name === 'Guest Visitor' ? 'Collector' : profile.name,
           message: text
-        }]);
-        loadChatMessages();
-      } catch (e) {}
+        })
+      }).then(function () { loadChatMessages(); }).catch(function () {});
     }
 
     function addPageLike() {
@@ -892,7 +920,7 @@
       });
     }
 
-    /* Boot */
+    /* Immediate Non-Blocking Boot */
     applyRoleUI();
     applyAppearanceUI();
     loadSiteSettings();
