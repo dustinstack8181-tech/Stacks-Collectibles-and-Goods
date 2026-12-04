@@ -1,499 +1,403 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Stacks Collectibles and Goods</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;}
-    body{background:#f1f5f9;color:#0f172a;padding-bottom:82px;}
-    header{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:40;padding:11px 15px;}
-    .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
-    .brand-btn{display:flex;align-items:center;gap:10px;background:none;border:none;cursor:pointer;text-align:left;}
-    .logo-badge{width:42px;height:42px;border-radius:50%;background:#0f172a;color:#fbbf24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;border:2px solid #fbbf24;overflow:hidden;flex-shrink:0;}
-    .logo-badge img,.hero-avatar img,.chat-av img,.seller-av img{width:100%;height:100%;object-fit:cover;}
-    .search-bar{display:flex;align-items:center;background:#f1f5f9;border-radius:22px;padding:9px 14px;gap:8px;border:1px solid #e2e8f0;}
-    .search-bar input{border:none;background:transparent;width:100%;font-size:14px;outline:none;color:#0f172a;}
-    .hero{max-width:1280px;margin:12px auto;padding:0 15px;}
-    .hero-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
-    .hero-banner{position:relative;width:100%;height:195px;background:#0f172a;overflow:hidden;}
-    .hero-banner img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:brightness(1.04) contrast(1.03);}
-    .hero-inner{padding:0 15px 14px;position:relative;}
-    .hero-top{display:flex;gap:12px;align-items:flex-end;margin-top:-32px;margin-bottom:8px;position:relative;z-index:4;}
-    .hero-avatar{width:74px;height:74px;border-radius:50%;background:#0f172a;color:#fbbf24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.18);overflow:hidden;flex-shrink:0;position:relative;}
-    .hero-actions{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:8px;margin:10px 0;}
-    .hero-btn-primary{background:#0284c7;color:#fff;border:none;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
-    .hero-btn-sec{background:#e2e8f0;color:#0f172a;border:none;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
-    .filters{max-width:1280px;margin:10px auto;padding:0 15px;display:flex;gap:8px;overflow-x:auto;}
-    .pill{background:#fff;border:1px solid #cbd5e1;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:#0f172a;}
-    .pill.active{background:#0f172a;color:#fff;border-color:#0f172a;}
-    .grid{max-width:1280px;margin:0 auto;padding:0 15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
-    .card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;cursor:pointer;position:relative;}
-    .card img{width:100%;height:160px;object-fit:cover;display:block;background:#e2e8f0;}
-    .card-body{padding:10px;}
-    .price{font-size:17px;font-weight:800;color:#0f172a;}
-    .just-listed{position:absolute;top:8px;left:8px;background:rgba(255,255,255,0.94);color:#0f172a;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
-    .sold-badge{position:absolute;top:8px;left:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;}
-    .ship-tag{position:absolute;bottom:7px;left:7px;background:rgba(15,23,42,0.85);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;}
-    .bottom-bar{position:fixed;bottom:0;left:0;width:100%;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;align-items:center;padding:6px 0 8px;z-index:45;}
-    .b-item{background:none;border:none;color:#64748b;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;min-width:52px;}
-    .b-item.active{color:#0284c7;}
-    .b-sell{width:46px;height:46px;border-radius:50%;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;margin-top:-18px;box-shadow:0 4px 10px rgba(2,132,199,0.4);}
-    .num-badge{position:absolute;top:-4px;right:2px;background:#dc2626;color:#fff;font-size:10px;min-width:16px;height:16px;padding:0 4px;border-radius:10px;display:none;align-items:center;justify-content:center;font-weight:800;}
-    .inline-badge{background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:800;margin-left:6px;display:none;}
-    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:60;align-items:center;justify-content:center;padding:10px;}
-    .modal-overlay.active{display:flex;}
-    .modal-box{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:94vh;overflow-y:auto;padding:15px;position:relative;}
-    .modal-nav-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;}
-    .back-arrow-btn{background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;}
-    .modal-close{background:#f1f5f9;border:1px solid #cbd5e1;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-    .form-group{margin-bottom:10px;}
-    .form-group label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#334155;}
-    .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;}
-    .btn-submit{width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:800;cursor:pointer;margin-top:4px;font-size:13px;}
-    .fb-cover-wrap{height:150px;background:linear-gradient(135deg,#0f172a,#1e3a8a,#0284c7);border-radius:12px;position:relative;overflow:hidden;}
-    .fb-cover-wrap img{width:100%;height:100%;object-fit:cover;}
-    .fb-avatar-zone{display:flex;flex-direction:column;align-items:center;margin-top:-52px;position:relative;z-index:2;}
-    .thought-bubble{background:#fff;border:1px solid #cbd5e1;border-radius:18px;padding:5px 12px;font-size:12px;font-weight:700;color:#0f172a;box-shadow:0 3px 10px rgba(0,0,0,0.12);margin-bottom:4px;max-width:230px;text-align:center;cursor:pointer;}
-    .fb-avatar-circle{width:96px;height:96px;border-radius:50%;background:#0f172a;color:#fbbf24;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,0.18);}
-    .fb-avatar-circle img{width:100%;height:100%;object-fit:cover;}
-    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-    .stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
-    .stat-num{font-size:22px;font-weight:900;color:#0f172a;line-height:1.1;}
-    .stat-lbl{font-size:12px;color:#475569;font-weight:600;margin-top:4px;}
-    .upload-dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
-    .upload-action-btn{border:2px dashed #94a3b8;border-radius:10px;padding:12px 6px;text-align:center;background:#f8fafc;cursor:pointer;font-size:12px;font-weight:700;color:#0f172a;display:flex;flex-direction:column;align-items:center;gap:5px;}
-    .thumb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;}
-    .thumb-wrap{position:relative;width:100%;height:58px;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;}
-    .thumb-wrap img{width:100%;height:100%;object-fit:cover;}
-    .thumb-del{position:absolute;top:2px;right:2px;background:rgba(220,38,38,0.9);color:#fff;border:none;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:bold;cursor:pointer;}
-    .carousel-wrap{position:relative;width:100%;height:260px;background:#0f172a;border-radius:10px;overflow:hidden;margin-bottom:8px;}
-    .carousel-wrap img{width:100%;height:100%;object-fit:contain;}
-    .caro-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.88);border:none;width:30px;height:30px;border-radius:50%;font-size:15px;font-weight:bold;cursor:pointer;}
-    .caro-count{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;}
-    .detail-strip{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;}
-    .detail-strip img{width:46px;height:46px;border-radius:6px;object-fit:cover;border:2px solid transparent;cursor:pointer;}
-    .detail-strip img.active-thumb{border-color:#0284c7;}
-    .seller-card{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin:10px 0;cursor:pointer;}
-    .seller-av{width:40px;height:40px;border-radius:50%;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;overflow:hidden;flex-shrink:0;}
-    .chat-box{height:230px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;}
-    .chat-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-end;}
-    .chat-av{width:28px;height:28px;border-radius:50%;background:#0f172a;color:#fbbf24;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:pointer;}
-    .chat-bubble{padding:8px 11px;border-radius:12px;font-size:12px;max-width:78%;word-wrap:break-word;}
-    .chat-me{background:#0284c7;color:#fff;margin-left:auto;}
-    .chat-them{background:#e2e8f0;color:#0f172a;}
-    .chat-notice{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;max-width:95%;}
-    .menu-row{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:14px;font-weight:600;}
-    .comment-bubble{background:#f1f5f9;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
-    .member-req-card{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;margin-bottom:6px;}
-    .admin-tab-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px;}
-    .admin-tab-btn{padding:7px 3px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-size:10px;font-weight:800;cursor:pointer;text-align:center;}
-    .admin-tab-btn.active{background:#0f172a;color:#fff;border-color:#0f172a;}
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 84px; }
+
+    /* Top Header */
+    .top-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge-circle { width: 38px; height: 38px; border-radius: 50%; background: #0f172a; color: #facc15; border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .brand-title-wrap { min-width: 0; }
+    .brand-title-line { display: flex; align-items: center; gap: 6px; }
+    .brand-name { font-size: 16px; font-weight: 800; color: #0284c7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role-pill { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fee2e2; color: #dc2626; letter-spacing: 0.4px; text-transform: uppercase; }
+    .role-pill.member { background: #dcfce7; color: #15803d; }
+    .role-pill.guest { background: #fef3c7; color: #b45309; }
+    .brand-sub { font-size: 11px; color: #64748b; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .join-btn { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .menu-btn { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .menu-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; }
+    .menu-badge.show { display: flex; }
+
+    .search-bar-wrap { margin-top: 9px; position: relative; }
+    .search-bar-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    .search-input { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 13px; color: #0f172a; outline: none; }
+
+    /* Home Hero Card - Matched to Profile Layout (Clean Wide Banner + Centered Avatar) */
+    .home-hero-card { background: #ffffff; margin: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
+    .hero-banner-img { width: 100%; height: 165px; background-color: #0b2563; background-size: cover; background-position: center center; background-repeat: no-repeat; position: relative; }
+    .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -44px; position: relative; z-index: 2; }
+    .hero-avatar-ring { width: 88px; height: 88px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 26px; }
+    .hero-avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+    .hero-main-title { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .verified-check { color: #0284c7; font-size: 15px; }
+    .hero-meta-line { font-size: 12px; color: #475569; margin-top: 3px; }
+    .hero-sync-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #16a34a; margin-top: 4px; }
+    .hero-stars { color: #f59e0b; letter-spacing: 1px; }
+
+    .hero-btn-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+    .hero-btn { border: none; border-radius: 10px; padding: 9px 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .hero-btn.primary { background: #0284c7; color: #ffffff; }
+    .hero-btn.secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; }
+    .hero-btn.share { background: #e0f2fe; color: #0369a1; }
+
+    .hero-stats-bar { display: flex; align-items: center; justify-content: space-around; border-top: 1px solid #f1f5f9; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #334155; }
+    .like-plus-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: 4px; }
+
+    /* Category Filter Pills */
+    .filters-bar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: none; }
+    .filters-bar::-webkit-scrollbar { display: none; }
+    .filter-pill { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .filter-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+    /* Listings Grid */
+    .listings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
+    .item-card { background: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); cursor: pointer; display: flex; flex-direction: column; }
+    .item-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #e2e8f0; overflow: hidden; }
+    .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ships-tag { position: absolute; bottom: 7px; left: 7px; background: rgba(15, 23, 42, 0.82); color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+    .item-info { padding: 9px 10px; }
+    .item-price { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .item-title { font-size: 13px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: #64748b; font-size: 14px; font-weight: 600; }
+
+    /* Bottom Navigation */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; padding: 0 6px; }
+    .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
+    .nav-item.active { color: #0284c7; }
+    .nav-item i { font-size: 18px; }
+    .nav-post-wrap { display: flex; justify-content: center; }
+    .nav-post-btn { width: 52px; height: 52px; border-radius: 50%; background: #0284c7; color: #ffffff; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); font-size: 22px; display: flex; align-items: center; justify-content: center; margin-top: -22px; cursor: pointer; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.58); display: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #ffffff; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 14px 16px 28px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.2); }
+    .modal-nav-bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px; }
+    .back-arrow-btn { background: #f1f5f9; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #0f172a; cursor: pointer; }
+    .modal-close { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: 700; color: #475569; cursor: pointer; }
+
+    .menu-list-btn { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: left; }
+    .menu-list-btn.admin-only { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #ffffff; color: #0f172a; }
+    .btn-submit { width: 100%; background: #0284c7; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-dark { width: 100%; background: #0f172a; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+
+    /* Profile Modal Header (Exact Match to Screenshot 1) */
+    .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
+    .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -42px; }
+    .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
+    .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chat-box { height: 280px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+    .chat-msg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
   </style>
 </head>
 <body>
 
-  <input type="file" id="cameraShootInput" accept="image/*" capture="environment" style="display:none;" onchange="handleIncomingFiles(this.files)">
-  <input type="file" id="galleryPickInput" accept="image/*" multiple style="display:none;" onchange="handleIncomingFiles(this.files)">
-  <input type="file" id="homeBannerInput" accept="image/*" style="display:none;" onchange="handleHomeWallpaperUpload(this)">
-  <input type="file" id="homeAvatarInput" accept="image/*" style="display:none;" onchange="handleHomeAvatarUpload(this)">
-  <input type="file" id="memberCoverInput" accept="image/*" style="display:none;" onchange="handleMemberCover(this)">
-  <input type="file" id="memberAvatarInput" accept="image/*" style="display:none;" onchange="handleProfileAvatar(this)">
-  <input type="file" id="adminTargetAvatarInput" accept="image/*" style="display:none;" onchange="handleAdminTargetAvatar(this)">
-  <input type="file" id="adminTargetCoverInput" accept="image/*" style="display:none;" onchange="handleAdminTargetCover(this)">
+  <!-- Hidden File Inputs -->
+  <input type="file" id="itemPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotos(this.files)" />
+  <input type="file" id="homeBannerInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('banner', this.files)" />
+  <input type="file" id="homeAvatarInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('avatar', this.files)" />
 
-  <header>
-    <div class="header-top">
-      <button class="brand-btn" type="button" onclick="gotoMarket()">
-        <div class="logo-badge" id="navAvatar">SC</div>
-        <div>
-          <div style="font-size:17px;font-weight:900;color:#0284c7;line-height:1.1;">Stacks Collectibles <span id="roleBadge" style="font-size:10px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;vertical-align:middle;">GUEST</span></div>
-          <div style="font-size:11px;color:#64748b;"><span id="navCity">Tempe, AZ</span></div>
+  <!-- Top Bar -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="brand-left">
+        <div class="brand-badge-circle" id="topInitials">ST</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title-line">
+            <span class="brand-name" id="topBrandName">Stacks Collectibles</span>
+            <span class="role-pill guest" id="topRoleBadge">GUEST</span>
+          </div>
+          <div class="brand-sub" id="topCityText">Tempe, AZ</div>
         </div>
-      </button>
-      <div style="display:flex;gap:6px;">
-        <button class="pill" type="button" style="padding:6px 10px;position:relative;" onclick="openM('authModal')">
-          <i class="fa-solid fa-user-plus"></i> Join
-          <span class="num-badge" id="topJoinBadge">0</span>
-        </button>
-        <button class="pill" type="button" style="padding:6px 10px;position:relative;" onclick="openM('menuModal')">
+      </div>
+      <div class="header-actions">
+        <button type="button" class="join-btn" onclick="openM('authModal')"><i class="fa-solid fa-user-plus"></i> Join</button>
+        <button type="button" class="menu-btn" id="hamburgerMenuBtn" aria-label="Open menu" onclick="openM('menuModal')">
           <i class="fa-solid fa-bars"></i>
-            <span class="nav-badge" id="menuBadge" style="pointer-events:none;">0</span>
-          
+          <span class="menu-badge" id="menuBadgeCount">1</span>
         </button>
       </div>
     </div>
-    <div class="search-bar">
-      <i class="fa-solid fa-magnifying-glass" style="color:#64748b;"></i>
-      <input type="text" id="marketSearchInput" oninput="render()" placeholder="What are you looking for? (Coins, Cards, Other...)">
+    <div class="search-bar-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="marketSearchInput" class="search-input" placeholder="What are you looking for? (Coins, Cards, Other...)" oninput="renderListings()" />
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-card">
-      <div class="hero-banner" id="heroBannerBox">
-        <img id="homeWallpaperImg" style="display:none;" src="" alt="Storefront banner">
+  <!-- Home Hero Card (Matches Profile Layout: Wide Clean Wallpaper + Centered Avatar) -->
+  <section class="home-hero-card">
+    <div class="hero-banner-img" id="homeHeroBanner"></div>
+    <div class="hero-center-profile">
+      <div class="hero-avatar-ring" id="homeHeroAvatar">SC</div>
+      <div class="hero-title-row">
+        <h1 class="hero-main-title" id="homeHeroTitle">Stacks Collectibles and Goods</h1>
+        <i class="fa-solid fa-circle-check verified-check"></i>
       </div>
-
-      <div class="hero-inner">
-        <div class="hero-top">
-          <div class="hero-avatar" id="heroAvatarBox" onclick="openMemberProfileByName('Admin')" style="cursor:pointer;">
-            <img id="homeAvatarImg" style="display:none;" src="" alt="Storefront avatar">
-            <span id="homeAvatarInitial">AD</span>
-          </div>
-          <div style="flex:1;padding-bottom:2px;">
-            <div style="font-size:15px;font-weight:900;color:#0f172a;line-height:1.2;" id="brandTitle">Admin</div>
-            <div style="font-size:12px;color:#475569;margin-top:1px;" id="brandSubtitle">Tempe, AZ</div>
-            <div style="font-size:11px;color:#f59e0b;margin-top:2px;">
-              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-              <span style="color:#16a34a;font-weight:700;margin-left:4px;" id="syncStatus"><i class="fa-solid fa-cloud"></i> Live Cloud Sync</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="siteAnnouncementBar" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px;">
-          <i class="fa-solid fa-bullhorn"></i> <span id="siteAnnouncementText"></span>
-        </div>
-
-        <div class="hero-actions">
-          <button class="hero-btn-primary" type="button" onclick="openMySellingHub()"><i class="fa-solid fa-chart-line"></i> Selling Hub</button>
-          <button class="hero-btn-sec" type="button" onclick="openMyProfileHub()" style="position:relative;"><i class="fa-solid fa-user"></i> My Profile <span class="num-badge" id="profileNotifBadge">0</span></button>
-          <button class="hero-btn-sec" type="button" onclick="openShareSheet('site', null, event)" style="background:#e0f2fe;color:#0284c7;"><i class="fa-solid fa-share-nodes"></i> Share</button>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #f1f5f9;font-size:12px;font-weight:700;color:#334155;">
-          <div><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span id="siteLikes">142</span> Likes <button type="button" class="pill" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="addLike()">+1</button></div>
-          <div style="cursor:pointer;" onclick="gotoMarket()"><i class="fa-solid fa-store" style="color:#0284c7;"></i> <span id="invCount">0</span> Active</div>
-          <div style="cursor:pointer;" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="userCount">1</span> Members</div>
-        </div>
+      <div class="hero-meta-line" id="homeHeroSub">Admin: Dustin Stacks • Tempe, AZ</div>
+      <div class="hero-sync-line">
+        <span class="hero-stars">★★★★★</span>
+        <span><i class="fa-solid fa-cloud"></i> Live Cloud Sync</span>
       </div>
+    </div>
+    <div class="hero-btn-grid">
+      <button type="button" class="hero-btn primary" onclick="openM('sellingModal')"><i class="fa-solid fa-chart-line"></i> Selling Hub</button>
+      <button type="button" class="hero-btn secondary" onclick="openM('profileModal')"><i class="fa-solid fa-user"></i> My Profile</button>
+      <button type="button" class="hero-btn share" onclick="shareMarketplace()"><i class="fa-solid fa-share-nodes"></i> Share</button>
+    </div>
+    <div class="hero-stats-bar">
+      <div><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span id="likesCountText">142</span> Likes <button type="button" class="like-plus-btn" onclick="addPageLike()">+1</button></div>
+      <div><i class="fa-solid fa-store" style="color:#0284c7;"></i> <span id="activeCountText">0</span> Active</div>
+      <div style="cursor:pointer;" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="membersCountText">4</span> Members</div>
     </div>
   </section>
 
-  <div class="filters">
-    <button class="pill active" type="button" onclick="setCat(this,'All')">For You</button>
-    <button class="pill" type="button" onclick="setCat(this,'Shipped')"><i class="fa-solid fa-truck"></i> Shipped</button>
-    <button class="pill" type="button" onclick="setCat(this,'Coins & Currency')">Coins</button>
-    <button class="pill" type="button" onclick="setCat(this,'Trading Cards')">Cards</button>
-    <button class="pill" type="button" onclick="setCat(this,'Collectibles & Toys')">Collectibles</button>
-    <button class="pill" type="button" onclick="setCat(this,'Electronics & Audio')">Audio</button>
-    <button class="pill" type="button" onclick="setCat(this,'Other')">Other</button>
+  <!-- Category Pills -->
+  <div class="filters-bar" id="categoryFilters">
+    <button type="button" class="filter-pill active" onclick="setCategory('All', this)">For You</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Shipped', this)"><i class="fa-solid fa-truck"></i> Shipped</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Coins', this)">Coins</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Cards', this)">Cards</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Collectibles', this)">Collectibles</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Audio', this)">Audio</button>
+    <button type="button" class="filter-pill" onclick="setCategory('Other', this)">Other</button>
   </div>
 
-  <main class="grid" id="itemsGrid">
-    <div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;font-size:13px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading live marketplace...</div>
+  <!-- Marketplace Feed -->
+  <main class="listings-grid" id="listingsGrid">
+    <div class="empty-state">Loading live marketplace...</div>
   </main>
 
-  <nav class="bottom-bar">
-    <button class="b-item active" type="button" onclick="gotoMarket()"><i class="fa-solid fa-store" style="font-size:16px;"></i>Home<span class="num-badge" id="marketBadge">0</span></button>
-    <button class="b-item" type="button" onclick="openMySellingHub()"><i class="fa-solid fa-tag" style="font-size:16px;"></i>Selling</button>
-    <button class="b-item" type="button" onclick="openCreateListing()"><div class="b-sell"><i class="fa-solid fa-plus"></i></div></button>
-    <button class="b-item" type="button" onclick="openGroupChat()"><i class="fa-solid fa-comments" style="font-size:16px;"></i>Group Chat<span class="num-badge" id="inboxBadge">0</span></button>
-    <button class="b-item" type="button" onclick="openMyProfileHub()"><i class="fa-solid fa-circle-user" style="font-size:16px;"></i>Profile<span class="num-badge" id="bottomProfBadge">0</span></button>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="goToMarket()"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button type="button" class="nav-item" onclick="openM('sellingModal')"><i class="fa-solid fa-tag"></i><span>Selling</span></button>
+    <div class="nav-post-wrap">
+      <button type="button" class="nav-post-btn" aria-label="Add listing" onclick="openM('postModal')"><i class="fa-solid fa-plus"></i></button>
+    </div>
+    <button type="button" class="nav-item" onclick="openM('chatModal')"><i class="fa-solid fa-comments"></i><span>Group Chat</span></button>
+    <button type="button" class="nav-item" onclick="openM('profileModal')"><i class="fa-solid fa-circle-user"></i><span>Profile</span></button>
   </nav>
-    <!-- Member Profile Modal (With Follow Tab, Notifications, & Admin God-Mode Edit) -->
-  <div class="modal-overlay" id="memberProfileModal">
-    <div class="modal-box" style="padding:0;overflow-x:hidden;">
-      <div class="modal-nav-bar" style="padding:10px 14px;margin-bottom:0;">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:13px;font-weight:800;" id="mpHeaderTitle">Collector Profile</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
+
+  <!-- Three-Line Menu Modal -->
+  <div class="modal-overlay" id="menuModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Marketplace Menu</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div id="adminMenuSection" style="display:none;">
+        <button type="button" class="menu-list-btn admin-only" onclick="openM('adminModal')">
+          <span><i class="fa-solid fa-shield-halved"></i> Admin Control Center</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+      <button type="button" class="menu-list-btn" onclick="openM('profileModal')">
+        <span><i class="fa-solid fa-user"></i> My Profile & Role Switcher</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" onclick="openM('postModal')">
+        <span><i class="fa-solid fa-plus-circle"></i> Post New Listing</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" onclick="openM('sellingModal')">
+        <span><i class="fa-solid fa-store"></i> Selling Hub & Inventory</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" onclick="openM('membersDirModal')">
+        <span><i class="fa-solid fa-users"></i> Community Members</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" onclick="openM('chatModal')">
+        <span><i class="fa-solid fa-comments"></i> Community Group Chat</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" onclick="openM('authModal')">
+        <span><i class="fa-solid fa-user-plus"></i> Join / Member Registration</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile & Role Modal -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">My Profile</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div class="prof-banner" id="profBannerPreview"></div>
+      <div class="prof-center">
+        <div class="prof-avatar" id="profAvatarPreview">SC</div>
+        <div style="font-size:18px;font-weight:800;margin-top:8px;">Stacks Collectibles and Goods <i class="fa-solid fa-circle-check verified-check"></i></div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;"><span id="profActiveStat">0</span> Active • 0 Sold • <span id="profFollowersStat">4</span> Members</div>
       </div>
 
-      <div class="fb-cover-wrap" style="border-radius:0;">
-        <img id="mpCoverImg" style="display:none;" src="" alt="Member wallpaper">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
+        <button type="button" class="hero-btn primary" onclick="openM('postModal')"><i class="fa-solid fa-plus"></i> Add Listing</button>
+        <button type="button" class="hero-btn secondary" onclick="openM('authModal')"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+      </div>
+      <div id="profAdminBtnWrap" style="display:none;margin-bottom:12px;">
+        <button type="button" class="btn-dark" onclick="openM('adminModal')"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</button>
       </div>
 
-      <div style="padding:0 15px 16px;">
-        <div class="fb-avatar-zone">
-          <div class="thought-bubble" id="mpThoughtBubble" onclick="editMyThought()" style="display:none;">Drop a thought...</div>
-          <div class="fb-avatar-circle" id="mpAvatarCircle">
-            <img id="mpAvatarImg" style="display:none;" src="" alt="Member avatar">
-            <span id="mpAvatarInitial">M</span>
-          </div>
-          <h3 style="margin-top:8px;font-size:20px;font-weight:900;text-align:center;" id="mpName">Member Name</h3>
-          <div style="font-size:12px;color:#475569;font-weight:600;margin-top:2px;text-align:center;" id="mpSubStats">0 Listings &bull; 0 Followers</div>
-        </div>
-
-        <!-- Own Profile Controls -->
-        <div id="mpOwnButtons" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-          <button class="hero-btn-primary" type="button" onclick="openCreateListing()"><i class="fa-solid fa-plus"></i> Add Listing</button>
-          <button class="hero-btn-sec" type="button" onclick="openOwnProfileEditMenu()"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
-        </div>
-
-        <!-- Admin-Only Homepage & God-Mode Button on Admin Card -->
-        <div id="mpAdminMenuBar" style="display:none;margin-top:8px;">
-          <button class="hero-btn-sec" type="button" style="width:100%;background:#0f172a;color:#fff;" onclick="openAdminMasterHub('home')"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</button>
-        </div>
-
-        <!-- Visitor / Other Member Controls (Follow + 1-on-1 Chats + Admin Edit Any Profile) -->
-        <div id="mpVisitorButtons" style="display:none;margin-top:12px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="hero-btn-primary" id="mpFollowBtn" type="button" onclick="toggleFollowViewedMember()"><i class="fa-solid fa-user-plus"></i> Follow</button>
-            <button class="hero-btn-sec" type="button" onclick="startPrivateChatWithViewedMember()" style="background:#e0f2fe;color:#0284c7;"><i class="fa-solid fa-comments"></i> 1-on-1 Chat</button>
-          </div>
-          <button id="adminEditAnyProfileBtn" type="button" class="hero-btn-sec" style="display:none;width:100%;margin-top:8px;background:#fee2e2;color:#dc2626;" onclick="openAdminEditMemberModal()"><i class="fa-solid fa-user-shield"></i> Admin: Edit / Manage This Profile</button>
-        </div>
-
-        <!-- Profile Tabs: All | Active | Sold | Notifications (Own) | About -->
-        <div style="display:flex;gap:6px;overflow-x:auto;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:8px 0;margin-top:12px;">
-          <button class="pill active" id="mpTabAll" type="button" onclick="setProfileTab('all')">All</button>
-          <button class="pill" id="mpTabActive" type="button" onclick="setProfileTab('active')">Active</button>
-          <button class="pill" id="mpTabSold" type="button" onclick="setProfileTab('sold')">Sold</button>
-          <button class="pill" id="mpTabNotifs" type="button" onclick="setProfileTab('notifs')" style="display:none;">Notifications <span class="inline-badge" id="mpTabNotifBadge">0</span></button>
-          <button class="pill" id="mpTabAbout" type="button" onclick="setProfileTab('about')">About</button>
-        </div>
-
-        <!-- Notifications Feed (Own Profile Only) -->
-        <div id="mpNotifsSection" style="display:none;margin-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h4 style="font-size:13px;font-weight:800;"><i class="fa-solid fa-bell" style="color:#0284c7;"></i> Activity & Follow Alerts</h4>
-            <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="markAllNotificationsRead()">Mark Read</button>
-          </div>
-          <div id="mpNotificationsFeed"></div>
-        </div>
-
-        <!-- Details Card -->
-        <div id="mpDetailsCard" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:11px;margin-top:10px;font-size:12px;">
-          <div style="font-weight:800;font-size:13px;margin-bottom:6px;">Details</div>
-          <div style="margin-bottom:5px;color:#334155;"><i class="fa-solid fa-location-dot" style="color:#64748b;width:16px;"></i> Lives in <strong id="mpCityText">Tempe, Arizona</strong></div>
-          <div style="margin-bottom:5px;color:#334155;"><i class="fa-solid fa-gem" style="color:#0284c7;width:16px;"></i> Collects <strong id="mpSpecText">Coins, Cards & Collectibles</strong></div>
-          <div style="margin-bottom:5px;color:#334155;"><i class="fa-solid fa-shield-halved" style="color:#16a34a;width:16px;"></i> Status: <strong id="mpRoleText">Verified Community Member</strong></div>
-          <div style="color:#475569;margin-top:6px;font-style:italic;" id="mpBioText">Buying, selling, and trading on Stacks Collectibles and Goods.</div>
-        </div>
-
-        <!-- Listings Grid -->
-        <div id="mpListingsSection" style="margin-top:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h4 style="font-size:13px;font-weight:800;" id="mpListingsHeading">Listings</h4>
-            <button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="filterByMember(viewedMemberName)">Show on Home Feed</button>
-          </div>
-          <div class="grid" id="mpListingsGrid" style="padding:0;grid-template-columns:1fr 1fr;"></div>
+      <div class="form-group">
+        <label for="roleSelector">Account Role</label>
+        <select id="roleSelector" class="form-control" onchange="handleRoleChange(this.value)">
+          <option value="visitor">Guest Visitor</option>
+          <option value="member">Verified Member</option>
+          <option value="owner">Admin (PIN Required)</option>
+        </select>
+      </div>
+      <div class="form-group" id="adminPinGroup" style="display:none;">
+        <label for="adminPinInput">Enter Admin PIN</label>
+        <div style="display:flex;gap:8px;">
+          <input type="password" id="adminPinInput" class="form-control" placeholder="Enter PIN" inputmode="numeric" />
+          <button type="button" class="hero-btn primary" style="padding:0 16px;" onclick="verifyAdminPin()">Unlock</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Admin Control Center Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Admin Control Center</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <p style="font-size:12px;color:#475569;margin-bottom:12px;">Update the Home banner, centered logo, and site title across the marketplace.</p>
+      <div class="form-group">
+        <label>Home Banner Wallpaper</label>
+        <button type="button" class="menu-list-btn" onclick="document.getElementById('homeBannerInput').click()">
+          <span><i class="fa-solid fa-image"></i> Upload Home & Profile Banner Photo</span>
+          <i class="fa-solid fa-upload"></i>
+        </button>
+      </div>
+      <div class="form-group">
+        <label>Centered Profile / Brand Avatar</label>
+        <button type="button" class="menu-list-btn" onclick="document.getElementById('homeAvatarInput').click()">
+          <span><i class="fa-solid fa-circle-user"></i> Upload Centered Logo Photo</span>
+          <i class="fa-solid fa-upload"></i>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="adminSiteTitleInput">Marketplace Title</label>
+        <input type="text" id="adminSiteTitleInput" class="form-control" value="Stacks Collectibles and Goods" />
+      </div>
+      <div class="form-group">
+        <label for="adminSiteSubInput">Subtitle / Location</label>
+        <input type="text" id="adminSiteSubInput" class="form-control" value="Admin: Dustin Stacks • Tempe, AZ" />
+      </div>
+      <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save Appearance</button>
+    </div>
+  </div>
+
+  <!-- Join / Member Registration Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Join Community</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="joinNameInput">Display Name</label>
+        <input type="text" id="joinNameInput" class="form-control" placeholder="Your name" />
+      </div>
+      <div class="form-group">
+        <label for="joinCityInput">City & State</label>
+        <input type="text" id="joinCityInput" class="form-control" value="Tempe, AZ" />
+      </div>
+      <div class="form-group">
+        <label for="joinContactInput">Email or Phone (for buyer/seller contact)</label>
+        <input type="text" id="joinContactInput" class="form-control" placeholder="you@example.com" />
+      </div>
+      <button type="button" class="btn-submit" onclick="saveMemberProfile()">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- Post Listing Modal -->
+  <div class="modal-overlay" id="postModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">New Listing</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Photos</label>
+        <button type="button" class="menu-list-btn" onclick="document.getElementById('itemPhotoInput').click()">
+          <span><i class="fa-solid fa-camera"></i> Select Item Photos</span>
+          <span id="photoCountLabel">0 selected</span>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="postTitleInput">Title</label>
+        <input type="text" id="postTitleInput" class="form-control" placeholder="e.g. 1884-CC Morgan Silver Dollar" />
+      </div>
+      <div class="form-group">
+        <label for="postPriceInput">Price ($)</label>
+        <input type="number" id="postPriceInput" class="form-control" placeholder="0" inputmode="decimal" />
+      </div>
+      <div class="form-group">
+        <label for="postCatInput">Category</label>
+        <select id="postCatInput" class="form-control">
+          <option value="Coins">Coins</option>
+          <option value="Cards">Cards</option>
+          <option value="Collectibles">Collectibles</option>
+          <option value="Audio">Audio</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="postDescInput">Description</label>
+        <textarea id="postDescInput" class="form-control" rows="3" placeholder="Condition, grading, shipping details..."></textarea>
+      </div>
+      <button type="button" class="btn-submit" onclick="publishListing()">Publish Listing</button>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-overlay" id="itemDetailModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Listing Details</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div id="itemDetailBody"></div>
     </div>
   </div>
 
   <!-- Selling Hub Modal -->
-  <div class="modal-overlay" id="sellingHubModal">
+  <div class="modal-overlay" id="sellingModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Selling Hub</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Selling Hub</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
-      <button class="btn-submit" type="button" style="background:#0284c7;margin-bottom:12px;font-size:14px;padding:13px;" onclick="openCreateListing()"><i class="fa-solid fa-plus"></i> Create New Listing</button>
-      <h4 style="font-size:14px;font-weight:800;margin-bottom:8px;">Overview</h4>
-      <div class="stat-grid">
-        <div class="stat-card" onclick="openGroupChat()">
-          <div><div class="stat-num" id="hubChatCount">0</div><div class="stat-lbl">Group Chat</div></div>
-          <i class="fa-solid fa-comments" style="color:#0284c7;font-size:18px;"></i>
-        </div>
-        <div class="stat-card">
-          <div><div class="stat-num" id="hubActiveCount">0</div><div class="stat-lbl">Active Listings</div></div>
-          <i class="fa-solid fa-tag" style="color:#16a34a;font-size:18px;"></i>
-        </div>
-        <div class="stat-card">
-          <div><div class="stat-num" id="hubSoldCount">0</div><div class="stat-lbl">Sold Items</div></div>
-          <i class="fa-solid fa-circle-check" style="color:#f59e0b;font-size:18px;"></i>
-        </div>
-        <div class="stat-card" onclick="openM('savedModal')">
-          <div><div class="stat-num" id="hubSavedCount">0</div><div class="stat-lbl">Saved Items</div></div>
-          <i class="fa-solid fa-heart" style="color:#ef4444;font-size:18px;"></i>
-        </div>
-      </div>
-      <h4 style="font-size:14px;font-weight:800;margin-bottom:8px;">Your Posted Listings</h4>
-      <div id="hubMyListingsList"></div>
-    </div>
-  </div>
-
-  <!-- Create Listing Modal -->
-  <div class="modal-overlay" id="createPostModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Post Item for Sale</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <form onsubmit="subPost(event)">
-        <div class="form-group">
-          <label>Photos (<span id="postPhotoCount">0</span>/12 Selected)</label>
-          <div class="upload-dual-grid">
-            <div class="upload-action-btn" onclick="document.getElementById('cameraShootInput').click()"><i class="fa-solid fa-camera" style="font-size:20px;color:#0284c7;"></i><span>Take Photo</span></div>
-            <div class="upload-action-btn" onclick="document.getElementById('galleryPickInput').click()"><i class="fa-solid fa-images" style="font-size:20px;color:#16a34a;"></i><span>Choose Photos</span></div>
-          </div>
-          <div class="thumb-grid" id="newListingThumbs"></div>
-        </div>
-        <div class="form-group"><label>Item Title</label><input type="text" id="postTitle" required enterkeyhint="next" onkeydown="jumpField(event,'postPrice')" placeholder="e.g. 1884-CC Morgan Silver Dollar"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="form-group"><label>Price ($)</label><input type="number" id="postPrice" required enterkeyhint="next" onkeydown="jumpField(event,'postDesc')" placeholder="150"></div>
-          <div class="form-group"><label>Category</label><select id="postCat"><option value="Coins & Currency">Coins & Currency</option><option value="Trading Cards">Trading Cards</option><option value="Collectibles & Toys">Collectibles & Toys</option><option value="Electronics & Audio">Electronics & Audio</option><option value="Other">Other</option></select></div>
-        </div>
-        <div class="form-group"><label>Condition</label><select id="postCondition"><option value="New / Mint">New / Mint</option><option value="Like New">Like New</option><option value="Good">Good</option><option value="Fair / Circulated">Fair / Circulated</option></select></div>
-        <div class="form-group"><label>Description</label><textarea id="postDesc" rows="2" enterkeyhint="done" onkeydown="handleDescEnter(event)" placeholder="Details, mint mark, shipping info..."></textarea></div>
-        <div id="listingReadyConfirmBox" style="display:none;background:#dcfce7;border:1px solid #16a34a;color:#166534;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:8px;">
-          <i class="fa-solid fa-circle-check"></i> Details confirmed! Tap <strong>Post It</strong> below to publish.
-        </div>
-        <div style="display:flex;gap:14px;margin-bottom:10px;font-size:12px;font-weight:700;">
-          <label><input type="checkbox" id="postNego" checked> Accept Offers</label>
-          <label><input type="checkbox" id="postShip"> Shipping Available</label>
-        </div>
-        <button type="submit" class="btn-submit" id="publishBtn"><i class="fa-solid fa-paper-plane"></i> Post It</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Listing Detail Modal (With Clean Options Menu, Clickable Member Profile, & Public Editable Comments) -->
-  <div class="modal-overlay" id="itemModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="pill" style="padding:5px 10px;font-size:11px;background:#f8fafc;" onclick="toggleListingOptionsMenu()"><i class="fa-solid fa-ellipsis"></i> Options</button>
-          <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-        </div>
-      </div>
-
-      <!-- Collapsible Listing Options Menu (Keeps Card Uncluttered) -->
-      <div id="listingOptionsMenu" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:800;color:#475569;margin-bottom:6px;text-transform:uppercase;">Listing Options</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" class="pill" style="text-align:center;" onclick="toggleSave();toggleListingOptionsMenu();"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> Save / Unsave</button>
-          <button type="button" class="pill" style="text-align:center;" onclick="shareCurrentItem();toggleListingOptionsMenu();"><i class="fa-solid fa-share-nodes" style="color:#0284c7;"></i> Share Post</button>
-          <button type="button" class="pill" style="text-align:center;" onclick="openMemberProfileByName(active.seller)"><i class="fa-solid fa-user" style="color:#0f172a;"></i> View Seller</button>
-          <button type="button" class="pill" style="text-align:center;" onclick="openSellerChatFromItem()"><i class="fa-solid fa-comments" style="color:#0284c7;"></i> Private Chat</button>
-        </div>
-        <!-- Owner / Admin Edit & Delete Inside Options Menu -->
-        <div id="sellerControlBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-          <div style="font-size:11px;font-weight:800;color:#991b1b;margin-bottom:6px;" id="controlBoxTitle">Manage Listing</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-            <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;" onclick="openEditActive()"><i class="fa-solid fa-pen"></i> Edit</button>
-            <button type="button" class="pill" id="markSoldBtn" style="background:#f59e0b;color:#fff;border:none;" onclick="toggleSold()"><i class="fa-solid fa-tag"></i> Sold</button>
-            <button type="button" class="pill" style="background:#dc2626;color:#fff;border:none;" onclick="delItem()"><i class="fa-solid fa-trash"></i> Delete</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="carousel-wrap">
-        <img id="detailCaroImg" src="" alt="Listing photo">
-        <button class="caro-nav" type="button" style="left:8px;" onclick="moveSlide(-1)">&#10094;</button>
-        <button class="caro-nav" type="button" style="right:8px;" onclick="moveSlide(1)">&#10095;</button>
-        <div class="caro-count" id="detailCaroCount">1/1</div>
-      </div>
-      <div class="detail-strip" id="detailThumbStrip"></div>
-      <div style="display:flex;align-items:baseline;gap:8px;">
-        <div class="price" id="itemPrice" style="font-size:24px;">$0</div>
-        <div id="itemOrigPrice" style="font-size:14px;color:#94a3b8;text-decoration:line-through;display:none;"></div>
-      </div>
-      <h3 id="itemTitle" style="font-size:17px;margin:2px 0;">Title</h3>
-      <div id="itemMeta" style="font-size:11px;color:#64748b;margin-bottom:8px;">Listed today</div>
-      <p id="itemDesc" style="font-size:13px;color:#334155;line-height:1.45;margin-bottom:10px;"></p>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;">
-        <button class="btn-submit" type="button" style="margin:0;" onclick="openSellerChatFromItem()"><i class="fa-solid fa-comments"></i> Chat Seller</button>
-        <button class="btn-submit" type="button" style="margin:0;background:#e2e8f0;color:#0f172a;" onclick="openOffer()" id="itemNego">Make offer</button>
-        <button class="btn-submit" type="button" style="margin:0;width:44px;background:#e2e8f0;color:#0f172a;" onclick="toggleSave()"><i class="fa-regular fa-heart" id="saveIcon"></i></button>
-      </div>
-
-      <div id="offerBox" style="display:none;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:10px;">
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <input type="number" id="offerAmt" placeholder="Offer amount ($)" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-          <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;" onclick="sendOffer()">Send Offer</button>
-        </div>
-        <input type="text" id="offerNote" placeholder="Optional note (e.g. local pickup today)..." style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
-      </div>
-
-      <!-- Clickable Member Card -> Opens Seller Profile & Follow Tab -->
-      <div class="seller-card" onclick="openMemberProfileByName(active.seller)">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="seller-av" id="detailSellerAv">A</div>
-          <div>
-            <div style="font-size:13px;font-weight:800;" id="detailSellerName">Admin <i class="fa-solid fa-circle-check" style="color:#0284c7;"></i></div>
-            <div style="font-size:11px;color:#0284c7;font-weight:700;">Tap to view profile, items & follow</div>
-          </div>
-        </div>
-        <span class="pill" style="background:#e0f2fe;color:#0284c7;border:none;font-size:11px;"><i class="fa-solid fa-user"></i> Profile</span>
-      </div>
-
-      <!-- Public Comments & Offers Section (Visible to All, Editable by Author & Admin) -->
-      <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:10px;">
-        <h4 style="font-size:13px;font-weight:800;margin-bottom:6px;"><i class="fa-solid fa-comments" style="color:#0284c7;"></i> Comments & Offers (Public)</h4>
-        <div id="itemCommentsList"></div>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="text" id="newCommentInput" placeholder="Ask a question or post an offer..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-          <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;" onclick="submitComment()">Post</button>
-        </div>
-      </div>
-    </div>
-  </div>
-    <!-- Edit Listing Modal (Owner or Admin) -->
-  <div class="modal-overlay" id="editModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Edit Listing</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <form onsubmit="saveEditedItem(event)">
-        <div class="form-group"><label>Title</label><input type="text" id="editTitle" required></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="form-group"><label>Price ($)</label><input type="number" id="editPrice" required></div>
-          <div class="form-group"><label>Category</label><select id="editCat"><option value="Coins & Currency">Coins & Currency</option><option value="Trading Cards">Trading Cards</option><option value="Collectibles & Toys">Collectibles & Toys</option><option value="Electronics & Audio">Electronics & Audio</option><option value="Other">Other</option></select></div>
-        </div>
-        <div class="form-group"><label>Condition</label><select id="editCondition"><option value="New / Mint">New / Mint</option><option value="Like New">Like New</option><option value="Good">Good</option><option value="Fair / Circulated">Fair / Circulated</option></select></div>
-        <div class="form-group"><label>Description</label><textarea id="editDesc" rows="3"></textarea></div>
-        <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Group Chat Modal -->
-  <div class="modal-overlay" id="groupChatModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;"><i class="fa-solid fa-users" style="color:#0284c7;"></i> Community Group Chat</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Tip: Type <strong>@MemberName</strong> to send a mention alert. You can edit or delete your own messages anytime.</div>
-      <div class="chat-box" id="groupChatMessages"></div>
-      <div style="display:flex;gap:6px;">
-        <input type="text" id="groupChatInput" placeholder="Message all members (or @Name)..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" onkeydown="if(event.key==='Enter')sendGroupMessage()">
-        <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:9px 15px;" onclick="sendGroupMessage()"><i class="fa-solid fa-paper-plane"></i></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Private 1-on-1 Chat Modal -->
-  <div class="modal-overlay" id="privateChatModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;" id="privateChatHeaderTitle">Private 1-on-1 Chat</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div class="chat-box" id="privateChatMessages"></div>
-      <div style="display:flex;gap:6px;">
-        <input type="text" id="privateChatInput" placeholder="Write a private message..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" onkeydown="if(event.key==='Enter')sendPrivateMessage()">
-        <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:9px 15px;" onclick="sendPrivateMessage()"><i class="fa-solid fa-paper-plane"></i></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Saved Items Modal -->
-  <div class="modal-overlay" id="savedModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> Saved Items</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div id="savedList" style="font-size:12px;color:#475569;">No items saved yet.</div>
+      <div id="sellingListBody"></div>
     </div>
   </div>
 
@@ -501,1913 +405,499 @@
   <div class="modal-overlay" id="membersDirModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;"><i class="fa-solid fa-users" style="color:#0284c7;"></i> Verified Members</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Community Members</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
-      <div id="membersDirList"></div>
+      <div id="membersDirBody"></div>
     </div>
   </div>
 
-  <!-- Consolidated Own Edit Profile Modal (Members Edit Only Their Own Profile) -->
-  <div class="modal-overlay" id="profileModal">
+  <!-- Group Chat Modal -->
+  <div class="modal-overlay" id="chatModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Edit My Profile</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Community Group Chat</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
-
-      <div style="display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-bottom:10px;">
-        <div class="fb-avatar-circle" style="width:62px;height:62px;font-size:20px;">
-          <img id="profPreview" style="display:none;" src="" alt="Avatar preview">
-          <span id="profInitial">GV</span>
-        </div>
-        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;font-size:11px;padding:7px;" onclick="document.getElementById('memberAvatarInput').click()"><i class="fa-solid fa-camera"></i> Profile Photo</button>
-          <button type="button" class="pill" style="background:#0f172a;color:#fff;border:none;font-size:11px;padding:7px;" onclick="document.getElementById('memberCoverInput').click()"><i class="fa-solid fa-image"></i> My Wallpaper</button>
-        </div>
-      </div>
-
-      <form onsubmit="saveProf(event)">
-        <div class="form-group"><label>Display Name</label><input type="text" id="pName" required></div>
-        <div class="form-group"><label>City / Area</label><input type="text" id="pCity" required></div>
-        <div class="form-group"><label>Collecting Specialty</label><input type="text" id="pSpec" placeholder="Coins, Cards & Collectibles"></div>
-        <div class="form-group"><label>Bio</label><textarea id="pBio" rows="2" placeholder="Tell members what you buy, sell & trade..."></textarea></div>
-        <div class="form-group"><label>Contact (Email or Phone)</label><input type="text" id="pContact"></div>
-        <div class="form-group">
-          <label>Account Role / Admin Unlock</label>
-          <select id="roleSelector" onchange="setRole(this.value)">
-            <option value="guest">Guest Visitor</option>
-            <option value="member">Approved Member</option>
-            <option value="owner">Admin (PIN Required)</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Save My Profile</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin God-Mode Edit Any Member Profile Modal -->
-  <div class="modal-overlay" id="adminEditMemberModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;color:#dc2626;"><i class="fa-solid fa-user-shield"></i> Admin: Edit Member Profile</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:8px;" onclick="document.getElementById('adminTargetAvatarInput').click()"><i class="fa-solid fa-camera"></i> Change Photo</button>
-        <button type="button" class="pill" style="background:#0f172a;color:#fff;border:none;padding:8px;" onclick="document.getElementById('adminTargetCoverInput').click()"><i class="fa-solid fa-image"></i> Change Wallpaper</button>
-      </div>
-      <form onsubmit="saveAdminEditedMember(event)">
-        <div class="form-group"><label>Member Name</label><input type="text" id="admEditMemName" required></div>
-        <div class="form-group"><label>City</label><input type="text" id="admEditMemCity"></div>
-        <div class="form-group"><label>Specialty</label><input type="text" id="admEditMemSpec"></div>
-        <div class="form-group"><label>Bio</label><textarea id="admEditMemBio" rows="2"></textarea></div>
-        <div class="form-group"><label>Live Thought</label><input type="text" id="admEditMemThought"></div>
-        <div class="form-group">
-          <label>Account Status</label>
-          <select id="admEditMemStatus">
-            <option value="approved">Approved Member</option>
-            <option value="pending">Pending Approval</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-submit" style="background:#0f172a;"><i class="fa-solid fa-floppy-disk"></i> Save Member Changes</button>
-      </form>
-      <button type="button" class="btn-submit" style="background:#dc2626;margin-top:8px;" onclick="adminDeleteTargetMember()"><i class="fa-solid fa-trash"></i> Delete Member Account</button>
-    </div>
-  </div>
-
-  <!-- Admin Master Control Center Modal -->
-  <div class="modal-overlay" id="adminModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;color:#dc2626;"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-
-      <div class="admin-tab-bar">
-        <button type="button" class="admin-tab-btn active" id="admTabHome" onclick="switchAdminTab('home')">Site & WP</button>
-        <button type="button" class="admin-tab-btn" id="admTabChats" onclick="switchAdminTab('chats')">All Chats</button>
-        <button type="button" class="admin-tab-btn" id="admTabMembers" onclick="switchAdminTab('members')">Members <span id="admMemMini"></span></button>
-        <button type="button" class="admin-tab-btn" id="admTabReports" onclick="switchAdminTab('reports')">Reports <span id="admRepMini"></span></button>
-        <button type="button" class="admin-tab-btn" id="admTabRules" onclick="switchAdminTab('rules')">Rules</button>
-      </div>
-
-      <div id="admSecHome">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Homepage Wallpaper & Admin Profile Photo</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:6px;margin-bottom:10px;">
-          <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:8px;" onclick="document.getElementById('homeBannerInput').click()"><i class="fa-solid fa-image"></i> Wallpaper</button>
-          <button type="button" class="pill" style="background:#0f172a;color:#fff;border:none;padding:8px;" onclick="document.getElementById('homeAvatarInput').click()"><i class="fa-solid fa-camera"></i> Photo</button>
-          <button type="button" class="pill" style="background:#fee2e2;color:#dc2626;border:none;padding:8px;" onclick="clearHomeWallpaper()"><i class="fa-solid fa-trash"></i> Clear WP</button>
-        </div>
-        <div class="form-group"><label>Display Name (Default: Admin)</label><input type="text" id="admTitleInput" value="Admin"></div>
-        <div class="form-group"><label>Subtitle / Location</label><input type="text" id="admSubtitleInput" value="Tempe, AZ"></div>
-        <div class="form-group"><label>Live Announcement Banner (Optional)</label><input type="text" id="admAnnounceInput" placeholder="e.g. Weekend Coin & Card Show Sunday!"></div>
-        <button type="button" class="btn-submit" onclick="saveHomeAppearance()"><i class="fa-solid fa-floppy-disk"></i> Save Live Homepage</button>
-        <button type="button" class="btn-submit" style="background:#0f172a;margin-top:8px;" onclick="syncLocalToCloud()"><i class="fa-solid fa-cloud-arrow-up"></i> Push Local Items to Live Cloud</button>
-      </div>
-
-      <div id="admSecChats" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Admin Security Monitor: All Private 1-on-1 & Group Chats</div>
-        <div id="adminAllPrivateChatsList"></div>
-      </div>
-
-      <div id="admSecMembers" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Pending Membership Requests (<span id="pendingMemberCountText">0</span>)</div>
-        <div id="pendingMembersList" style="margin-bottom:12px;"></div>
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Approved Members (Tap Edit to Manage Profile)</div>
-        <div id="approvedMembersList"></div>
-      </div>
-
-      <div id="admSecReports" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Member Support & Reports Inbox</div>
-        <div id="adminReportsInboxList"></div>
-      </div>
-
-      <div id="admSecRules" style="display:none;">
-        <div class="form-group"><label>Community Rules (Required on Join)</label><textarea id="founderRulesEditor" rows="5"></textarea></div>
-        <button type="button" class="btn-submit" onclick="saveFounderRules()"><i class="fa-solid fa-floppy-disk"></i> Update Rules</button>
+      <div class="chat-box" id="chatMessagesBox"></div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="chatMessageInput" class="form-control" placeholder="Write a message..." />
+        <button type="button" class="hero-btn primary" style="padding:0 16px;" onclick="sendChatMessage()">Send</button>
       </div>
     </div>
   </div>
 
-  <!-- Join / Membership Request Modal -->
-  <div class="modal-overlay" id="authModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Join Community</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div id="memberApprovalStatusBox" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px;border-radius:8px;font-size:12px;margin-bottom:10px;"></div>
-      <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Community Rules</div>
-        <pre id="joinRulesDisplay" style="font-size:11px;color:#334155;white-space:pre-wrap;font-family:inherit;"></pre>
-      </div>
-      <form onsubmit="handleJoin(event)">
-        <div class="form-group"><label>Your Display Name</label><input type="text" id="joinName" required placeholder="Collector Name"></div>
-        <div class="form-group"><label>Email or Phone</label><input type="text" id="joinContact" required placeholder="you@email.com"></div>
-        <div class="form-group"><label>City / State</label><input type="text" id="joinCity" required value="Tempe, AZ"></div>
-        <div class="form-group">
-          <label>Do you agree to follow all community rules?</label>
-          <select id="joinRulesAgree">
-            <option value="no">Select YES to continue...</option>
-            <option value="yes">YES - I agree to follow the rules</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-submit" id="joinSubmitBtn">Submit Request to Admin</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Contact Admin Support Modal -->
-  <div class="modal-overlay" id="contactAdminModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font
-            <!-- Admin Master Control Center Modal -->
-  <div class="modal-overlay" id="adminModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;color:#dc2626;"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-
-      <div class="admin-tab-bar">
-        <button type="button" class="admin-tab-btn active" id="admTabHome" onclick="switchAdminTab('home')">Site & WP</button>
-        <button type="button" class="admin-tab-btn" id="admTabChats" onclick="switchAdminTab('chats')">All Chats</button>
-        <button type="button" class="admin-tab-btn" id="admTabMembers" onclick="switchAdminTab('members')">Members <span id="admMemMini"></span></button>
-        <button type="button" class="admin-tab-btn" id="admTabReports" onclick="switchAdminTab('reports')">Reports <span id="admRepMini"></span></button>
-        <button type="button" class="admin-tab-btn" id="admTabRules" onclick="switchAdminTab('rules')">Rules</button>
-      </div>
-
-      <div id="admSecHome">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Homepage Wallpaper & Admin Profile Photo</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:6px;margin-bottom:10px;">
-          <button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:8px;" onclick="document.getElementById('homeBannerInput').click()"><i class="fa-solid fa-image"></i> Wallpaper</button>
-          <button type="button" class="pill" style="background:#0f172a;color:#fff;border:none;padding:8px;" onclick="document.getElementById('homeAvatarInput').click()"><i class="fa-solid fa-camera"></i> Photo</button>
-          <button type="button" class="pill" style="background:#fee2e2;color:#dc2626;border:none;padding:8px;" onclick="clearHomeWallpaper()"><i class="fa-solid fa-trash"></i> Clear WP</button>
-        </div>
-        <div class="form-group"><label>Display Name (Default: Admin)</label><input type="text" id="admTitleInput" value="Admin"></div>
-        <div class="form-group"><label>Subtitle / Location</label><input type="text" id="admSubtitleInput" value="Tempe, AZ"></div>
-        <div class="form-group"><label>Live Announcement Banner (Optional)</label><input type="text" id="admAnnounceInput" placeholder="e.g. Weekend Coin & Card Show Sunday!"></div>
-        <button type="button" class="btn-submit" onclick="saveHomeAppearance()"><i class="fa-solid fa-floppy-disk"></i> Save Live Homepage</button>
-        <button type="button" class="btn-submit" style="background:#0f172a;margin-top:8px;" onclick="syncLocalToCloud()"><i class="fa-solid fa-cloud-arrow-up"></i> Push Local Items to Live Cloud</button>
-      </div>
-
-      <div id="admSecChats" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Admin Security Monitor: All Private 1-on-1 & Group Chats</div>
-        <div id="adminAllPrivateChatsList"></div>
-      </div>
-
-      <div id="admSecMembers" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Pending Membership Requests (<span id="pendingMemberCountText">0</span>)</div>
-        <div id="pendingMembersList" style="margin-bottom:12px;"></div>
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Approved Members (Tap Edit to Manage Profile)</div>
-        <div id="approvedMembersList"></div>
-      </div>
-
-      <div id="admSecReports" style="display:none;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Member Support & Reports Inbox</div>
-        <div id="adminReportsInboxList"></div>
-      </div>
-
-      <div id="admSecRules" style="display:none;">
-        <div class="form-group"><label>Community Rules (Required on Join)</label><textarea id="founderRulesEditor" rows="5"></textarea></div>
-        <button type="button" class="btn-submit" onclick="saveFounderRules()"><i class="fa-solid fa-floppy-disk"></i> Update Rules</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Join / Membership Request Modal -->
-  <div class="modal-overlay" id="authModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Join Community</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div id="memberApprovalStatusBox" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px;border-radius:8px;font-size:12px;margin-bottom:10px;"></div>
-      <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px;margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Community Rules</div>
-        <pre id="joinRulesDisplay" style="font-size:11px;color:#334155;white-space:pre-wrap;font-family:inherit;"></pre>
-      </div>
-      <form onsubmit="handleJoin(event)">
-        <div class="form-group"><label>Your Display Name</label><input type="text" id="joinName" required placeholder="Collector Name"></div>
-        <div class="form-group"><label>Email or Phone</label><input type="text" id="joinContact" required placeholder="you@email.com"></div>
-        <div class="form-group"><label>City / State</label><input type="text" id="joinCity" required value="Tempe, AZ"></div>
-        <div class="form-group">
-          <label>Do you agree to follow all community rules?</label>
-          <select id="joinRulesAgree">
-            <option value="no">Select YES to continue...</option>
-            <option value="yes">YES - I agree to follow the rules</option>
-          </select>
-        </div>
-        <button type="submit" class="btn-submit" id="joinSubmitBtn">Submit Request to Admin</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Contact Admin Support Modal -->
-  <div class="modal-overlay" id="contactAdminModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Message Admin / Report</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div class="chat-box" id="memberSupportThread" style="height:170px;"></div>
-          <!-- Main Hamburger Menu Modal -->
-    <div class="modal-overlay" id="menuModal">
-      <div class="modal-box">
-        <div class="modal-nav-bar">
-          <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-          <span style="font-size:14px;font-weight:900;">Marketplace Menu</span>
-          <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-        </div>
-        <div id="founderPendingAlert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:11px;font-weight:700;">
-          <i class="fa-solid fa-bell"></i> Admin Alert: <span id="pendingAlertCount">0</span> pending approvals or reports
-        </div>
-        <div class="menu-row" onclick="openMyProfileHub()"><i class="fa-solid fa-circle-user" style="color:#0284c7;width:20px;"></i> My Profile &amp; Hub</div>
-        <div class="menu-row" onclick="openGroupChat()"><i class="fa-solid fa-comments" style="color:#0284c7;width:20px;"></i> Group Chat</div>
-        <div class="menu-row" onclick="openM('membersDirModal')"><i class="fa-solid fa-users" style="color:#0284c7;width:20px;"></i> Members Directory</div>
-        <div class="menu-row" onclick="openM('savedModal')"><i class="fa-solid fa-heart" style="color:#ef4444;width:20px;"></i> Saved Items</div>
-        <div class="menu-row" onclick="openContactAdmin()"><i class="fa-solid fa-headset" style="color:#16a34a;width:20px;"></i> Contact Admin</div>
-        <div class="menu-row" onclick="openM('authModal')"><i class="fa-solid fa-user-plus" style="color:#4f46e5;width:20px;"></i> Join / Membership</div>
-        <div class="menu-row" id="adminMenuBtn" style="display:none;color:#dc2626;" onclick="openAdminMasterHub('home')"><i class="fa-solid fa-shield-halved" style="width:20px;"></i> Admin Control Center</div>
-      </div>
-    </div>
-      
-    <!-- Share Sheet Modal -->
-      
-  <!-- Share Sheet Modal -->
-  <div class="modal-overlay" id="shareSheetModal">
-    <div class="modal-box">
-      <div class="modal-nav-bar">
-        <button class="back-arrow-btn" type="button" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:14px;font-weight:900;">Share</span>
-        <button class="modal-close" type="button" onclick="closeAllModals()">&times;</button>
-      </div>
-      <div style="font-size:13px;font-weight:800;margin-bottom:4px;" id="shareSheetTitle">Stacks Collectibles and Goods</div>
-      <div style="font-size:11px;color:#64748b;background:#f8fafc;padding:7px;border-radius:6px;margin-bottom:10px;word-break:break-all;" id="shareSheetUrlText"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="pill" style="background:#1877f2;color:#fff;border:none;padding:10px;" onclick="execShareChannel('facebook')"><i class="fa-brands fa-facebook"></i> Facebook</button>
-        <button type="button" class="pill" style="background:#0084ff;color:#fff;border:none;padding:10px;" onclick="execShareChannel('messenger')"><i class="fa-brands fa-facebook-messenger"></i> Messenger</button>
-        <button type="button" class="pill" style="background:#16a34a;color:#fff;border:none;padding:10px;" onclick="execShareChannel('sms')"><i class="fa-solid fa-comment-sms"></i> Text / SMS</button>
-        <button type="button" class="pill" style="background:#475569;color:#fff;border:none;padding:10px;" onclick="execShareChannel('email')"><i class="fa-solid fa-envelope"></i> Email</button>
-      </div>
-      <button type="button" class="btn-submit" style="margin-top:8px;" onclick="execShareChannel('copy')"><i class="fa-solid fa-link"></i> <span id="copyShareBtnText">Copy Direct Link</span></button>
-      <button type="button" class="btn-submit" style="background:#0f172a;margin-top:6px;" onclick="execShareChannel('native')"><i class="fa-solid fa-share-from-square"></i> More Apps...</button>
-    </div>
-  </div>
-    <script>
+  <script>
     var SUPABASE_URL = 'https://rxjueszszoggbdhichhq.supabase.co';
-    var SUPABASE_KEY = 'sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB';
+    var SUPABASE_KEY = 'sb_publishable_gCmYllAp9BuHED8kyLmRM_oCukdvUB';
     var FOUNDER_PIN = '1309';
-    var ADMIN_DEL_REASON = 'An admin removed a post/message under community guidelines.';
-    var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var FALLBACK_IMG = 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80';
 
-    var items = [], membersList = [], chatLog = [];
-    var defaultVisitor = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', avatar: '', cover_photo: '', specialty: 'Coins, Cards & Collectibles', bio: '', thought: '', role: 'guest', inGroup: true, following: [] };
-    var profile = JSON.parse(localStorage.getItem('stacks_profile')) || defaultVisitor;
-    if(profile.name === 'Dustin Stacks' && profile.role === 'owner') profile.name = 'Admin';
-    if(!Array.isArray(profile.following)) profile.following = [];
-    if(typeof profile.inGroup === 'undefined') profile.inGroup = true;
-    var lastSeenChatCount = parseInt(localStorage.getItem('stacks_seen_chats') || '0', 10) || 0;
-    var lastSeenItemCount = parseInt(localStorage.getItem('stacks_seen_items') || '0', 10) || 0;
-    var lastSeenNotifCount = parseInt(localStorage.getItem('stacks_seen_notifs') || '0', 10) || 0;
-    var saved = JSON.parse(localStorage.getItem('stacks_saved')) || [];
-    var uploadPhotos = [], active = null, slideIndex = 0, curCat = 'All', memberFilter = '';
-    var activePrivatePartner = '', viewedMemberName = '', mpCurrentTab = 'all', adminEditingMemberId = null;
-    var siteRulesText = '1. Be respectful - zero hate talk, racism, or harassment.\n2. No spam, scam links, or fake listings.\n3. Admin decisions on posts and approvals are final.';
-    var homeAppearance = { hero_title: 'Admin', hero_subtitle: 'Tempe, AZ', hero_wallpaper: '', hero_avatar: '', announcement: '' };
+    var db = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {}
+
+    var items = [];
+    var membersList = [];
+    var chatLog = [];
+    var curCat = 'All';
     var modalStack = [];
+    var uploadPhotos = [];
 
-    window.addEventListener('popstate', function(){
-      if(modalStack.length > 0){ modalStack.pop(); renderActiveModal(); }
-    });
-function renderActiveModal(){
-  var topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
-  document.querySelectorAll('.modal-overlay').forEach(function(el){
-    var isTop = el.id === topId;
-    el.classList.toggle('active', isTop);
-    el.style.display = isTop ? 'flex' : '';
-  });
-}
+    var defaultVisitor = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', role: 'visitor' };
+    var profile = defaultVisitor;
+    try {
+      var savedProf = JSON.parse(localStorage.getItem('stacks_profile'));
+      if (savedProf && savedProf.name) profile = savedProf;
+    } catch (e) {}
 
-function openM(id){
-  var el = document.getElementById(id);
-  if(!el) return;
-  modalStack = modalStack.filter(function(x){ return x !== id; });
-  modalStack.push(id);
-  renderActiveModal();
-  try {
-    if(id === 'authModal'){ loadSiteSettings(); loadMembers(); checkMyApprovalStatus(); }
-    if(id === 'membersDirModal') renderMembersDirectory();
-  } catch(e) {}
-}
+    var homeAppearance = {
+      title: 'Stacks Collectibles and Goods',
+      subtitle: 'Admin: Dustin Stacks • Tempe, AZ',
+      banner: '',
+      avatar: ''
+    };
+    try {
+      var savedApp = JSON.parse(localStorage.getItem('stacks_appearance'));
+      if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
+    } catch (e) {}
 
-function goBackStep(){
-  if(modalStack.length > 0){
-    modalStack.pop();
-    renderActiveModal();
-  }
-}
+    /* Modal Navigation (Zero URL Hash Clutter) */
+    function renderActiveModal() {
+      var topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
+      document.querySelectorAll('.modal-overlay').forEach(function (el) {
+        var isTop = el.id === topId;
+        el.classList.toggle('active', isTop);
+        el.style.display = isTop ? 'flex' : '';
+      });
+    }
 
-function closeAllModals(){
-  modalStack = [];
-  renderActiveModal();
-}
-      
-      
-    function gotoMarket(){
+    function openM(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      modalStack = modalStack.filter(function (x) { return x !== id; });
+      modalStack.push(id);
+      renderActiveModal();
+      if (id === 'sellingModal') renderSellingHub();
+      if (id === 'membersDirModal') renderMembersDirectory();
+      if (id === 'chatModal') loadChatMessages();
+    }
+
+    function goBackStep() {
+      if (modalStack.length > 0) {
+        modalStack.pop();
+        renderActiveModal();
+      }
+    }
+
+    function closeAllModals() {
+      modalStack = [];
+      renderActiveModal();
+    }
+
+    function goToMarket() {
       closeAllModals();
-      curCat = 'All'; memberFilter = '';
+      curCat = 'All';
       document.getElementById('marketSearchInput').value = '';
-      document.querySelectorAll('.filters .pill').forEach(function(x, i){ x.classList.toggle('active', i === 0); });
-      lastSeenItemCount = items.length;
-      localStorage.setItem('stacks_seen_items', String(lastSeenItemCount));
-      updateAllBadges(); render();
+      document.querySelectorAll('.filter-pill').forEach(function (b, idx) {
+        b.classList.toggle('active', idx === 0);
+      });
+      renderListings();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function jumpField(e, nextId){
-      if(e.key === 'Enter'){ e.preventDefault(); var nextEl = document.getElementById(nextId); if(nextEl) nextEl.focus(); }
+    /* Role & UI State Sync */
+    function applyRoleUI() {
+      var badge = document.getElementById('topRoleBadge');
+      var adminMenu = document.getElementById('adminMenuSection');
+      var profAdminBtn = document.getElementById('profAdminBtnWrap');
+      var selector = document.getElementById('roleSelector');
+      var menuBadge = document.getElementById('menuBadgeCount');
+
+      if (profile.role === 'owner') {
+        badge.textContent = 'ADMIN';
+        badge.className = 'role-pill';
+        adminMenu.style.display = 'block';
+        profAdminBtn.style.display = 'block';
+        selector.value = 'owner';
+        menuBadge.classList.add('show');
+      } else if (profile.role === 'member') {
+        badge.textContent = 'MEMBER';
+        badge.className = 'role-pill member';
+        adminMenu.style.display = 'none';
+        profAdminBtn.style.display = 'none';
+        selector.value = 'member';
+        menuBadge.classList.remove('show');
+      } else {
+        badge.textContent = 'GUEST';
+        badge.className = 'role-pill guest';
+        adminMenu.style.display = 'none';
+        profAdminBtn.style.display = 'none';
+        selector.value = 'visitor';
+        menuBadge.classList.remove('show');
+      }
+
+      document.getElementById('topCityText').textContent = profile.city || 'Tempe, AZ';
+      document.getElementById('joinNameInput').value = profile.name === 'Guest Visitor' ? '' : profile.name;
+      document.getElementById('joinCityInput').value = profile.city || 'Tempe, AZ';
+      document.getElementById('joinContactInput').value = profile.contact || '';
     }
 
-    function handleDescEnter(e){
-      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); finishListingInputs(); }
+    function applyAppearanceUI() {
+      document.getElementById('homeHeroTitle').textContent = homeAppearance.title;
+      document.getElementById('homeHeroSub').textContent = homeAppearance.subtitle;
+      document.getElementById('adminSiteTitleInput').value = homeAppearance.title;
+      document.getElementById('adminSiteSubInput').value = homeAppearance.subtitle;
+
+      var homeBanner = document.getElementById('homeHeroBanner');
+      var profBanner = document.getElementById('profBannerPreview');
+      if (homeAppearance.banner) {
+        homeBanner.style.backgroundImage = 'url("' + homeAppearance.banner + '")';
+        profBanner.style.backgroundImage = 'url("' + homeAppearance.banner + '")';
+      }
+
+      var homeAv = document.getElementById('homeHeroAvatar');
+      var profAv = document.getElementById('profAvatarPreview');
+      if (homeAppearance.avatar) {
+        homeAv.innerHTML = '<img src="' + homeAppearance.avatar + '" alt="Logo" />';
+        profAv.innerHTML = '<img src="' + homeAppearance.avatar + '" alt="Logo" />';
+      } else {
+        homeAv.textContent = 'SC';
+        profAv.textContent = 'SC';
+      }
     }
 
-    function finishListingInputs(){
-      if(document.activeElement) document.activeElement.blur();
-      var box = document.getElementById('listingReadyConfirmBox');
-      if(box) box.style.display = 'block';
-      var pub = document.getElementById('publishBtn');
-      if(pub) pub.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function saveLocalProfile(){
+    function handleRoleChange(val) {
+      var pinGroup = document.getElementById('adminPinGroup');
+      if (val === 'owner') {
+        pinGroup.style.display = 'block';
+        document.getElementById('adminPinInput').focus();
+        return;
+      }
+      pinGroup.style.display = 'none';
+      profile.role = val;
+      if (val === 'member' && profile.name === 'Guest Visitor') profile.name = 'Community Member';
       localStorage.setItem('stacks_profile', JSON.stringify(profile));
-      localStorage.setItem('stacks_saved', JSON.stringify(saved));
+      applyRoleUI();
     }
 
-    function setBadgeCount(elId, count, isInline){
-      var el = document.getElementById(elId);
-      if(!el) return;
-      if(count > 0){ el.innerText = count > 99 ? '99+' : count; el.style.display = isInline ? 'inline-block' : 'flex'; }
-      else { el.style.display = 'none'; }
-    }
-
-    function getMyNotifications(){
-      return chatLog.filter(function(m){
-        return m.is_notice && m.room === 'notice:' + profile.name;
-      });
-    }
-
-    function getMyVisibleChats(){
-      return chatLog.filter(function(m){
-        if(m.is_notice) return false;
-        var r = m.room || 'group';
-        if(r === 'group') return profile.inGroup !== false;
-        if(r.startsWith('dm:')){
-          if(profile.role === 'owner') return true;
-          var parts = Array.isArray(m.participants) ? m.participants : [];
-          return parts.includes(profile.name) || r.split('__').includes(profile.name);
-        }
-        return false;
-      });
-    }
-
-    function updateAllBadges(){
-      var visibleChats = getMyVisibleChats();
-      var unreadChats = Math.max(0, visibleChats.length - lastSeenChatCount);
-      var newListings = Math.max(0, items.length - lastSeenItemCount);
-      var myNotifs = getMyNotifications();
-      var unreadNotifs = Math.max(0, myNotifs.length - lastSeenNotifCount);
-      var pendingMembers = membersList.filter(function(m){ return m.status === 'pending'; }).length;
-      var supportCount = chatLog.filter(function(m){ return (m.room || '').startsWith('support:') && m.sender !== 'Admin'; }).length;
-      var adminAlerts = (profile.role === 'owner') ? (pendingMembers + supportCount) : 0;
-
-      setBadgeCount('inboxBadge', unreadChats, false);
-      setBadgeCount('menuChatBadge', unreadChats, true);
-      setBadgeCount('marketBadge', newListings, false);
-      setBadgeCount('savedBadge', saved.length, false);
-      setBadgeCount('menuSavedBadge', saved.length, true);
-      setBadgeCount('profileNotifBadge', unreadNotifs, false);
-      setBadgeCount('bottomProfBadge', unreadNotifs, false);
-      setBadgeCount('menuNotifBadge', unreadNotifs, true);
-      setBadgeCount('mpTabNotifBadge', unreadNotifs, true);
-      setBadgeCount('menuAdminBadge', adminAlerts, true);
-      setBadgeCount('topJoinBadge', adminAlerts, false);
-      setBadgeCount('menuBadge', unreadChats + adminAlerts + unreadNotifs, false);
-
-      var alertBox = document.getElementById('founderPendingAlert');
-      if(alertBox){
-        alertBox.style.display = (profile.role === 'owner' && adminAlerts > 0) ? 'block' : 'none';
-        document.getElementById('pendingAlertCount').innerText = adminAlerts;
-      }
-            if(document.getElementById('admMemMini')) document.getElementById('admMemMini').innerText = pendingMembers ? '('+pendingMembers+')' : '';
-      
-      if(document.getElementById('admRepMini')) document.getElementById('admRepMini').innerText = supportCount ? '('+supportCount+')' : '';
-    }
-
-    async function pushUserNotification(targetName, messageText){
-      if(!db || !targetName || targetName === 'Guest Visitor' || targetName === profile.name) return;
-      var cleanTarget = (targetName === 'Dustin Stacks') ? 'Admin' : targetName;
-      await db.from('chats').insert([{
-        sender: profile.name,
-        sender_id: profile.id || 0,
-        text: messageText,
-        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-        room: 'notice:' + cleanTarget,
-        participants: [cleanTarget],
-        is_notice: true
-      }]);
-    }
-
-    function extractMentions(text){
-      var found = [];
-      var matches = (text || '').match(/@([A-Za-z0-9_]+)/g) || [];
-      matches.forEach(function(tag){
-        var raw = tag.slice(1).toLowerCase();
-        if(raw === 'admin' && !found.includes('Admin')) found.push('Admin');
-        membersList.forEach(function(m){
-          if(m.name && m.name.toLowerCase().replace(/\s+/g,'') === raw && !found.includes(m.name)) found.push(m.name);
-        });
-      });
-      return found;
-    }
-
-    function renderProfileNotifications(){
-      var box = document.getElementById('mpNotificationsFeed');
-      if(!box) return;
-      var list = getMyNotifications().slice().reverse();
-      if(!list.length){
-        box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:12px;background:#f8fafc;border-radius:8px;text-align:center;">No notifications yet. Follow collectors or chat to get live alerts here!</div>';
-        return;
-      }
-      box.innerHTML = '';
-      list.forEach(function(n){
-        var safeSender = (n.sender || 'Admin').replace(/'/g, "");
-        box.innerHTML += '<div class="comment-bubble" style="background:#f0f9ff;border:1px solid #bae6fd;cursor:pointer;" onclick="openMemberProfileByName(\''+safeSender+'\')">' +
-          '<div><div style="font-size:12px;color:#0f172a;font-weight:700;">' + n.text + '</div><div style="font-size:10px;color:#64748b;margin-top:2px;">From ' + n.sender + ' &bull; ' + n.time + '</div></div>' +
-          '<i class="fa-solid fa-chevron-right" style="color:#0284c7;font-size:11px;"></i></div>';
-      });
-    }
-
-    function markAllNotificationsRead(){
-      lastSeenNotifCount = getMyNotifications().length;
-      localStorage.setItem('stacks_seen_notifs', String(lastSeenNotifCount));
-      updateAllBadges();
-    }
-
-    async function loadSiteSettings(){
-      if(!db){ applyHomeAppearance(); return; }
-      try {
-        var res = await db.from('site_settings').select('*').eq('id', 1).single();
-        if(!res.error && res.data){
-          if(res.data.rules) siteRulesText = res.data.rules;
-          homeAppearance.hero_title = res.data.hero_title || 'Admin';
-          homeAppearance.hero_subtitle = res.data.hero_subtitle || 'Tempe, AZ';
-          homeAppearance.hero_wallpaper = res.data.hero_wallpaper || '';
-          homeAppearance.hero_avatar = res.data.hero_avatar || '';
-          homeAppearance.announcement = res.data.announcement || '';
-        }
-      } catch(e){}
-      applyHomeAppearance();
-      document.getElementById('joinRulesDisplay').innerText = siteRulesText;
-      if(document.getElementById('founderRulesEditor')) document.getElementById('founderRulesEditor').value = siteRulesText;
-    }
-
-    function applyHomeAppearance(){
-      document.getElementById('brandTitle').innerText = homeAppearance.hero_title || 'Admin';
-      document.getElementById('brandSubtitle').innerText = homeAppearance.hero_subtitle || 'Tempe, AZ';
-      var wpImg = document.getElementById('homeWallpaperImg');
-      if(homeAppearance.hero_wallpaper){ wpImg.src = homeAppearance.hero_wallpaper; wpImg.style.display = 'block'; }
-      else { wpImg.style.display = 'none'; }
-      var havImg = document.getElementById('homeAvatarImg'), havInit = document.getElementById('homeAvatarInitial');
-      if(homeAppearance.hero_avatar){ havImg.src = homeAppearance.hero_avatar; havImg.style.display = 'block'; havInit.style.display = 'none'; }
-      else { havImg.style.display = 'none'; havInit.style.display = 'block'; }
-      var annBar = document.getElementById('siteAnnouncementBar');
-      if(homeAppearance.announcement){ annBar.style.display = 'block'; document.getElementById('siteAnnouncementText').innerText = homeAppearance.announcement; }
-      else { annBar.style.display = 'none'; }
-      if(document.getElementById('admTitleInput')) document.getElementById('admTitleInput').value = homeAppearance.hero_title || 'Admin';
-      if(document.getElementById('admSubtitleInput')) document.getElementById('admSubtitleInput').value = homeAppearance.hero_subtitle || 'Tempe, AZ';
-      if(document.getElementById('admAnnounceInput')) document.getElementById('admAnnounceInput').value = homeAppearance.announcement || '';
-    }
-
-    async function saveHomeAppearance(){
-      if(profile.role !== 'owner') return;
-      homeAppearance.hero_title = document.getElementById('admTitleInput').value.trim() || 'Admin';
-      homeAppearance.hero_subtitle = document.getElementById('admSubtitleInput').value.trim() || 'Tempe, AZ';
-      homeAppearance.announcement = document.getElementById('admAnnounceInput').value.trim();
-      applyHomeAppearance();
-      if(db){
-        await db.from('site_settings').upsert({
-          id: 1,
-          hero_title: homeAppearance.hero_title,
-          hero_subtitle: homeAppearance.hero_subtitle,
-          hero_wallpaper: homeAppearance.hero_wallpaper,
-          hero_avatar: homeAppearance.hero_avatar,
-          announcement: homeAppearance.announcement
-        });
-      }
-      alert('Live homepage updated for everyone!');
-    }
-
-    async function clearHomeWallpaper(){
-      if(profile.role !== 'owner') return;
-      homeAppearance.hero_wallpaper = '';
-      applyHomeAppearance();
-      if(db) await db.from('site_settings').upsert({ id: 1, hero_wallpaper: '' });
-    }
-
-    function handleHomeWallpaperUpload(inp){
-      if(profile.role !== 'owner') return;
-      if(inp.files && inp.files[0]){
-        var r = new FileReader();
-        r.onload = function(e){
-          var img = new Image();
-          img.onload = async function(){
-            var canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 420;
-            canvas.getContext('2d').drawImage(img, 0, 0, 1200, 420);
-            homeAppearance.hero_wallpaper = canvas.toDataURL('image/jpeg', 0.8);
-            applyHomeAppearance();
-            if(db) await db.from('site_settings').upsert({ id: 1, hero_wallpaper: homeAppearance.hero_wallpaper });
-            alert('Homepage wallpaper updated live!');
-          };
-          img.src = e.target.result;
-        };
-        r.readAsDataURL(inp.files[0]);
+    function verifyAdminPin() {
+      var entered = (document.getElementById('adminPinInput').value || '').trim();
+      if (entered === FOUNDER_PIN) {
+        profile.name = 'Dustin Stacks';
+        profile.role = 'owner';
+        localStorage.setItem('stacks_profile', JSON.stringify(profile));
+        document.getElementById('adminPinGroup').style.display = 'none';
+        document.getElementById('adminPinInput').value = '';
+        applyRoleUI();
+      } else {
+        alert('Incorrect Admin PIN.');
       }
     }
 
-    function handleHomeAvatarUpload(inp){
-      if(profile.role !== 'owner') return;
-      if(inp.files && inp.files[0]){
-        var r = new FileReader();
-        r.onload = function(e){
-          var img = new Image();
-          img.onload = async function(){
-            var canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 240;
-            canvas.getContext('2d').drawImage(img, 0, 0, 240, 240);
-            homeAppearance.hero_avatar = canvas.toDataURL('image/jpeg', 0.85);
-            applyHomeAppearance();
-            if(db) await db.from('site_settings').upsert({ id: 1, hero_avatar: homeAppearance.hero_avatar });
-            alert('Admin photo updated live!');
-          };
-          img.src = e.target.result;
-        };
-        r.readAsDataURL(inp.files[0]);
-      }
-      }
-          function openAdminMasterHub(tab){
-      if(profile.role !== 'owner') return;
-      loadSiteSettings(); loadMembers(); loadChats();
-      switchAdminTab(tab || 'home');
-      openM('adminModal');
-    }
-
-    function switchAdminTab(t){
-      ['home','chats','members','reports','rules'].forEach(function(k){
-        var cap = k.charAt(0).toUpperCase() + k.slice(1);
-        var btn = document.getElementById('admTab' + cap);
-        var sec = document.getElementById('admSec' + cap);
-        if(btn) btn.classList.toggle('active', k === t);
-        if(sec) sec.style.display = (k === t) ? 'block' : 'none';
-      });
-      if(t === 'chats') renderAdminPrivateChatsMonitor();
-      if(t === 'reports') renderAdminReportsInbox();
-    }
-
-    function renderAdminPrivateChatsMonitor(){
-      var box = document.getElementById('adminAllPrivateChatsList');
-      if(!box) return;
-      if(profile.role !== 'owner'){
-        box.innerHTML = '<div style="font-size:12px;color:#dc2626;padding:10px;">Admin access only.</div>';
-        return;
-      }
-      var dms = chatLog.filter(function(m){ return !m.is_notice && (m.room || '').startsWith('dm:'); });
-      if(!dms.length){
-        box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;">No private 1-on-1 chats yet.</div>';
-        return;
-      }
-      box.innerHTML = '';
-      dms.slice().reverse().forEach(function(m){
-        var threadLabel = (m.room || '').replace('dm:', '').replace('__', ' ↔ ');
-        var safeText = (m.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        box.innerHTML += '<div class="member-req-card" style="flex-direction:column;align-items:stretch;">' +
-          '<div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;font-weight:700;"><span>' + threadLabel + '</span><span>' + (m.time || '') + '</span></div>' +
-          '<div style="font-size:12px;color:#0f172a;margin:4px 0;"><strong>' + (m.sender || 'Member') + ':</strong> ' + safeText + '</div>' +
-          '<div style="display:flex;gap:8px;">' +
-            '<button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;font-size:10px;padding:4px 8px;" onclick="editChatMsg(' + m.id + ', true)"><i class="fa-solid fa-pen"></i> Edit</button>' +
-            '<button type="button" class="pill" style="background:#fee2e2;color:#dc2626;border:none;font-size:10px;padding:4px 8px;" onclick="deleteChatMsg(' + m.id + ', true)"><i class="fa-solid fa-trash"></i> Delete</button>' +
-          '</div></div>';
-      });
-    }
-
-    async function editChatMsg(msgId, isAdminOverride){
-      var target = chatLog.find(function(x){ return x.id === msgId; });
-      if(!target) return;
-      var isOwn = (target.sender === profile.name);
-      if(!isOwn && !(profile.role === 'owner' && isAdminOverride)){
-        alert('You can only edit your own messages.');
-        return;
-      }
-      var updated = prompt('Edit message:', target.text);
-      if(updated === null || !updated.trim()) return;
-      target.text = updated.trim();
-      renderGroupChat();
-      renderPrivateChat();
-      if(db) await db.from('chats').update({ text: target.text }).eq('id', msgId);
-      await loadChats();
-    }
-
-    function openContactAdmin(){
-      loadChats().then(function(){
-        renderMemberSupportThread();
-        openM('contactAdminModal');
-      });
-    }
-
-    function renderMemberSupportThread(){
-      var box = document.getElementById('memberSupportThread');
-      var myRoom = 'support:' + profile.name;
-      var list = chatLog.filter(function(m){ return m.room === myRoom; });
-      if(!list.length){ box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:12px;">No messages with Admin yet.</div>'; return; }
-      box.innerHTML = '';
-            list.forEach(function(m){
-        var isAdmin = (m.sender === 'Admin');
-        box.innerHTML += '<div style="margin-bottom:7px;padding:7px 9px;border-radius:8px;font-size:12px;background:'+(isAdmin?'#e0f2fe':'#f1f5f9')+';"><div style="font-weight:800;font-size:11px;margin-bottom:2px;">'+m.sender+'</div><div>'+m.text+'</div><div style="font-size:9px;color:#64748b;margin-top:2px;">'+m.time+'</div></div>';
-      });
-      box.scrollTop = box.scrollHeight;
-      
-    }
-
-    async function sendMemberSupportMsg(e){
-      e.preventDefault();
-      var topic = document.getElementById('supportTopic').value;
-      var txt = document.getElementById('supportMsgInput').value.trim();
-      if(!txt) return;
-      if(db){
-        await db.from('chats').insert([{
-          sender: profile.name,
-          sender_id: profile.id || 0,
-          text: '[' + topic + '] ' + txt,
-          time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-          room: 'support:' + profile.name,
-          participants: [profile.name, 'Admin']
-        }]);
-        await pushUserNotification('Admin', profile.name + ' sent a support/report message: "' + txt.slice(0, 60) + '"');
-      }
-      document.getElementById('supportMsgInput').value = '';
-      await loadChats();
-      renderMemberSupportThread();
-      alert('Sent directly to Admin!');
-    }
-
-    function renderAdminReportsInbox(){
-      var box = document.getElementById('adminReportsInboxList');
-      var reports = chatLog.filter(function(m){ return (m.room || '').startsWith('support:'); });
-      if(!reports.length){ box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;">No member reports or help messages yet.</div>'; return; }
-      box.innerHTML = '';
-      reports.slice().reverse().forEach(function(r){
-        var memberOwner = (r.room || '').replace('support:', '');
-        box.innerHTML += '<div class="member-req-card" style="flex-direction:column;align-items:stretch;">' +
-          '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;"><strong>From: '+r.sender+'</strong><span>'+r.time+'</span></div>' +
-          '<div style="font-size:12px;color:#0f172a;margin:4px 0;">'+r.text+'</div>' +
-          '<button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;font-size:11px;padding:4px 8px;align-self:flex-start;" onclick="replyToSupportMember(\''+memberOwner.replace(/'/g,"")+'\')">Reply to '+memberOwner+'</button></div>';
-      });
-    }
-
-    async function replyToSupportMember(memberName){
-      var rep = prompt('Write Admin reply to ' + memberName + ':');
-      if(!rep || !rep.trim()) return;
-      if(db){
-        await db.from('chats').insert([{
-          sender: 'Admin',
-          text: rep.trim(),
-          time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-          room: 'support:' + memberName,
-          participants: [memberName, 'Admin']
-        }]);
-        await pushUserNotification(memberName, 'Admin replied to your support message: "' + rep.trim().slice(0, 60) + '"');
-      }
-      await loadChats();
-      renderAdminReportsInbox();
-      alert('Reply sent to ' + memberName + '!');
-    }
-
-    async function saveFounderRules(){
-      if(profile.role !== 'owner') return;
-      var txt = document.getElementById('founderRulesEditor').value.trim();
-      if(!txt) return;
-      siteRulesText = txt;
-      if(db) await db.from('site_settings').upsert({ id: 1, rules: txt });
-      alert('Member join rules updated!');
-    }
-
-    async function sendModerationNotice(targetMemberName){
-      if(!targetMemberName || targetMemberName === 'Admin' || targetMemberName === 'Dustin Stacks') return;
-      await pushUserNotification(targetMemberName, ADMIN_DEL_REASON);
-    }
-
-    async function loadChats(){
-      if(!db) return;
-      try {
-        var res = await db.from('chats').select('*').order('id', { ascending: true });
-        if(!res.error && res.data){
-          chatLog = res.data;
-          renderGroupChat();
-          renderPrivateChat();
-          renderProfileNotifications();
-          if(document.getElementById('admSecChats') && document.getElementById('admSecChats').style.display === 'block'){
-            renderAdminPrivateChatsMonitor();
-          }
-          updateAllBadges();
-        }
-      } catch(e){}
-    }
-
-    async function loadMembers(){
-      if(!db) return;
-      try {
-        var res = await db.from('members').select('*').order('id', { ascending: false });
-        if(!res.error && res.data){
-          membersList = res.data;
-          var approved = membersList.filter(function(m){ return m.status === 'approved'; });
-          var pending = membersList.filter(function(m){ return m.status === 'pending'; });
-          document.getElementById('userCount').innerText = approved.length + 1;
-          document.getElementById('pendingMemberCountText').innerText = pending.length;
-          renderAdminMembers(pending, approved);
-          checkMyApprovalStatus();
-          updateAllBadges();
-        }
-      } catch(e){}
-    }
-
-    function openGroupChat(){
-      loadChats().then(function(){
-        lastSeenChatCount = getMyVisibleChats().length;
-        localStorage.setItem('stacks_seen_chats', String(lastSeenChatCount));
-        updateAllBadges();
-        renderGroupChat();
-        openM('groupChatModal');
-      });
-    }
-
-    function renderGroupChat(){
-      var box = document.getElementById('groupChatMessages');
-      if(!box) return;
-      box.innerHTML = '';
-      var msgs = chatLog.filter(function(m){
-        return !m.is_notice && !(m.room || '').startsWith('support:') && !(m.room || '').startsWith('dm:') && (m.room || 'group') === 'group';
-      });
-      if(!msgs.length){
-        box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:60px;">No group messages yet. Start the conversation!</div>';
-        return;
-      }
-      msgs.forEach(function(m){
-        var isMe = (m.sender === profile.name);
-        var isAdm = (profile.role === 'owner');
-        var row = document.createElement('div'); row.className = 'chat-row';
-        var avHtml = m.sender_avatar ? '<img src="'+m.sender_avatar+'" alt="Avatar">' : (m.sender ? m.sender[0].toUpperCase() : '?');
-        var controls = '';
-        if(isMe){
-          controls += ' <button type="button" style="border:none;background:none;color:#e0f2fe;font-size:10px;cursor:pointer;text-decoration:underline;" onclick="editChatMsg('+m.id+', false)">Edit</button>';
-          controls += ' <button type="button" style="border:none;background:none;color:#fee2e2;font-size:10px;cursor:pointer;text-decoration:underline;" onclick="deleteChatMsg('+m.id+', false)">Delete</button>';
-        } else if(isAdm){
-          controls += ' <button type="button" style="border:none;background:none;color:#0284c7;font-size:10px;cursor:pointer;" onclick="editChatMsg('+m.id+', true)"><i class="fa-solid fa-pen"></i></button>';
-          controls += ' <button type="button" style="border:none;background:none;color:#dc2626;font-size:10px;cursor:pointer;" onclick="deleteChatMsg('+m.id+', true)"><i class="fa-solid fa-trash"></i></button>';
-        }
-        var safeSender = (m.sender || '').replace(/'/g, "");
-        row.innerHTML = (!isMe ? '<div class="chat-av" onclick="openMemberProfileByName(\''+safeSender+'\')">'+avHtml+'</div>' : '') +
-          '<div class="chat-bubble '+(isMe?'chat-me':'chat-them')+'">' +
-          '<div style="font-size:11px;font-weight:800;margin-bottom:2px;cursor:pointer;" onclick="openMemberProfileByName(\''+safeSender+'\')">'+m.sender+'</div>' +
-          '<div>'+m.text+'</div><div style="font-size:9px;opacity:0.8;margin-top:3px;">'+m.time + controls + '</div></div>';
-        box.appendChild(row);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendGroupMessage(){
-      var inp = document.getElementById('groupChatInput');
-      if(!inp || !inp.value.trim()) return;
-      if(profile.role === 'guest'){ alert('Join and get approved by Admin to send group chat messages.'); openM('authModal'); return; }
-      var rawText = inp.value.trim();
-      var msg = {
-        sender: profile.name,
-        sender_id: profile.id || 0,
-        sender_avatar: profile.avatar || '',
-        text: rawText,
-        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-        room: 'group',
-        participants: []
+    function handleSiteImageUpload(type, files) {
+      if (!files || !files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        if (type === 'banner') homeAppearance.banner = ev.target.result;
+        if (type === 'avatar') homeAppearance.avatar = ev.target.result;
+        applyAppearanceUI();
       };
-      inp.value = '';
-      chatLog.push(msg);
-      renderGroupChat();
-      if(db){
-        await db.from('chats').insert([msg]);
-        var mentioned = extractMentions(rawText);
-        for(var i=0; i<mentioned.length; i++){
-          await pushUserNotification(mentioned[i], profile.name + ' mentioned you in Group Chat: "' + rawText.slice(0, 60) + '"');
-        }
-      }
-      await loadChats();
-      lastSeenChatCount = getMyVisibleChats().length;
-      localStorage.setItem('stacks_seen_chats', String(lastSeenChatCount));
-      updateAllBadges();
+      reader.readAsDataURL(files[0]);
     }
 
-    function getPrivateRoomKey(a, b){
-      var pair = [a, b].sort();
-      return 'dm:' + pair[0] + '__' + pair[1];
-    }
-
-    function openPrivateChatWithPartner(partnerName){
-      if(profile.role === 'guest'){ alert('Join and get approved by Admin to send private 1-on-1 messages.'); openM('authModal'); return; }
-      var target = (partnerName === 'Dustin Stacks') ? 'Admin' : partnerName;
-      if(!target || target === profile.name) return;
-      activePrivatePartner = target;
-      document.getElementById('privateChatHeaderTitle').innerText = 'Chat with ' + target;
-      loadChats().then(function(){
-        renderPrivateChat();
-        openM('privateChatModal');
-      });
-    }
-
-    function renderPrivateChat(){
-      var box = document.getElementById('privateChatMessages');
-      if(!box || !activePrivatePartner) return;
-      box.innerHTML = '';
-      var roomKey = getPrivateRoomKey(profile.name, activePrivatePartner);
-      var msgs = chatLog.filter(function(m){ return m.room === roomKey; });
-      if(!msgs.length){
-        box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:60px;">Start your private 1-on-1 chat with ' + activePrivatePartner + '.</div>';
-        return;
+    async function saveAdminAppearance() {
+      homeAppearance.title = document.getElementById('adminSiteTitleInput').value.trim() || 'Stacks Collectibles and Goods';
+      homeAppearance.subtitle = document.getElementById('adminSiteSubInput').value.trim() || 'Admin: Dustin Stacks • Tempe, AZ';
+      localStorage.setItem('stacks_appearance', JSON.stringify(homeAppearance));
+      applyAppearanceUI();
+      if (db) {
+        try {
+          await db.from('site_settings').upsert({
+            id: 1,
+            hero_title: homeAppearance.title,
+            hero_subtitle: homeAppearance.subtitle,
+            hero_wallpaper: homeAppearance.banner,
+            hero_avatar: homeAppearance.avatar
+          });
+        } catch (e) {}
       }
-      msgs.forEach(function(m){
-        var isMe = (m.sender === profile.name);
-        var isAdm = (profile.role === 'owner');
-        var row = document.createElement('div'); row.className = 'chat-row';
-        var avHtml = m.sender_avatar ? '<img src="'+m.sender_avatar+'" alt="Avatar">' : (m.sender ? m.sender[0].toUpperCase() : '?');
-        var controls = '';
-        if(isMe){
-          controls += ' <button type="button" style="border:none;background:none;color:#e0f2fe;font-size:10px;cursor:pointer;text-decoration:underline;" onclick="editChatMsg('+m.id+', false)">Edit</button>';
-          controls += ' <button type="button" style="border:none;background:none;color:#fee2e2;font-size:10px;cursor:pointer;text-decoration:underline;" onclick="deleteChatMsg('+m.id+', false)">Delete</button>';
-        } else if(isAdm){
-          controls += ' <button type="button" style="border:none;background:none;color:#0284c7;font-size:10px;cursor:pointer;" onclick="editChatMsg('+m.id+', true)"><i class="fa-solid fa-pen"></i></button>';
-          controls += ' <button type="button" style="border:none;background:none;color:#dc2626;font-size:10px;cursor:pointer;" onclick="deleteChatMsg('+m.id+', true)"><i class="fa-solid fa-trash"></i></button>';
-        }
-        row.innerHTML = (!isMe ? '<div class="chat-av">'+avHtml+'</div>' : '') +
-          '<div class="chat-bubble '+(isMe?'chat-me':'chat-them')+'">' +
-          '<div style="font-size:11px;font-weight:800;margin-bottom:2px;">'+m.sender+'</div>' +
-          '<div>'+m.text+'</div><div style="font-size:9px;opacity:0.8;margin-top:3px;">'+m.time + controls + '</div></div>';
-        box.appendChild(row);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendPrivateMessage(){
-      var inp = document.getElementById('privateChatInput');
-      if(!inp || !inp.value.trim() || !activePrivatePartner) return;
-      if(profile.role === 'guest'){ alert('Join and get approved by Admin to send private messages.'); openM('authModal'); return; }
-      var roomVal = getPrivateRoomKey(profile.name, activePrivatePartner);
-      var rawText = inp.value.trim();
-      var msg = {
-        sender: profile.name,
-        sender_id: profile.id || 0,
-        sender_avatar: profile.avatar || '',
-        text: rawText,
-        time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
-        room: roomVal,
-        participants: [profile.name, activePrivatePartner]
-      };
-      inp.value = '';
-      chatLog.push(msg);
-      renderPrivateChat();
-      if(db){
-        await db.from('chats').insert([msg]);
-        await pushUserNotification(activePrivatePartner, profile.name + ' messaged you: "' + rawText.slice(0, 60) + '"');
-      }
-      await loadChats();
-    }
-
-    async function deleteChatMsg(msgId, isAdminModeration){
-      var target = chatLog.find(function(x){ return x.id === msgId; });
-      if(!target) return;
-      var isOwn = (target.sender === profile.name);
-      if(!isOwn && !(profile.role === 'owner' && isAdminModeration)){
-        alert('You can only delete your own messages.');
-        return;
-      }
-      if(!confirm('Delete this message?')) return;
-      if(db) await db.from('chats').delete().eq('id', msgId);
-      if(isAdminModeration && !isOwn) await sendModerationNotice(target.sender);
-      await loadChats();
-      }
-          function renderAdminMembers(pending, approved){
-      var pBox = document.getElementById('pendingMembersList');
-      var aBox = document.getElementById('approvedMembersList');
-      if(pBox){
-        pBox.innerHTML = '';
-        if(!pending.length) pBox.innerHTML = '<div style="font-size:12px;color:#64748b;">No pending member requests.</div>';
-        pending.forEach(function(m){
-          pBox.innerHTML += '<div class="member-req-card"><div><div style="font-size:13px;font-weight:800;">'+m.name+'</div><div style="font-size:11px;color:#64748b;">'+m.city+' &bull; '+m.contact+'</div></div>' +
-            '<div style="display:flex;gap:6px;"><button type="button" class="pill" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;" onclick="approveMember(\''+String(m.id)+'\')">Approve</button>' +
-            '<button type="button" class="pill" style="background:#dc2626;color:#fff;border:none;padding:5px 10px;" onclick="rejectMember(\''+String(m.id)+'\')">Deny</button></div></div>';
-        });
-      }
-      if(aBox){
-        aBox.innerHTML = '';
-        if(!approved.length) aBox.innerHTML = '<div style="font-size:12px;color:#64748b;">No approved members yet.</div>';
-        approved.forEach(function(m){
-          var safeN = (m.name || '').replace(/'/g, "");
-          aBox.innerHTML += '<div class="member-req-card"><div><div style="font-size:13px;font-weight:800;cursor:pointer;" onclick="openMemberProfileByName(\''+safeN+'\')">'+m.name+'</div><div style="font-size:11px;color:#64748b;">'+m.city+' &bull; '+(m.specialty||'Collector')+'</div></div>' +
-            '<div style="display:flex;gap:6px;"><button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:5px 9px;font-size:11px;" onclick="openAdminEditMemberById(\''+String(m.id)+'\')"><i class="fa-solid fa-pen"></i> Edit</button>' +
-            '<button type="button" class="pill" style="background:#e2e8f0;color:#0f172a;border:none;padding:5px 9px;font-size:11px;" onclick="openPrivateChatWithPartner(\''+safeN+'\')">Chat</button></div></div>';
-        });
-      }
-    }
-
-    function openAdminEditMemberModal(){
-      if(profile.role !== 'owner' || !viewedMemberName) return;
-      var found = membersList.find(function(m){ return m.name === viewedMemberName; });
-      if(!found){ alert('Admin profile uses the Admin Control Center.'); openAdminMasterHub('home'); return; }
-      openAdminEditMemberById(found.id);
-    }
-
-    function openAdminEditMemberById(memId){
-      if(profile.role !== 'owner') return;
-      var m = membersList.find(function(x){ return String(x.id) === String(memId); });
-      if(!m) return;
-      adminEditingMemberId = m.id;
-      document.getElementById('admEditMemName').value = m.name || '';
-      document.getElementById('admEditMemCity').value = m.city || '';
-      document.getElementById('admEditMemSpec').value = m.specialty || '';
-      document.getElementById('admEditMemBio').value = m.bio || '';
-      document.getElementById('admEditMemThought').value = m.thought || '';
-      document.getElementById('admEditMemStatus').value = m.status || 'approved';
-      openM('adminEditMemberModal');
-    }
-
-    function handleAdminTargetAvatar(inp){
-      if(profile.role !== 'owner' || !adminEditingMemberId || !inp.files || !inp.files[0]) return;
-      var r = new FileReader();
-      r.onload = async function(e){
-        var img = new Image();
-        img.onload = async function(){
-          var canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 240;
-          canvas.getContext('2d').drawImage(img, 0, 0, 240, 240);
-          var url = canvas.toDataURL('image/jpeg', 0.85);
-          if(db) await db.from('members').update({ avatar: url }).eq('id', adminEditingMemberId);
-          await loadMembers();
-          alert('Member photo updated!');
-        };
-        img.src = e.target.result;
-      };
-      r.readAsDataURL(inp.files[0]);
-      }
-      
-
-    function handleAdminTargetCover(inp){
-      if(profile.role !== 'owner' || !adminEditingMemberId || !inp.files || !inp.files[0]) return;
-      var r = new FileReader();
-      r.onload = async function(e){
-        var img = new Image();
-        img.onload = async function(){
-          var canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 360;
-          canvas.getContext('2d').drawImage(img, 0, 0, 900, 360);
-          var url = canvas.toDataURL('image/jpeg', 0.8);
-          if(db) await db.from('members').update({ cover_photo: url }).eq('id', adminEditingMemberId);
-          await loadMembers();
-          alert('Member wallpaper updated!');
-        };
-        img.src = e.target.result;
-      };
-      r.readAsDataURL(inp.files[0]);
-    }
-
-    async function saveAdminEditedMember(e){
-      e.preventDefault();
-      if(profile.role !== 'owner' || !adminEditingMemberId) return;
-      var target = membersList.find(function(x){ return String(x.id) === String(adminEditingMemberId); });
-      var oldName = target ? target.name : '';
-      var upd = {
-        name: document.getElementById('admEditMemName').value.trim(),
-        city: document.getElementById('admEditMemCity').value.trim(),
-        specialty: document.getElementById('admEditMemSpec').value.trim(),
-        bio: document.getElementById('admEditMemBio').value.trim(),
-        thought: document.getElementById('admEditMemThought').value.trim(),
-        status: document.getElementById('admEditMemStatus').value
-      };
-      if(db){
-        await db.from('members').update(upd).eq('id', adminEditingMemberId);
-        if(oldName && upd.name && oldName !== upd.name){
-          await db.from('listings').update({ seller: upd.name }).eq('seller', oldName);
-        }
-      }
-      await loadMembers(); await loadCloudItems();
-      goBackStep();
-      if(viewedMemberName === oldName) openMemberProfileByName(upd.name);
-      alert('Member profile updated!');
-      }
-          async function adminDeleteTargetMember(){
-      if(profile.role !== 'owner' || !adminEditingMemberId || !confirm('Delete this member account?')) return;
-      if(db) await db.from('members').delete().eq('id', adminEditingMemberId);
-      adminEditingMemberId = null;
-      await loadMembers();
       closeAllModals();
     }
 
-    function renderMembersDirectory(){
-      var box = document.getElementById('membersDirList');
-      if(!box) return;
-      box.innerHTML = '';
-      var admName = homeAppearance.hero_title || 'Admin';
-      box.innerHTML += '<div class="member-req-card" style="cursor:pointer;" onclick="openMemberProfileByName(\''+admName.replace(/'/g,"")+'\')">' +
-        '<div><div style="font-size:13px;font-weight:800;">'+admName+' <i class="fa-solid fa-circle-check" style="color:#0284c7;"></i></div><div style="font-size:11px;color:#64748b;">'+(homeAppearance.hero_subtitle||'Tempe, AZ')+' &bull; Marketplace Admin</div></div>' +
-        '<button type="button" class="pill" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;font-size:11px;" onclick="event.stopPropagation();openPrivateChatWithPartner(\''+admName.replace(/'/g,"")+'\')">Chat</button></div>';
-
-      var approved = membersList.filter(function(m){ return m.status === 'approved'; });
-      approved.forEach(function(m){
-        var safeN = (m.name || '').replace(/'/g, "");
-        box.innerHTML += '<div class="member-req-card" style="cursor:pointer;" onclick="openMemberProfileByName(\''+safeN+'\')">' +
-          '<div><div style="font-size:13px;font-weight:800;">'+m.name+'</div><div style="font-size:11px;color:#64748b;">'+(m.city||'Tempe, AZ')+' &bull; '+(m.specialty||'Collector')+'</div></div>' +
-          '<button type="button" class="pill" style="background:#e0f2fe;color:#0284c7;border:none;padding:5px 10px;font-size:11px;" onclick="event.stopPropagation();openPrivateChatWithPartner(\''+safeN+'\')">Chat</button></div>';
-      });
-    }
-
-    async function approveMember(memId){
-      var target = membersList.find(function(x){ return String(x.id) === String(memId); });
-      if(db) await db.from('members').update({ status: 'approved' }).eq('id', memId);
-      if(target) await pushUserNotification(target.name, 'Your membership to Stacks Collectibles and Goods has been approved!');
-      await loadMembers();
-    }
-
-    async function rejectMember(memId){
-      if(db) await db.from('members').delete().eq('id', memId);
-      await loadMembers();
-    }
-
-    function checkMyApprovalStatus(){
-      var box = document.getElementById('memberApprovalStatusBox');
-      if(!box) return;
-      if(profile.role === 'owner'){ box.style.display = 'none'; return; }
-      var mine = membersList.find(function(m){
-        return (profile.id && String(m.id) === String(profile.id)) || (profile.contact && m.contact === profile.contact);
-      });
-      if(mine){
-        profile.id = mine.id; profile.name = mine.name; profile.city = mine.city;
-        profile.specialty = mine.specialty || profile.specialty; profile.bio = mine.bio || profile.bio;
-        profile.thought = mine.thought || profile.thought; profile.avatar = mine.avatar || profile.avatar;
-        profile.cover_photo = mine.cover_photo || profile.cover_photo;
-        profile.following = Array.isArray(mine.following) ? mine.following : profile.following;
-        if(mine.status === 'approved'){
-          profile.role = 'member';
-          box.style.display = 'block'; box.style.background = '#dcfce7'; box.style.borderColor = '#16a34a'; box.style.color = '#166534';
-          box.innerHTML = '<strong>Approved Member:</strong> Welcome, ' + mine.name + '! You can post items, follow members, get notifications, and chat.';
-        } else {
-          box.style.display = 'block'; box.style.background = '#fef3c7'; box.style.borderColor = '#f59e0b'; box.style.color = '#92400e';
-          box.innerHTML = '<strong>Pending Admin Approval:</strong> Your request for <strong>' + mine.name + '</strong> is awaiting Admin approval.';
+    /* Supabase Data Loading */
+    async function loadSiteSettings() {
+      if (!db) return;
+      try {
+        var res = await db.from('site_settings').select('*').limit(1);
+        if (res.data && res.data[0]) {
+          var s = res.data[0];
+          if (s.hero_title) homeAppearance.title = s.hero_title;
+          if (s.hero_subtitle) homeAppearance.subtitle = s.hero_subtitle;
+          if (s.hero_wallpaper && !homeAppearance.banner) homeAppearance.banner = s.hero_wallpaper;
+          if (s.hero_avatar && !homeAppearance.avatar) homeAppearance.avatar = s.hero_avatar;
+          applyAppearanceUI();
         }
-        saveLocalProfile(); updateProfileDisplay();
+      } catch (e) {}
+    }
+
+    async function loadListings() {
+      var grid = document.getElementById('listingsGrid');
+      if (!db) {
+        grid.innerHTML = '<div class="empty-state">Unable to connect to live database.</div>';
+        return;
+      }
+      try {
+        var res = await db.from('items').select('*').order('id', { ascending: false });
+        if (res.error) throw res.error;
+        items = res.data || [];
+        document.getElementById('activeCountText').textContent = items.length;
+        document.getElementById('profActiveStat').textContent = items.length;
+        renderListings();
+      } catch (err) {
+        grid.innerHTML = '<div class="empty-state">Connection hiccup loading listings. Pull down to refresh.</div>';
       }
     }
 
-    async function handleJoin(e){
-      e.preventDefault();
-      var n = document.getElementById('joinName').value.trim();
-      var c = document.getElementById('joinContact').value.trim();
-      var city = document.getElementById('joinCity').value.trim() || 'Tempe, AZ';
-      var agreed = document.getElementById('joinRulesAgree').value === 'yes';
-      if(!agreed){ alert('Please select YES to agree to the community rules.'); return; }
-      var memId = Date.now();
-      var newMem = { id: memId, name: n, contact: c, city: city, status: 'pending', rules_agreed: true, avatar: profile.avatar || '', cover_photo: profile.cover_photo || '', specialty: profile.specialty || 'Coins, Cards & Collectibles', bio: profile.bio || '', thought: '', following: [] };
-      profile.id = memId; profile.name = n; profile.contact = c; profile.city = city; profile.role = 'guest';
-      saveLocalProfile(); updateProfileDisplay();
-      if(db){
-        await db.from('members').insert([newMem]);
-        await pushUserNotification('Admin', n + ' (' + city + ') requested to join the community.');
-      }
-      await loadMembers();
-      alert('Request sent to Admin! You will be active once approved.');
-      goBackStep();
+    function setCategory(cat, btn) {
+      curCat = cat;
+      document.querySelectorAll('.filter-pill').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderListings();
     }
 
-    function isSameOwner(sellerName, currentName){
-      if(!sellerName || !currentName) return false;
-      var a = sellerName.trim().toLowerCase(), b = currentName.trim().toLowerCase();
-      if(a === b) return true;
-      if((a === 'admin' || a === 'dustin stacks') && (b === 'admin' || b === 'dustin stacks')) return true;
-      return false;
-    }
-
-    function openMySellingHub(){
-      var mine = items.filter(function(x){ return profile.role === 'owner' || isSameOwner(x.seller, profile.name); });
-      var activeMine = mine.filter(function(x){ return !x.sold; });
-      var soldMine = mine.filter(function(x){ return !!x.sold; });
-      document.getElementById('hubChatCount').innerText = getMyVisibleChats().length;
-      document.getElementById('hubActiveCount').innerText = activeMine.length;
-      document.getElementById('hubSoldCount').innerText = soldMine.length;
-      document.getElementById('hubSavedCount').innerText = saved.length;
-      var listBox = document.getElementById('hubMyListingsList');
-      listBox.innerHTML = '';
-      if(!mine.length){
-        listBox.innerHTML = '<div style="font-size:12px;color:#64748b;padding:10px;background:#f8fafc;border-radius:8px;">No listings yet. Tap <strong>Create New Listing</strong> above to post!</div>';
-      } else {
-        mine.forEach(function(it){
-          var img = (it.images && it.images.length) ? it.images[0] : '';
-          listBox.innerHTML += '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:8px;margin-bottom:6px;cursor:pointer;" onclick="showById('+it.id+')">' +
-            '<div style="display:flex;gap:8px;align-items:center;"><img src="'+img+'" style="width:42px;height:42px;border-radius:6px;object-fit:cover;" alt="Item"><div><div style="font-size:13px;font-weight:800;">'+it.title+'</div><div style="font-size:11px;color:#0284c7;font-weight:700;">$'+it.price+' &bull; '+(it.sold?'SOLD':'Active')+'</div></div></div>' +
-            '<i class="fa-solid fa-chevron-right" style="color:#94a3b8;"></i></div>';
-        });
-      }
-      openM('sellingHubModal');
-    }
-
-    function openMyProfileHub(){
-      if(profile.role === 'owner') profile.name = homeAppearance.hero_title || 'Admin';
-      openMemberProfileByName(profile.name);
-    }
-
-    function openOwnProfileEditMenu(){
-      document.getElementById('pName').value = profile.name || '';
-      document.getElementById('pCity').value = profile.city || 'Tempe, AZ';
-      document.getElementById('pSpec').value = profile.specialty || 'Coins, Cards & Collectibles';
-      document.getElementById('pBio').value = profile.bio || '';
-      document.getElementById('pContact').value = profile.contact || '';
-      document.getElementById('roleSelector').value = profile.role || 'guest';
-      var prev = document.getElementById('profPreview'), init = document.getElementById('profInitial');
-      if(profile.avatar){ prev.src = profile.avatar; prev.style.display = 'block'; init.style.display = 'none'; }
-      else { prev.style.display = 'none'; init.style.display = 'block'; init.innerText = (profile.name || 'GV').slice(0,2).toUpperCase(); }
-      openM('profileModal');
-    }
-
-    function openMemberProfileByName(name){
-      var rawTarget = (!name || name === 'Dustin Stacks') ? (homeAppearance.hero_title || 'Admin') : name;
-      viewedMemberName = rawTarget;
-      var isSelf = isSameOwner(rawTarget, profile.name) || (rawTarget === 'Admin' && profile.role === 'owner');
-      var isAdminCard = (rawTarget === 'Admin' || rawTarget === homeAppearance.hero_title);
-      var memRec = membersList.find(function(m){ return m.name === rawTarget; }) || {};
-
-      var dispName = isAdminCard ? (homeAppearance.hero_title || 'Admin') : rawTarget;
-      var city = isAdminCard ? (homeAppearance.hero_subtitle || 'Tempe, AZ') : (memRec.city || (isSelf ? profile.city : 'Tempe, AZ'));
-      var spec = isAdminCard ? 'Coins, Cards, Audio & Collectibles' : (memRec.specialty || (isSelf ? profile.specialty : 'Coins, Cards & Collectibles'));
-      var bio = isAdminCard ? 'Official Marketplace Admin — verified listings & community moderation.' : (memRec.bio || (isSelf ? profile.bio : 'Collector & trader on Stacks Collectibles and Goods.'));
-      var thought = isAdminCard ? '' : (memRec.thought || (isSelf ? profile.thought : ''));
-      var avUrl = isAdminCard ? (homeAppearance.hero_avatar || '') : (memRec.avatar || (isSelf ? profile.avatar : ''));
-      var covUrl = isAdminCard ? (homeAppearance.hero_wallpaper || '') : (memRec.cover_photo || (isSelf ? profile.cover_photo : ''));
-
-      var followerCount = membersList.filter(function(m){ return Array.isArray(m.following) && m.following.includes(dispName); }).length;
-
-      document.getElementById('mpHeaderTitle').innerText = isSelf ? 'My Profile' : (dispName + ' — Profile');
-      document.getElementById('mpName').innerHTML = dispName + ' <i class="fa-solid fa-circle-check" style="color:#0284c7;font-size:15px;"></i>';
-      document.getElementById('mpCityText').innerText = city;
-      document.getElementById('mpSpecText').innerText = spec;
-      document.getElementById('mpRoleText').innerText = isAdminCard ? 'Marketplace Admin' : 'Verified Community Member';
-      document.getElementById('mpBioText').innerText = bio;
-
-      var covImg = document.getElementById('mpCoverImg');
-      if(covUrl){ covImg.src = covUrl; covImg.style.display = 'block'; } else { covImg.style.display = 'none'; }
-
-      var avImg = document.getElementById('mpAvatarImg'), avInit = document.getElementById('mpAvatarInitial');
-      if(avUrl){ avImg.src = avUrl; avImg.style.display = 'block'; avInit.style.display = 'none'; }
-      else { avImg.style.display = 'none'; avInit.style.display = 'block'; avInit.innerText = dispName[0].toUpperCase(); }
-
-      var tb = document.getElementById('mpThoughtBubble');
-      if(isSelf && !isAdminCard){ tb.style.display = 'block'; tb.innerText = thought || 'Drop a thought...'; }
-      else if(thought){ tb.style.display = 'block'; tb.innerText = thought; }
-      else { tb.style.display = 'none'; }
-
-      document.getElementById('mpOwnButtons').style.display = isSelf ? 'grid' : 'none';
-      document.getElementById('mpAdminMenuBar').style.display = (profile.role === 'owner' && isAdminCard) ? 'block' : 'none';
-      document.getElementById('mpVisitorButtons').style.display = isSelf ? 'none' : 'block';
-      document.getElementById('adminEditAnyProfileBtn').style.display = (profile.role === 'owner' && !isAdminCard) ? 'block' : 'none';
-      document.getElementById('mpTabNotifs').style.display = isSelf ? 'inline-block' : 'none';
-
-      var isFollowing = Array.isArray(profile.following) && profile.following.includes(dispName);
-      var fBtn = document.getElementById('mpFollowBtn');
-      if(fBtn){
-        fBtn.innerHTML = isFollowing ? '<i class="fa-solid fa-user-check"></i> Following' : '<i class="fa-solid fa-user-plus"></i> Follow';
-        fBtn.style.background = isFollowing ? '#16a34a' : '#0284c7';
-      }
-
-      var memberItems = items.filter(function(x){
-        if(isAdminCard) return isSameOwner(x.seller, 'Admin');
-        return isSameOwner(x.seller, dispName);
+    function renderListings() {
+      var grid = document.getElementById('listingsGrid');
+      var q = (document.getElementById('marketSearchInput').value || '').toLowerCase().trim();
+      var filtered = items.filter(function (it) {
+        var title = (it.title || '').toLowerCase();
+        var cat = (it.category || 'Other');
+        var desc = (it.description || '').toLowerCase();
+        var matchSearch = !q || title.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || cat.toLowerCase().indexOf(q) !== -1;
+        var matchCat = curCat === 'All' || (curCat === 'Shipped' && it.shipping !== false) || cat.toLowerCase() === curCat.toLowerCase();
+        return matchSearch && matchCat;
       });
-                  var isAdm = (name === 'Admin' || name === (homeAppearance.hero_title || 'Admin'));
-            var foundMem = (Array.isArray(membersList) ? membersList : []).find(function(m){ return isSameOwner(m.name, name); });
-      var soldTotal = isAdm ? parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) : (foundMem ? (parseInt(foundMem.sold_count || 0, 10)) : 0);
-      
-      
-      document.getElementById('mpSubStats').innerText = memberItems.length + ' Active • ' + soldTotal + ' Sold • ' + followerCount + ' Followers';
-      
 
-      mpCurrentTab = 'all';
-      setProfileTab('all');
-      openM('memberProfileModal');
-      }
-          async function toggleFollowViewedMember(){
-      if(profile.role === 'guest'){ alert('Join and get approved by Admin to follow members and get alerts.'); openM('authModal'); return; }
-      var target = viewedMemberName;
-      if(!target || isSameOwner(target, profile.name)) return;
-      if(!Array.isArray(profile.following)) profile.following = [];
-      var idx = profile.following.indexOf(target);
-      var nowFollowing = false;
-      if(idx > -1){ profile.following.splice(idx, 1); }
-      else { profile.following.push(target); nowFollowing = true; }
-      saveLocalProfile();
-      if(db && profile.id) await db.from('members').update({ following: profile.following }).eq('id', profile.id);
-      if(nowFollowing) await pushUserNotification(target, profile.name + ' started following you.');
-      openMemberProfileByName(target);
-    }
-
-    function setProfileTab(tab){
-      mpCurrentTab = tab;
-      ['all','active','sold','notifs','about'].forEach(function(t){
-        var cap = t.charAt(0).toUpperCase() + t.slice(1);
-        var btn = document.getElementById('mpTab' + cap);
-        if(btn) btn.classList.toggle('active', t === tab);
-      });
-      var isNotifs = (tab === 'notifs');
-      document.getElementById('mpNotifsSection').style.display = isNotifs ? 'block' : 'none';
-      document.getElementById('mpListingsSection').style.display = isNotifs ? 'none' : 'block';
-      document.getElementById('mpDetailsCard').style.display = (tab === 'about' || tab === 'all') ? 'block' : 'none';
-
-      if(isNotifs){
-        renderProfileNotifications();
-        markAllNotificationsRead();
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty-state">No matching listings found.</div>';
         return;
       }
 
-      var isAdminCard = (viewedMemberName === 'Admin' || viewedMemberName === homeAppearance.hero_title);
-      var list = items.filter(function(x){
-        var matchSeller = isAdminCard ? isSameOwner(x.seller, 'Admin') : isSameOwner(x.seller, viewedMemberName);
-        if(!matchSeller) return false;
-        if(tab === 'active') return !x.sold;
-        if(tab === 'sold') return !!x.sold;
-        return true;
-      });
-      document.getElementById('mpListingsHeading').innerText = (tab === 'sold' ? 'Sold Items' : (tab === 'active' ? 'Active Listings' : 'Listings')) + ' (' + list.length + ')';
-      var grid = document.getElementById('mpListingsGrid');
-      grid.innerHTML = '';
-      if(!list.length){ grid.innerHTML = '<div style="grid-column:1/-1;font-size:12px;color:#64748b;padding:14px;text-align:center;">No items in this tab yet.</div>'; return; }
-      list.forEach(function(it){
-        var img = (it.images && it.images.length) ? it.images[0] : '';
-        grid.innerHTML += '<div class="card" onclick="showById('+it.id+')"><div style="position:relative;"><img src="'+img+'" alt="'+it.title+'">'+(it.sold?'<span class="sold-badge">SOLD</span>':'')+'</div><div class="card-body"><div class="price">$'+it.price+'</div><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+it.title+'</div></div></div>';
-      });
+      grid.innerHTML = filtered.map(function (it) {
+        var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || FALLBACK_IMG);
+        var price = Number(it.price || 0);
+        return (
+          '<article class="item-card" onclick="openItemDetail(' + it.id + ')">' +
+            '<div class="item-img-wrap">' +
+              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+              '<span class="ships-tag"><i class="fa-solid fa-truck"></i> Ships</span>' +
+            '</div>' +
+            '<div class="item-info">' +
+              '<div class="item-price">$' + price + '</div>' +
+              '<div class="item-title">' + escapeHtml(it.title || 'Untitled Item') + '</div>' +
+              '<div class="item-meta">' + escapeHtml(it.category || 'Collectibles') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
     }
 
-    function startPrivateChatWithViewedMember(){
-      if(!viewedMemberName) return;
-      openPrivateChatWithPartner(viewedMemberName);
+    function openItemDetail(id) {
+      var it = items.find(function (x) { return x.id === id; });
+      if (!it) return;
+      var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || FALLBACK_IMG);
+      var deleteBtn = profile.role === 'owner'
+        ? '<button type="button" class="btn-dark" style="background:#dc2626;margin-top:10px;" onclick="deleteListing(' + it.id + ')">Delete Listing (Admin)</button>'
+        : '';
+
+      document.getElementById('itemDetailBody').innerHTML =
+        '<img src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:12px;" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+        '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
+        '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Seller: ' + escapeHtml(it.seller_name || 'Dustin Stacks') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
+        '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:14px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
+        '<button type="button" class="btn-submit" onclick="openM('chatModal')"><i class="fa-solid fa-comment-dots"></i> Ask About This Item</button>' +
+        deleteBtn;
+      openM('itemDetailModal');
     }
 
-    async function editMyThought(){
-      var nextT = prompt('Drop a thought on your profile:', profile.thought || '');
-      if(nextT === null) return;
-      profile.thought = nextT.trim().slice(0, 80);
-      saveLocalProfile();
-      if(db && profile.id) await db.from('members').update({ thought: profile.thought }).eq('id', profile.id);
-      openMemberProfileByName(profile.name);
-    }
-
-    function filterByMember(sellerName){
-      memberFilter = sellerName; curCat = 'All';
-      closeAllModals(); render();
-    }
-
-    function setRole(r){
-      if(r === 'owner'){
-        var p = prompt('Enter Admin PIN:');
-        if(p !== FOUNDER_PIN){ alert('Incorrect PIN.'); document.getElementById('roleSelector').value = profile.role; return; }
-        profile.name = homeAppearance.hero_title || 'Admin';
-      }
-      profile.role = r; saveLocalProfile(); updateProfileDisplay(); updateAllBadges();
-    }
-
-    function updateProfileDisplay(){
-      var b = document.getElementById('roleBadge');
-      if(profile.role === 'owner'){ b.innerText = 'ADMIN'; b.style.background = '#fee2e2'; b.style.color = '#dc2626'; }
-      else if(profile.role === 'member'){ b.innerText = 'MEMBER'; b.style.background = '#dcfce7'; b.style.color = '#166534'; }
-      else { b.innerText = 'GUEST'; b.style.background = '#fef3c7'; b.style.color = '#92400e'; }
-      document.getElementById('adminMenuBtn').style.display = (profile.role === 'owner') ? 'flex' : 'none';
-      var av = document.getElementById('navAvatar');
-      if(profile.avatar){ av.innerHTML = '<img src="'+profile.avatar+'" alt="Avatar">'; }
-      else { av.innerHTML = (profile.name || 'SC').slice(0, 2).toUpperCase(); }
-      document.getElementById('navCity').innerText = profile.city || 'Tempe, AZ';
-    }
-
-    function handleProfileAvatar(inp){
-      if(inp.files && inp.files[0]){
-        var r = new FileReader();
-        r.onload = function(e){
-          var img = new Image();
-          img.onload = async function(){
-            var canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 240;
-            canvas.getContext('2d').drawImage(img, 0, 0, 240, 240);
-            profile.avatar = canvas.toDataURL('image/jpeg', 0.85);
-            saveLocalProfile(); updateProfileDisplay();
-            var prev = document.getElementById('profPreview'), init = document.getElementById('profInitial');
-            prev.src = profile.avatar; prev.style.display = 'block'; init.style.display = 'none';
-            if(db && profile.id) await db.from('members').update({ avatar: profile.avatar }).eq('id', profile.id);
-          };
-          img.src = e.target.result;
-        };
-        r.readAsDataURL(inp.files[0]);
-      }
-    }
-
-    function handleMemberCover(inp){
-      if(inp.files && inp.files[0]){
-        var r = new FileReader();
-        r.onload = function(e){
-          var img = new Image();
-          img.onload = async function(){
-            var canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 360;
-            canvas.getContext('2d').drawImage(img, 0, 0, 900, 360);
-            profile.cover_photo = canvas.toDataURL('image/jpeg', 0.8);
-            saveLocalProfile();
-            if(db && profile.id) await db.from('members').update({ cover_photo: profile.cover_photo }).eq('id', profile.id);
-            alert('Your profile wallpaper is saved!');
-          };
-          img.src = e.target.result;
-        };
-        r.readAsDataURL(inp.files[0]);
-      }
-    }
-
-    async function saveProf(e){
-      e.preventDefault();
-      profile.name = document.getElementById('pName').value.trim() || profile.name;
-      profile.city = document.getElementById('pCity').value.trim() || 'Tempe, AZ';
-      profile.specialty = document.getElementById('pSpec').value.trim() || 'Coins, Cards & Collectibles';
-      profile.bio = document.getElementById('pBio').value.trim();
-      profile.contact = document.getElementById('pContact').value.trim();
-      saveLocalProfile(); updateProfileDisplay();
-      if(db && profile.id){
-        await db.from('members').update({
-          name: profile.name, city: profile.city, specialty: profile.specialty,
-          bio: profile.bio, contact: profile.contact, avatar: profile.avatar || '', cover_photo: profile.cover_photo || ''
-        }).eq('id', profile.id);
-      }
-      alert('Your profile has been saved!'); goBackStep();
-    }
-
-    function openCreateListing(){
-      if(profile.role === 'guest'){ alert('Join and get approved by Admin first to post listings.'); openM('authModal'); return; }
-      uploadPhotos = []; renderUploadThumbs();
-      document.getElementById('listingReadyConfirmBox').style.display = 'none';
-      openM('createPostModal');
-    }
-
-    function handleIncomingFiles(fileList){
-      if(!fileList || !fileList.length) return;
-      Array.from(fileList).forEach(function(file){
-        if(uploadPhotos.length >= 12) return;
+    function handleItemPhotos(files) {
+      uploadPhotos = [];
+      if (!files || !files.length) return;
+      document.getElementById('photoCountLabel').textContent = files.length + ' selected';
+      Array.from(files).slice(0, 4).forEach(function (file) {
         var reader = new FileReader();
-        reader.onload = function(ev){
-          var img = new Image();
-          img.onload = function(){
-            var maxW = 900, scale = Math.min(1, maxW / img.width);
-            var canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            uploadPhotos.push(canvas.toDataURL('image/jpeg', 0.82));
-            renderUploadThumbs();
-          };
-          img.src = ev.target.result;
-        };
+        reader.onload = function (ev) { uploadPhotos.push(ev.target.result); };
         reader.readAsDataURL(file);
       });
-      document.getElementById('cameraShootInput').value = '';
-      document.getElementById('galleryPickInput').value = '';
     }
 
-    function renderUploadThumbs(){
-      var box = document.getElementById('newListingThumbs');
-      document.getElementById('postPhotoCount').innerText = uploadPhotos.length;
-      if(!box) return;
-      box.innerHTML = '';
-      uploadPhotos.forEach(function(src, idx){
-        box.innerHTML += '<div class="thumb-wrap"><img src="'+src+'" alt="Photo"><button type="button" class="thumb-del" onclick="removeUploadPhoto('+idx+')">&times;</button></div>';
-      });
-    }
+    async function publishListing() {
+      var title = document.getElementById('postTitleInput').value.trim();
+      var price = parseFloat(document.getElementById('postPriceInput').value) || 0;
+      var category = document.getElementById('postCatInput').value;
+      var description = document.getElementById('postDescInput').value.trim();
+      if (!title) { alert('Please enter a listing title.'); return; }
 
-    function removeUploadPhoto(idx){ uploadPhotos.splice(idx, 1); renderUploadThumbs(); }
+      var payload = {
+        title: title,
+        price: price,
+        category: category,
+        description: description,
+        city: profile.city || 'Tempe, AZ',
+        seller_name: profile.name === 'Guest Visitor' ? 'Dustin Stacks' : profile.name,
+        photos: uploadPhotos
+      };
 
-    function addLike(){
-      var el = document.getElementById('siteLikes');
-      el.innerText = parseInt(el.innerText || '142', 10) + 1;
-    }
-
-    async function syncLocalToCloud(){
-      if(!db) return;
-      var localItems = JSON.parse(localStorage.getItem('stacks_items')) || [];
-      if(!localItems.length){ alert('No local items found to push.'); return; }
-      for(var i = 0; i < localItems.length; i++){
-        await db.from('listings').upsert([localItems[i]]);
+      if (db) {
+        var res = await db.from('items').insert([payload]).select();
+        if (res.error) { alert('Could not save listing: ' + res.error.message); return; }
       }
-      alert('Synced ' + localItems.length + ' local item(s) to live cloud!');
-      await loadCloudItems();
+      document.getElementById('postTitleInput').value = '';
+      document.getElementById('postPriceInput').value = '';
+      document.getElementById('postDescInput').value = '';
+      uploadPhotos = [];
+      document.getElementById('photoCountLabel').textContent = '0 selected';
+      closeAllModals();
+      loadListings();
     }
 
-        function isExpiredListing(item){
-      var createdMs = Number(item && item.id);
-      if(!createdMs || createdMs < 1700000000000) return false;
-      var twoWeeksMs = 14 * 24 * 60 * 60 * 1000;
-      return (Date.now() - createdMs) > twoWeeksMs;
+    async function deleteListing(id) {
+      if (!db) return;
+      await db.from('items').delete().eq('id', id);
+      closeAllModals();
+      loadListings();
     }
 
-    async function loadCloudItems(){
-      var statusEl = document.getElementById('syncStatus');
-      var cached = [];
-      try { cached = JSON.parse(localStorage.getItem('stacks_items')) || []; } catch(err){ cached = []; }
-      cached = cached.filter(function(x){ return !x.sold && !isExpiredListing(x); });
-      if(!db){
-        statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> Supabase Not Connected';
-        items = cached;
-      } else {
-        try {
-          var res = await db.from('listings').select('*').order('id', { ascending: false });
-          if(res.error){
-            statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> ' + res.error.message;
-            items = cached;
-          } else {
-            statusEl.innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
-            var rawList = res.data || [];
-            var expired = rawList.filter(function(x){ return !x.sold && isExpiredListing(x); });
-            if(expired.length){
-              for(var i = 0; i < expired.length; i++){
-                await db.from('listings').delete().eq('id', expired[i].id);
-              }
-            }
-            items = rawList.filter(function(x){ return !x.sold && !isExpiredListing(x); });
-            cacheListingsSafe(items);
-          }
-        } catch(e){
-          statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> ' + (e.message || 'Sync error');
-          items = cached;
-        }
+    function renderSellingHub() {
+      var body = document.getElementById('sellingListBody');
+      if (!items.length) {
+        body.innerHTML = '<p style="font-size:13px;color:#64748b;">No active listings yet.</p>';
+        return;
       }
-      if(lastSeenItemCount === 0 && items.length > 0){ lastSeenItemCount = items.length; localStorage.setItem('stacks_seen_items', String(lastSeenItemCount)); }
-      render(); renderSaved(); updateAllBadges();
-      var sharedId = new URLSearchParams(window.location.search).get('item');
-      if(sharedId && !active){
-        var targetIt = items.find(function(x){ return String(x.id) === String(sharedId); });
-        if(targetIt) show(targetIt);
-      }
-    }
-      
-
-    function getDaysListedText(item){
-      var ts = item.id || Date.now();
-      if(ts > 1e12){
-        var days = Math.floor((Date.now() - ts) / 86400000);
-        if(days <= 0) return 'Listed today';
-        if(days === 1) return 'Listed 1 day ago';
-        return 'Listed ' + days + ' days ago';
-      }
-      return 'Listed recently';
+      body.innerHTML = items.map(function (it) {
+        return (
+          '<div class="menu-list-btn" onclick="openItemDetail(' + it.id + ')">' +
+            '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
+            '<i class="fa-solid fa-chevron-right"></i>' +
+          '</div>'
+        );
+      }).join('');
     }
 
-    function isJustListed(item){
-      var ts = item.id || 0;
-      return ts > 1e12 && (Date.now() - ts) < 86400000;
-    }
-
-    function setCat(btn, cat){
-      document.querySelectorAll('.filters .pill').forEach(function(x){ x.classList.remove('active'); });
-      btn.classList.add('active'); curCat = cat; memberFilter = ''; render();
-    }
-
-    function render(){
-      var q = document.getElementById('marketSearchInput').value.toLowerCase();
-      var g = document.getElementById('itemsGrid'); g.innerHTML = '';
-      var f = items.filter(function(x){
-        var mCat = curCat === 'All' || (curCat === 'Shipped' && x.shipping) || x.cat === curCat;
-        var mMem = !memberFilter || isSameOwner(x.seller, memberFilter);
-        var mQ = !q || (x.title && x.title.toLowerCase().includes(q)) || (x.desc && x.desc.toLowerCase().includes(q)) || (x.seller && x.seller.toLowerCase().includes(q));
-        return mCat && mMem && mQ;
-      });
-      document.getElementById('invCount').innerText = items.filter(function(x){ return !x.sold; }).length;
-      if(!f.length){ g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">No matching listings found.</div>'; return; }
-      f.forEach(function(x){
-        var imgs = (x.images && x.images.length) ? x.images : ['https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=400&q=80'];
-        var badge = x.sold ? '<span class="sold-badge">SOLD</span>' : (isJustListed(x) ? '<span class="just-listed">Just listed</span>' : '');
-        var shipTag = x.shipping ? '<span class="ship-tag"><i class="fa-solid fa-truck"></i> Ships</span>' : '';
-        g.innerHTML += '<div class="card" onclick="showById('+x.id+')"><div style="position:relative;"><img src="'+imgs[0]+'" alt="'+x.title+'">'+badge+shipTag+'</div><div class="card-body"><div class="price">$'+x.price+'</div><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+x.title+'</div><div style="font-size:11px;color:#64748b;margin-top:3px;">'+getDaysListedText(x)+'</div></div></div>';
-      });
-    }
-
-    function showById(id){
-      var found = items.find(function(x){ return String(x.id) === String(id); });
-      if(found) show(found);
-    }
-
-    function toggleListingOptionsMenu(){
-      var m = document.getElementById('listingOptionsMenu');
-      if(m) m.style.display = (m.style.display === 'block') ? 'none' : 'block';
-    }
-
-    function openSellerChatFromItem(){
-      if(!active) return;
-      openPrivateChatWithPartner(active.seller || 'Admin');
-    }
-
-    function show(item){
-      active = item; slideIndex = 0;
-      var optMenu = document.getElementById('listingOptionsMenu');
-      if(optMenu) optMenu.style.display = 'none';
-      var imgs = (item.images && item.images.length) ? item.images : ['https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=600&q=80'];
-      var strip = document.getElementById('detailThumbStrip'); strip.innerHTML = '';
-      imgs.forEach(function(src, i){
-        strip.innerHTML += '<img src="'+src+'" class="'+(i===0?'active-thumb':'')+'" onclick="slideIndex='+i+';updateSlideDisplay();" alt="Thumb">';
-      });
-      updateSlideDisplay();
-      document.getElementById('itemPrice').innerText = '$' + item.price;
-      var origEl = document.getElementById('itemOrigPrice');
-      if(item.orig_price && item.orig_price > item.price){ origEl.innerText = '$' + item.orig_price; origEl.style.display = 'inline'; } else { origEl.style.display = 'none'; }
-      document.getElementById('itemTitle').innerText = item.title;
-      document.getElementById('itemMeta').innerText = getDaysListedText(item) + ' • ' + (item.condition || 'Like New') + (item.shipping ? ' • Shipping Available' : ' • Local Pickup (Tempe, AZ)');
-      document.getElementById('itemDesc').innerText = item.desc || 'Verified listing.';
-      document.getElementById('itemNego').innerText = item.sold ? 'SOLD' : (item.nego ? 'Make offer' : 'Firm Price');
-      document.getElementById('saveIcon').className = saved.includes(item.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
-            var sellerName = (item.seller === 'Dustin Stacks' || !item.seller) ? (homeAppearance.hero_title || 'Admin') : item.seller;
-      document.getElementById('detailSellerName').innerHTML = sellerName + ' <i class="fa-solid fa-circle-check" style="color:#0284c7;"></i>';
-      document.getElementById('detailSellerAv').innerText = sellerName[0].toUpperCase();
-
-      var isOwnPost = (profile.role === 'member' && isSameOwner(item.seller, profile.name));
-      var isFounder = (profile.role === 'owner');
-      document.getElementById('sellerControlBox').style.display = (isOwnPost || isFounder) ? 'block' : 'none';
-      document.getElementById('controlBoxTitle').innerHTML = isFounder ? '<i class="fa-solid fa-shield-halved"></i> Admin Listing Controls' : '<i class="fa-solid fa-pen-to-square"></i> Manage Your Listing';
-
-      var soldBtn = document.getElementById('markSoldBtn');
-      if(soldBtn){
-        soldBtn.innerHTML = item.sold ? '<i class="fa-solid fa-rotate-left"></i> Relist Active' : '<i class="fa-solid fa-tag"></i> Mark Sold';
-        soldBtn.style.background = item.sold ? '#16a34a' : '#f59e0b';
-      }
-      renderComments(); openM('itemModal');
-    }
-
-    function updateSlideDisplay(){
-      if(!active || !active.images || !active.images.length) return;
-      document.getElementById('detailCaroImg').src = active.images[slideIndex];
-      document.getElementById('detailCaroCount').innerText = (slideIndex + 1) + '/' + active.images.length;
-      document.querySelectorAll('#detailThumbStrip img').forEach(function(el, i){ el.classList.toggle('active-thumb', i === slideIndex); });
-    }
-
-    function moveSlide(dir){
-      if(!active || !active.images || active.images.length <= 1) return;
-      slideIndex = (slideIndex + dir + active.images.length) % active.images.length;
-      updateSlideDisplay();
-    }
-
-    function canEditOrDeleteComment(commentEntry){
-      if(profile.role === 'owner') return true;
-      var author = (commentEntry || '').split(':')[0].trim();
-      return author && author !== 'Guest' && isSameOwner(author, profile.name);
-    }
-
-    function renderComments(){
-      var box = document.getElementById('itemCommentsList'); box.innerHTML = '';
-      if(!active || !active.comments || !active.comments.length){ box.innerHTML = '<p style="font-size:11px;color:#94a3b8;">No comments or offers yet.</p>'; return; }
-      active.comments.forEach(function(c, idx){
-        var allowMod = canEditOrDeleteComment(c);
-        var actions = '';
-        if(allowMod){
-          actions = '<div style="display:flex;gap:6px;flex-shrink:0;">' +
-            '<button type="button" style="border:none;background:none;color:#0284c7;font-size:11px;cursor:pointer;" onclick="editCommentAt('+idx+')"><i class="fa-solid fa-pen"></i></button>' +
-            '<button type="button" style="border:none;background:none;color:#dc2626;font-size:11px;cursor:pointer;" onclick="deleteCommentAt('+idx+')"><i class="fa-solid fa-trash"></i></button>' +
-          '</div>';
-        }
-        var safeLine = String(c).replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        box.innerHTML += '<div class="comment-bubble"><span>'+safeLine+'</span>'+actions+'</div>';
-      });
-    }
-
-    async function editCommentAt(idx){
-      if(!active || !active.comments || !active.comments[idx]) return;
-      var original = active.comments[idx];
-      if(!canEditOrDeleteComment(original)){ alert('You can only edit your own comments.'); return; }
-      var splitIdx = original.indexOf(':');
-      var prefix = splitIdx > -1 ? original.slice(0, splitIdx + 1) : (profile.name + ':');
-      var bodyText = splitIdx > -1 ? original.slice(splitIdx + 1).trim() : original;
-      var updated = prompt('Edit comment/offer:', bodyText);
-      if(updated === null || !updated.trim()) return;
-      active.comments[idx] = prefix + ' ' + updated.trim();
-      renderComments();
-      if(db) await db.from('listings').update({ comments: active.comments }).eq('id', active.id);
-    }
-
-    async function deleteCommentAt(idx){
-      if(!active || !active.comments || !active.comments[idx]) return;
-      var original = active.comments[idx];
-      if(!canEditOrDeleteComment(original)){ alert('You can only delete your own comments.'); return; }
-      if(!confirm('Delete this comment/offer?')) return;
-      var removed = active.comments.splice(idx, 1)[0] || '';
-      var author = removed.split(':')[0].trim();
-      renderComments();
-      if(db) await db.from('listings').update({ comments: active.comments }).eq('id', active.id);
-      if(profile.role === 'owner' && author && !isSameOwner(author, profile.name)) await sendModerationNotice(author);
-    }
-
-    async function submitComment(){
-      var inp = document.getElementById('newCommentInput');
-      if(!inp.value.trim() || !active) return;
-      if(!active.comments) active.comments = [];
-      var authorLabel = (profile.role === 'guest') ? 'Guest' : profile.name;
-      var rawComment = inp.value.trim();
-      active.comments.push(authorLabel + ': ' + rawComment);
-      inp.value = '';
-      renderComments();
-      if(db){
-        await db.from('listings').update({ comments: active.comments }).eq('id', active.id);
-        if(active.seller && !isSameOwner(active.seller, authorLabel)){
-          await pushUserNotification(active.seller, authorLabel + ' commented on "' + active.title + '": "' + rawComment.slice(0, 60) + '"');
-        }
-        var mentioned = extractMentions(rawComment);
-        for(var i=0; i<mentioned.length; i++){
-          await pushUserNotification(mentioned[i], authorLabel + ' mentioned you on "' + active.title + '": "' + rawComment.slice(0, 60) + '"');
-        }
-      }
-    }
-
-    function openEditActive(){
-      if(!active) return;
-      if(profile.role !== 'owner' && !isSameOwner(active.seller, profile.name)){ alert('You can only edit your own listings.'); return; }
-      document.getElementById('editTitle').value = active.title;
-      document.getElementById('editCat').value = active.cat || 'Coins & Currency';
-      document.getElementById('editPrice').value = active.price;
-      document.getElementById('editCondition').value = active.condition || 'Like New';
-      document.getElementById('editDesc').value = active.desc || '';
-      openM('editModal');
-    }
-
-    async function saveEditedItem(e){
-      e.preventDefault();
-      if(!active) return;
-      active.title = document.getElementById('editTitle').value;
-      active.cat = document.getElementById('editCat').value;
-      active.price = parseInt(document.getElementById('editPrice').value, 10);
-      active.condition = document.getElementById('editCondition').value;
-      active.desc = document.getElementById('editDesc').value;
-      if(db) await db.from('listings').update({ title: active.title, cat: active.cat, price: active.price, condition: active.condition, desc: active.desc }).eq('id', active.id);
-      goBackStep(); document.getElementById('itemPrice').innerText = '$' + active.price; document.getElementById('itemTitle').innerText = active.title; document.getElementById('itemDesc').innerText = active.desc;
-      render();
-    }
-
-    async function toggleSold(){
-      if(!active) return;
-      if(profile.role !== 'owner' && !isSameOwner(active.seller, profile.name)){ alert('You can only mark your own listings as sold.'); return; }
-      active.sold = !active.sold;
-      if(db) await db.from('listings').update({ sold: active.sold }).eq('id', active.id);
-      document.getElementById('itemNego').innerText = active.sold ? 'SOLD' : 'Make offer';
-      var soldBtn = document.getElementById('markSoldBtn');
-      if(soldBtn){
-        soldBtn.innerHTML = active.sold ? '<i class="fa-solid fa-rotate-left"></i> Relist Active' : '<i class="fa-solid fa-tag"></i> Mark Sold';
-        soldBtn.style.background = active.sold ? '#16a34a' : '#f59e0b';
-      }
-      render();
-    }
-
-        function cacheListingsSafe(list){
+    async function loadMembers() {
+      if (!db) return;
       try {
-        var slim = (Array.isArray(list) ? list : []).map(function(it){
-          var copy = Object.assign({}, it);
-          if(Array.isArray(copy.images)){
-            copy.images = copy.images.filter(function(img){
-              return typeof img === 'string' && !img.startsWith('data:');
-            });
-          }
-          return copy;
-        });
-        localStorage.setItem('stacks_items', JSON.stringify(slim));
-      } catch(e){
-        try { localStorage.removeItem('stacks_items'); } catch(err){}
-      }
+        var res = await db.from('members').select('*').order('id', { ascending: true });
+        if (res.data) {
+          membersList = res.data;
+          var count = Math.max(membersList.length, 4);
+          document.getElementById('membersCountText').textContent = count;
+          document.getElementById('profFollowersStat').textContent = count;
+        }
+      } catch (e) {}
     }
 
-    async function incrementSellerSoldCount(sellerName){
-      if(!sellerName) return;
-      var isAdmSeller = isSameOwner(sellerName, homeAppearance.hero_title || 'Admin') || isSameOwner(sellerName, 'Admin');
-      if(isAdmSeller){
-        var curAdm = parseInt(localStorage.getItem('stacks_admin_sold_count') || '0', 10) + 1;
-        localStorage.setItem('stacks_admin_sold_count', String(curAdm));
+    function renderMembersDirectory() {
+      var body = document.getElementById('membersDirBody');
+      if (!membersList.length) {
+        body.innerHTML = '<div class="menu-list-btn"><span>Dustin Stacks (Admin • Tempe, AZ)</span></div>';
         return;
       }
-      var targetMem = membersList.find(function(m){ return isSameOwner(m.name, sellerName); });
-      if(targetMem){
-        var nextCount = (parseInt(targetMem.sold_count || 0, 10)) + 1;
-        targetMem.sold_count = nextCount;
-        if(db) await db.from('members').update({ sold_count: nextCount }).eq('id', targetMem.id);
+      body.innerHTML = membersList.map(function (m) {
+        return '<div class="menu-list-btn"><span>' + escapeHtml(m.name || 'Member') + ' • ' + escapeHtml(m.city || 'Tempe, AZ') + '</span></div>';
+      }).join('');
+    }
+
+    async function saveMemberProfile() {
+      var name = document.getElementById('joinNameInput').value.trim();
+      var city = document.getElementById('joinCityInput').value.trim() || 'Tempe, AZ';
+      var contact = document.getElementById('joinContactInput').value.trim();
+      if (!name) { alert('Enter a display name.'); return; }
+
+      profile.name = name;
+      profile.city = city;
+      profile.contact = contact;
+      if (profile.role === 'visitor') profile.role = 'member';
+      localStorage.setItem('stacks_profile', JSON.stringify(profile));
+      applyRoleUI();
+
+      if (db) {
+        try {
+          await db.from('members').insert([{ name: name, city: city, contact: contact }]);
+          loadMembers();
+        } catch (e) {}
       }
+      closeAllModals();
     }
 
-    async function delItem(){
-      if(!active) return;
-      if(profile.role !== 'owner' && !isSameOwner(active.seller, profile.name)){
-        alert('You can only delete your own listings.');
-        return;
-      }
-      if(!confirm('Delete this listing?')) return;
-      var ownerOfPost = active.seller;
-      var deletedByAdmin = (profile.role === 'owner' && !isSameOwner(ownerOfPost, profile.name));
-      if(db) await db.from('listings').delete().eq('id', active.id);
-      if(deletedByAdmin) await sendModerationNotice(ownerOfPost);
-      items = items.filter(function(x){ return x.id !== active.id; });
-      cacheListingsSafe(items);
-      goBackStep(); render();
-    }
-      
-
-    function openOffer(){ var b = document.getElementById('offerBox'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; }
-
-    async function sendOffer(){
-      var amt = document.getElementById('offerAmt').value.trim();
-      var note = (document.getElementById('offerNote') ? document.getElementById('offerNote').value.trim() : '');
-      if(!amt || !active) return;
-      if(!active.comments) active.comments = [];
-      var authorLabel = (profile.role === 'guest') ? 'Guest' : profile.name;
-      var offerLine = authorLabel + ': OFFER $' + amt + (note ? ' — "' + note + '"' : '');
-      active.comments.push(offerLine);
-      document.getElementById('offerAmt').value = '';
-      if(document.getElementById('offerNote')) document.getElementById('offerNote').value = '';
-      document.getElementById('offerBox').style.display = 'none';
-      renderComments();
-      if(db){
-        await db.from('listings').update({ comments: active.comments }).eq('id', active.id);
-        if(active.seller && !isSameOwner(active.seller, authorLabel)){
-          await pushUserNotification(active.seller, authorLabel + ' sent an offer of $' + amt + ' on "' + active.title + '"');
-        }
-      }
-    }
-
-    function toggleSave(){
-      if(!active) return;
-      var i = saved.indexOf(active.id);
-      if(i > -1){ saved.splice(i, 1); document.getElementById('saveIcon').className = 'fa-regular fa-heart'; }
-      else { saved.push(active.id); document.getElementById('saveIcon').className = 'fa-solid fa-heart'; }
-      saveLocalProfile(); renderSaved(); updateAllBadges();
-    }
-
-    function renderSaved(){
-      var b = document.getElementById('savedList'), s = items.filter(function(x){ return saved.includes(x.id); });
-      if(!s.length){ b.innerHTML = 'No items saved yet.'; return; }
-      b.innerHTML = '';
-      s.forEach(function(x){
-        var img = (x.images && x.images.length) ? x.images[0] : '';
-        b.innerHTML += '<div style="display:flex;gap:8px;padding:6px;border-bottom:1px solid #e2e8f0;align-items:center;"><img src="'+img+'" style="width:36px;height:36px;border-radius:4px;object-fit:cover;" alt="Saved"><div><div style="font-weight:700;">'+x.title+'</div><div style="color:#0284c7;">$'+x.price+'</div></div></div>';
-      });
-    }
-
-    var currentShareData = { title: 'Stacks Collectibles and Goods', text: 'Check out Stacks Collectibles and Goods — buy, sell & trade coins, cards, and collectibles with local members!', url: 'https://stacksgoods.com' };
-
-    function openShareSheet(mode, itemId, e){
-      if(e) e.stopPropagation();
-      var baseUrl = window.location.origin + window.location.pathname;
-      if(mode === 'item' && itemId){
-        var it = items.find(function(x){ return String(x.id) === String(itemId); });
-        if(!it) return;
-        currentShareData = {
-          title: it.title + ' - $' + it.price,
-          text: 'Check out ' + it.title + ' ($' + it.price + ') on Stacks Collectibles and Goods!',
-          url: baseUrl + '?item=' + it.id
-        };
-      } else {
-        currentShareData = {
-          title: 'Stacks Collectibles and Goods',
-          text: 'Join Stacks Collectibles and Goods — buy, sell & trade coins, cards, diecasts & collectibles!',
-          url: baseUrl
-        };
-      }
-      document.getElementById('shareSheetTitle').innerText = currentShareData.title;
-      document.getElementById('shareSheetUrlText').innerText = currentShareData.url;
-      document.getElementById('copyShareBtnText').innerText = 'Copy Direct Link';
-      openM('shareSheetModal');
-    }
-
-    function execShareChannel(channel){
-      var u = encodeURIComponent(currentShareData.url);
-      var t = encodeURIComponent(currentShareData.text + ' ' + currentShareData.url);
-      if(channel === 'facebook'){
-        window.open('https://www.facebook.com/sharer/sharer.php?u=' + u + '&quote=' + encodeURIComponent(currentShareData.text), '_blank');
-      } else if(channel === 'messenger'){
-        if(navigator.share){
-          navigator.share({ title: currentShareData.title, text: currentShareData.text, url: currentShareData.url }).catch(function(){});
-        } else {
-          window.open('fb-messenger://share/?link=' + u, '_blank');
-        }
-      } else if(channel === 'sms'){
-        window.location.href = 'sms:?&body=' + t;
-      } else if(channel === 'email'){
-        window.location.href = 'mailto:?subject=' + encodeURIComponent(currentShareData.title) + '&body=' + t;
-      } else if(channel === 'copy'){
-        if(navigator.clipboard) navigator.clipboard.writeText(currentShareData.url);
-        document.getElementById('copyShareBtnText').innerText = 'Copied Link!';
-  
-        
-      } else if(channel === 'native'){
-        if(navigator.share){
-          navigator.share({ title: currentShareData.title, text: currentShareData.text, url: currentShareData.url }).catch(function(){});
-        } else {
-          if(navigator.clipboard) navigator.clipboard.writeText(currentShareData.url);
-          alert('Link copied! Paste it into any app:\n' + currentShareData.url);
-        }
-      }
-    }
-
-        function shareCurrentItem(){
-      if(!active) return;
-      openShareSheet('item', active.id, null);
-    }
-
-    async function subPost(e){
-      e.preventDefault();
-      var btn = document.getElementById('publishBtn'); btn.innerText = 'Posting...'; btn.disabled = true;
-      var imgs = uploadPhotos.length ? uploadPhotos.slice(0, 5) : ['https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=400&q=80'];
-      var sellerName = profile.role === 'owner' ? (homeAppearance.hero_title || 'Admin') : profile.name;
-      var newItem = { id: Date.now(), title: document.getElementById('postTitle').value, cat: document.getElementById('postCat').value, price: parseInt(document.getElementById('postPrice').value, 10), orig_price: null, shipping: document.getElementById('postShip').checked, images: imgs, seller: sellerName, seller_id: profile.id || 0, desc: document.getElementById('postDesc').value, condition: document.getElementById('postCondition').value, nego: document.getElementById('postNego').checked, sold: false, comments: [] };
-      if(db){
-        var res = await db.from('listings').insert([newItem]);
-        if(res.error){
-          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Post It'; btn.disabled = false;
-          alert('Cloud error: ' + res.error.message);
+    async function loadChatMessages() {
+      var box = document.getElementById('chatMessagesBox');
+      if (!db) return;
+      try {
+        var res = await db.from('chat_messages').select('*').order('id', { ascending: true }).limit(50);
+        chatLog = res.data || [];
+        if (!chatLog.length) {
+          box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Welcome to Stacks Collectibles & Goods chat!</div>';
           return;
         }
-        var followers = membersList.filter(function(m){ return Array.isArray(m.following) && m.following.includes(sellerName); });
-        for(var i=0; i<followers.length; i++){
-          await pushUserNotification(followers[i].name, sellerName + ' posted a new item: "' + newItem.title + '" ($' + newItem.price + ')');
-        }
-      }
-      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Post It'; btn.disabled = false;
-      e.target.reset(); uploadPhotos = []; renderUploadThumbs();
-      document.getElementById('listingReadyConfirmBox').style.display = 'none';
-      goBackStep();
-      await loadCloudItems(); lastSeenItemCount = items.length; localStorage.setItem('stacks_seen_items', String(lastSeenItemCount)); updateAllBadges();
+        box.innerHTML = chatLog.map(function (m) {
+          return (
+            '<div class="chat-msg">' +
+              '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || 'Member') + '</span></div>' +
+              '<div>' + escapeHtml(m.message || m.text || '') + '</div>' +
+            '</div>'
+          );
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {}
     }
 
-    loadSiteSettings(); updateProfileDisplay(); loadCloudItems(); loadChats(); loadMembers();
-      
-    setInterval(function(){
-      if(typeof loadChats === 'function') loadChats();
-      if(typeof loadMembers === 'function') loadMembers();
-    }, 15000);
+    async function sendChatMessage() {
+      var input = document.getElementById('chatMessageInput');
+      var text = input.value.trim();
+      if (!text || !db) return;
+      input.value = '';
+      try {
+        await db.from('chat_messages').insert([{
+          sender: profile.name === 'Guest Visitor' ? 'Collector' : profile.name,
+          message: text
+        }]);
+        loadChatMessages();
+      } catch (e) {}
+    }
+
+    function addPageLike() {
+      var el = document.getElementById('likesCountText');
+      el.textContent = (parseInt(el.textContent, 10) || 142) + 1;
+    }
+
+    function shareMarketplace() {
+      if (navigator.share) {
+        navigator.share({ title: 'Stacks Collectibles and Goods', url: window.location.origin }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.origin);
+        alert('Marketplace link copied!');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    /* Boot */
+    applyRoleUI();
+    applyAppearanceUI();
+    loadSiteSettings();
+    loadListings();
+    loadMembers();
   </script>
 </body>
 </html>
-      
-      
-      
-      
-      
