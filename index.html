@@ -831,17 +831,12 @@
     window.addEventListener('popstate', function(){
       if(modalStack.length > 0){ modalStack.pop(); renderActiveModal(); }
     });
-
-    function renderActiveModal(){
+function renderActiveModal(){
   var topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
   document.querySelectorAll('.modal-overlay').forEach(function(el){
-    el.classList.toggle('active', el.id === topId);
-    if(el.id === topId){
-      el.style.display = 'flex';
-        } else {
-      
-      el.style.display = '';
-    }
+    var isTop = el.id === topId;
+    el.classList.toggle('active', isTop);
+    el.style.display = isTop ? 'flex' : '';
   });
 }
 
@@ -856,22 +851,20 @@ function openM(id){
     if(id === 'membersDirModal') renderMembersDirectory();
   } catch(e) {}
 }
+
+function goBackStep(){
+  if(modalStack.length > 0){
+    modalStack.pop();
+    renderActiveModal();
+  }
+}
+
+function closeAllModals(){
+  modalStack = [];
+  renderActiveModal();
+}
       
-
-    function goBackStep(){
-      if(modalStack.length > 0){
-        modalStack.pop();
-        renderActiveModal();
-        
-      }
-    }
-
-    function closeAllModals(){
-      modalStack = [];
-      renderActiveModal();
       
-    }
-
     function gotoMarket(){
       closeAllModals();
       curCat = 'All'; memberFilter = '';
