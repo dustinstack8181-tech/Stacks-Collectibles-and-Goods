@@ -838,7 +838,8 @@
     el.classList.toggle('active', el.id === topId);
     if(el.id === topId){
       el.style.display = 'flex';
-    } else if(!el.classList.contains('active')){
+        } else {
+      
       el.style.display = '';
     }
   });
@@ -861,14 +862,14 @@ function openM(id){
       if(modalStack.length > 0){
         modalStack.pop();
         renderActiveModal();
-        if(window.location.hash) history.replaceState({}, '', window.location.pathname);
+        
       }
     }
 
     function closeAllModals(){
       modalStack = [];
       renderActiveModal();
-      if(window.location.hash) history.replaceState({}, '', window.location.pathname);
+      
     }
 
     function gotoMarket(){
