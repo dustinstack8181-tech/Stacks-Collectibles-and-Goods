@@ -101,7 +101,7 @@
     .btn-danger { background: #dc2626; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .btn-sm { background: #0284c7; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    /* Tabs inside Admin & Profile */
+    /* Tabs */
     .tab-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
     .sub-tab { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .sub-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
@@ -116,7 +116,6 @@
     .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
     .chat-msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
-    .admin-audit-tag { font-size: 10px; color: #dc2626; font-style: italic; margin-top: 3px; }
     .zoom-lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.94); display: none; align-items: center; justify-content: center; padding: 16px; }
     .zoom-lightbox.active { display: flex; }
     .zoom-lightbox img { max-width: 100%; max-height: 88vh; border-radius: 10px; object-fit: contain; }
@@ -158,7 +157,7 @@
     </div>
   </header>
 
-  <!-- Home Hero Card (Admin-Controlled Marketplace Banner & Centered Logo — Visible to Everyone) -->
+  <!-- Home Hero Card -->
   <section class="home-hero-card">
     <div class="hero-banner-img" id="homeHeroBanner"></div>
     <div class="hero-center-profile">
@@ -253,7 +252,7 @@
     </div>
   </div>
 
-  <!-- Member / Admin Personal Profile Modal (Members Set Up Their Own Photo & Wallpaper Here) -->
+  <!-- Member / Admin Personal Profile Modal -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -300,7 +299,7 @@
     </div>
   </div>
 
-  <!-- Admin Master Control Center Modal (Only Unlocked with Admin PIN) -->
+  <!-- Admin Master Control Center Modal -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -316,7 +315,6 @@
         <button type="button" class="sub-tab" onclick="switchAdminTab('chats', this)">Private Chats</button>
       </div>
 
-      <!-- Admin Tab 1: Home Wallpaper & Framing -->
       <div id="adminTabSite">
         <div class="form-group">
           <label>Marketplace Home Banner Wallpaper</label>
@@ -348,13 +346,8 @@
         <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save & Sync Home Page to Cloud</button>
       </div>
 
-      <!-- Admin Tab 2: Approve / Suspend / Remove Members -->
       <div id="adminTabMembers" style="display:none;"></div>
-
-      <!-- Admin Tab 3: Edit / Delete Any Listing -->
       <div id="adminTabListings" style="display:none;"></div>
-
-      <!-- Admin Tab 4: Moderate Private Chats -->
       <div id="adminTabChats" style="display:none;"></div>
     </div>
   </div>
@@ -424,7 +417,7 @@
     </div>
   </div>
 
-  <!-- Item Detail Modal (Includes Tap-to-Zoom & Role-Based Price/Full Edit) -->
+  <!-- Item Detail Modal -->
   <div class="modal-overlay" id="itemDetailModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -436,7 +429,7 @@
     </div>
   </div>
 
-  <!-- Selling Hub Modal (Members Edit Only Own Price; Admin Edits Everything) -->
+  <!-- Selling Hub Modal -->
   <div class="modal-overlay" id="sellingModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -496,8 +489,6 @@
 
     var items = [];
     var membersList = [];
-    var chatLog = [];
-    var privateLog = [];
     var curCat = 'All';
     var curChatMode = 'group';
     var modalStack = [];
@@ -525,7 +516,6 @@
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
 
-    /* Direct Non-Blocking Supabase REST Helper */
     function sbFetch(path, options) {
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
@@ -557,6 +547,36 @@
       if (opener) {
         e.preventDefault();
         openM(opener.getAttribute('data-open'));
+        return;
+      }
+      var card = e.target.closest('[data-item-key]');
+      if (card) {
+        openItemDetail(card.getAttribute('data-item-key'));
+        return;
+      }
+      var sellRow = e.target.closest('[data-sell-key]');
+      if (sellRow) {
+        openItemDetail(sellRow.getAttribute('data-sell-key'));
+        return;
+      }
+      var editBtn = e.target.closest('[data-edit-msg]');
+      if (editBtn) {
+        adminEditChatMsg(editBtn.getAttribute('data-edit-msg'), editBtn.getAttribute('data-msg-mode'));
+        return;
+      }
+      var delBtn = e.target.closest('[data-del-msg]');
+      if (delBtn) {
+        adminDeleteChatMsg(delBtn.getAttribute('data-del-msg'), delBtn.getAttribute('data-msg-mode'));
+        return;
+      }
+      var rmBtn = e.target.closest('[data-rm-member]');
+      if (rmBtn) {
+        adminRemoveMember(rmBtn.getAttribute('data-rm-member'));
+        return;
+      }
+      var itemBtn = e.target.closest('[data-admin-item]');
+      if (itemBtn) {
+        openItemDetail(itemBtn.getAttribute('data-admin-item'));
         return;
       }
       if (e.target.classList && e.target.classList.contains('modal-overlay')) {
@@ -789,9 +809,7 @@
         })
       }).then(function () {
         document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
-      }).catch(function () {
-        alert('Saved locally on this device. Check Supabase site_settings columns if cloud sync did not update.');
-      });
+      }).catch(function () {});
       closeAllModals();
     }
 
@@ -816,7 +834,6 @@
         .then(function (rows) {
           items = Array.isArray(rows) ? rows.slice().reverse() : [];
           document.getElementById('activeCountText').textContent = items.length;
-          document.getElementById('profActiveStat').textContent = items.length;
           document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
           renderListings();
         })
@@ -855,9 +872,9 @@
         var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
         var price = Number(it.price || 0);
         return (
-          '<article class="item-card" onclick="openItemDetail('' + key + '')">' +
+          '<article class="item-card" data-item-key="' + escapeHtml(String(key)) + '">' +
             '<div class="item-img-wrap">' +
-              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
               '<span class="ships-tag"><i class="fa-solid fa-truck"></i> Ships</span>' +
             '</div>' +
             '<div class="item-info">' +
@@ -885,8 +902,8 @@
             '<input type="text" id="adminEditTitle" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(it.title || '') + '" />' +
             '<input type="number" id="adminEditPrice" class="form-control" style="margin-bottom:6px;" value="' + Number(it.price || 0) + '" />' +
             '<div style="display:flex;gap:8px;">' +
-              '<button type="button" class="btn-submit" onclick="adminSaveItemEdit('' + it.id + '')">Save Changes</button>' +
-              '<button type="button" class="btn-dark" style="background:#dc2626;" onclick="deleteListing('' + it.id + '')">Delete</button>' +
+              '<button type="button" class="btn-submit" id="adminSaveItemBtn">Save Changes</button>' +
+              '<button type="button" class="btn-dark" style="background:#dc2626;" id="adminDeleteItemBtn">Delete</button>' +
             '</div>' +
           '</div>';
       } else if (isOwner) {
@@ -895,20 +912,33 @@
             '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Update Your Listing Price</div>' +
             '<div style="display:flex;gap:8px;">' +
               '<input type="number" id="memberEditPrice" class="form-control" value="' + Number(it.price || 0) + '" />' +
-              '<button type="button" class="btn-submit" onclick="memberSavePriceOnly('' + it.id + '')">Update Price</button>' +
+              '<button type="button" class="btn-submit" id="memberSavePriceBtn">Update Price</button>' +
             '</div>' +
           '</div>';
       }
 
-      document.getElementById('itemDetailBody').innerHTML =
-        '<img src="' + photo + '" onclick="openZoomPhoto(this.src)" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+      var body = document.getElementById('itemDetailBody');
+      body.innerHTML =
+        '<img id="detailZoomImg" src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
         '<div style="font-size:11px;color:#64748b;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-magnifying-glass-plus"></i> Tap photo to zoom</div>' +
         '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
         '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
         '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Seller: ' + escapeHtml(it.seller_name || 'Dustin Stacks') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
         '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:14px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
-        '<button type="button" class="btn-submit" onclick="startPrivateChatWith('' + escapeHtml(it.seller_name || 'Dustin Stacks') + '', '' + escapeHtml(it.title || '') + '')"><i class="fa-solid fa-lock"></i> Private Message Seller</button>' +
+        '<button type="button" class="btn-submit" id="privateMsgSellerBtn"><i class="fa-solid fa-lock"></i> Private Message Seller</button>' +
         controlsHtml;
+
+      document.getElementById('detailZoomImg').onclick = function () { openZoomPhoto(this.src); };
+      document.getElementById('privateMsgSellerBtn').onclick = function () {
+        startPrivateChatWith(it.seller_name || 'Dustin Stacks', it.title || '');
+      };
+      if (isAdmin) {
+        document.getElementById('adminSaveItemBtn').onclick = function () { adminSaveItemEdit(it.id); };
+        document.getElementById('adminDeleteItemBtn').onclick = function () { deleteListing(it.id); };
+      } else if (isOwner) {
+        document.getElementById('memberSavePriceBtn').onclick = function () { memberSavePriceOnly(it.id); };
+      }
+
       openM('itemDetailModal');
     }
 
@@ -1000,7 +1030,7 @@
       body.innerHTML = visible.map(function (it, idx) {
         var key = it.id !== undefined ? it.id : idx;
         return (
-          '<div class="menu-list-btn" onclick="openItemDetail('' + key + '')">' +
+          '<div class="menu-list-btn" data-sell-key="' + escapeHtml(String(key)) + '">' +
             '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
             '<span style="font-size:11px;color:#0284c7;">' + (profile.role === 'owner' ? 'Full Edit' : 'Edit Price') + '</span>' +
           '</div>'
@@ -1048,7 +1078,6 @@
       closeAllModals();
     }
 
-    /* Group & Private Chats + Admin Audit Moderation */
     function switchChatChannel(mode, btn) {
       curChatMode = mode;
       document.querySelectorAll('#chatModal .sub-tab').forEach(function (b) { b.classList.remove('active'); });
@@ -1072,16 +1101,11 @@
       sbFetch(endpoint)
         .then(function (rows) {
           var list = Array.isArray(rows) ? rows : [];
-          if (curChatMode === 'private') {
-            privateLog = list;
-            if (profile.role !== 'owner') {
-              var me = (profile.name || '').toLowerCase();
-              list = list.filter(function (m) {
-                return (m.sender || '').toLowerCase() === me || (m.recipient || '').toLowerCase() === me;
-              });
-            }
-          } else {
-            chatLog = list;
+          if (curChatMode === 'private' && profile.role !== 'owner') {
+            var me = (profile.name || '').toLowerCase();
+            list = list.filter(function (m) {
+              return (m.sender || '').toLowerCase() === me || (m.recipient || '').toLowerCase() === me;
+            });
           }
 
           if (!list.length) {
@@ -1094,7 +1118,7 @@
               ? escapeHtml(m.sender || 'Buyer') + ' → ' + escapeHtml(m.recipient || 'Seller')
               : escapeHtml(m.sender || 'Member');
             var adminTools = profile.role === 'owner' && m.id !== undefined
-              ? '<span><button type="button" class="btn-sm" onclick="adminEditChatMsg('' + m.id + '', '' + curChatMode + '')">Edit</button> <button type="button" class="btn-danger" onclick="adminDeleteChatMsg('' + m.id + '', '' + curChatMode + '')">Del</button></span>'
+              ? '<span><button type="button" class="btn-sm" data-edit-msg="' + m.id + '" data-msg-mode="' + curChatMode + '">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + m.id + '" data-msg-mode="' + curChatMode + '">Del</button></span>'
               : '';
             return (
               '<div class="chat-msg">' +
@@ -1157,7 +1181,6 @@
       }).catch(function () {});
     }
 
-    /* Admin Control Center Tabs */
     function switchAdminTab(tab, btn) {
       document.querySelectorAll('#adminModal .sub-tab').forEach(function (b) { b.classList.remove('active'); });
       if (btn) btn.classList.add('active');
@@ -1175,7 +1198,7 @@
             return (
               '<div class="menu-list-btn">' +
                 '<span>' + escapeHtml(m.name || 'Member') + ' (' + escapeHtml(m.city || 'Tempe, AZ') + ')</span>' +
-                '<button type="button" class="btn-danger" onclick="adminRemoveMember('' + m.id + '')">Remove</button>' +
+                '<button type="button" class="btn-danger" data-rm-member="' + m.id + '">Remove</button>' +
               '</div>'
             );
           }).join('')
@@ -1188,7 +1211,7 @@
             return (
               '<div class="menu-list-btn">' +
                 '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
-                '<button type="button" class="btn-sm" onclick="openItemDetail('' + key + '')">Edit / Del</button>' +
+                '<button type="button" class="btn-sm" data-admin-item="' + escapeHtml(String(key)) + '">Edit / Del</button>' +
               '</div>'
             );
           }).join('')
@@ -1202,7 +1225,7 @@
               return (
                 '<div class="chat-msg">' +
                   '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || '') + ' → ' + escapeHtml(m.recipient || '') + '</span>' +
-                  '<span><button type="button" class="btn-sm" onclick="adminEditChatMsg('' + m.id + '', 'private')">Edit</button> <button type="button" class="btn-danger" onclick="adminDeleteChatMsg('' + m.id + '', 'private')">Remove</button></span></div>' +
+                  '<span><button type="button" class="btn-sm" data-edit-msg="' + m.id + '" data-msg-mode="private">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + m.id + '" data-msg-mode="private">Remove</button></span></div>' +
                   '<div>' + escapeHtml(m.message || '') + '</div>' +
                 '</div>'
               );
