@@ -483,7 +483,8 @@
 
   <script>
     var SUPABASE_URL = 'https://rxjueszszoggbdhichhq.supabase.co';
-    var SUPABASE_KEY = 'sb_publishable_gCmYllAp9BuHED8kyLmRM_oCukdvUB';
+    var SUPABASE_KEY = 'sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB';
+    
     var FOUNDER_PIN = '1309';
     var FALLBACK_IMG = 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80';
 
@@ -518,44 +519,16 @@
 
     function sbFetch(path, options) {
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
-      var opts = Object.assign({
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        }
-      }, options || {});
-      if (controller) opts.signal = controller.signal;
-      return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
-        .then(function (r) {
-          if (timer) clearTimeout(timer);
-          if (!r.ok) {
-            return r.text().then(function (errTxt) { throw new Error(errTxt || ('HTTP ' + r.status)); });
-          }
-          return r.text().then(function (txt) { return txt ? JSON.parse(txt) : []; });
-        })
-        .catch(function (err) {
-          if (timer) clearTimeout(timer);
-          throw err;
-        });
-    }
-
-    document.addEventListener('click', function (e) {
-      var opener = e.target.closest('[data-open]');
-      if (opener) {
-        e.preventDefault();
-        openM(opener.getAttribute('data-open'));
-        return;
+            var authHeaders = {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      };
+      if (SUPABASE_KEY.indexOf('eyJ') === 0) {
+        authHeaders['Authorization'] = 'Bearer ' + SUPABASE_KEY;
       }
-      var card = e.target.closest('[data-item-key]');
-      if (card) {
-        openItemDetail(card.getAttribute('data-item-key'));
-        return;
-      }
-      var sellRow = e.target.closest('[data-sell-key]');
-      if (sellRow) {
+      var opts = Object.assign({ headers: authHeaders }, options || {});
+      
         openItemDetail(sellRow.getAttribute('data-sell-key'));
         return;
       }
@@ -794,12 +767,13 @@
 
       sbFetch('site_settings?on_conflict=id', {
         method: 'POST',
-        headers: {
+                headers: {
           'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
+        
+          
         body: JSON.stringify({
           id: 1,
           hero_title: homeAppearance.title,
