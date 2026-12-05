@@ -14,7 +14,8 @@
     .top-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge-circle { width: 38px; height: 38px; border-radius: 50%; background: #0f172a; color: #facc15; border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .brand-badge-circle { width: 38px; height: 38px; border-radius: 50%; background: #0f172a; color: #facc15; border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; overflow: hidden; }
+    .brand-badge-circle img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title-wrap { min-width: 0; }
     .brand-title-line { display: flex; align-items: center; gap: 6px; }
     .brand-name { font-size: 16px; font-weight: 800; color: #0284c7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -33,11 +34,11 @@
     .search-bar-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; pointer-events: none; }
     .search-input { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 13px; color: #0f172a; outline: none; }
 
-    /* Home Hero Card - Matched to Profile Layout */
+    /* Home Hero Card (Clean Wide Wallpaper + Centered Avatar) */
     .home-hero-card { background: #ffffff; margin: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
-    .hero-banner-img { width: 100%; height: 165px; background-color: #0b2563; background-size: cover; background-position: center center; background-repeat: no-repeat; position: relative; }
-    .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -44px; position: relative; z-index: 2; }
-    .hero-avatar-ring { width: 88px; height: 88px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 26px; }
+    .hero-banner-img { width: 100%; height: 170px; background-color: #0b2563; background-size: 100% auto; background-position: 50% 50%; background-repeat: no-repeat; position: relative; }
+    .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -46px; position: relative; z-index: 2; }
+    .hero-avatar-ring { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 26px; }
     .hero-avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .hero-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
     .hero-main-title { font-size: 18px; font-weight: 800; color: #0f172a; }
@@ -71,7 +72,7 @@
     .item-price { font-size: 15px; font-weight: 800; color: #0f172a; }
     .item-title { font-size: 13px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
-    .empty-state { grid-column: 1 / -1; text-align: center; padding: 32px 16px; color: #64748b; font-size: 14px; font-weight: 600; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: #64748b; font-size: 13px; font-weight: 600; }
 
     /* Bottom Navigation */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; padding: 0 6px; }
@@ -82,7 +83,7 @@
     .nav-post-wrap { display: flex; justify-content: center; }
     .nav-post-btn { width: 52px; height: 52px; border-radius: 50%; background: #0284c7; color: #ffffff; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); font-size: 22px; display: flex; align-items: center; justify-content: center; margin-top: -22px; cursor: pointer; }
 
-    /* Modals - Closed overlays never block pointer events */
+    /* Modals */
     .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.58); display: none; pointer-events: none; align-items: flex-end; justify-content: center; }
     .modal-overlay.active { display: flex; pointer-events: auto; }
     .modal-box { background: #ffffff; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 14px 16px 28px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.2); }
@@ -97,15 +98,28 @@
     .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #ffffff; color: #0f172a; }
     .btn-submit { width: 100%; background: #0284c7; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn-dark { width: 100%; background: #0f172a; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-danger { background: #dc2626; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-sm { background: #0284c7; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Tabs inside Admin & Profile */
+    .tab-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .sub-tab { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .sub-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     /* Profile Modal Header */
     .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
     .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -42px; }
     .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
     .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Chat & Zoom Lightbox */
     .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
-    .chat-msg-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
+    .chat-msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
+    .admin-audit-tag { font-size: 10px; color: #dc2626; font-style: italic; margin-top: 3px; }
+    .zoom-lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.94); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .zoom-lightbox.active { display: flex; }
+    .zoom-lightbox img { max-width: 100%; max-height: 88vh; border-radius: 10px; object-fit: contain; }
   </style>
 </head>
 <body>
@@ -114,6 +128,8 @@
   <input type="file" id="itemPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotos(this.files)" />
   <input type="file" id="homeBannerInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('banner', this.files)" />
   <input type="file" id="homeAvatarInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('avatar', this.files)" />
+  <input type="file" id="memberBannerInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('banner', this.files)" />
+  <input type="file" id="memberAvatarInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('avatar', this.files)" />
 
   <!-- Top Bar -->
   <header class="top-header">
@@ -142,7 +158,7 @@
     </div>
   </header>
 
-  <!-- Home Hero Card -->
+  <!-- Home Hero Card (Admin-Controlled Marketplace Banner & Centered Logo — Visible to Everyone) -->
   <section class="home-hero-card">
     <div class="hero-banner-img" id="homeHeroBanner"></div>
     <div class="hero-center-profile">
@@ -192,7 +208,7 @@
     <div class="nav-post-wrap">
       <button type="button" class="nav-post-btn" aria-label="Add listing" data-open="postModal"><i class="fa-solid fa-plus"></i></button>
     </div>
-    <button type="button" class="nav-item" data-open="chatModal"><i class="fa-solid fa-comments"></i><span>Group Chat</span></button>
+    <button type="button" class="nav-item" data-open="chatModal"><i class="fa-solid fa-comments"></i><span>Chats</span></button>
     <button type="button" class="nav-item" data-open="profileModal"><i class="fa-solid fa-circle-user"></i><span>Profile</span></button>
   </nav>
 
@@ -206,12 +222,12 @@
       </div>
       <div id="adminMenuSection" style="display:none;">
         <button type="button" class="menu-list-btn admin-only" data-open="adminModal">
-          <span><i class="fa-solid fa-shield-halved"></i> Admin Control Center</span>
+          <span><i class="fa-solid fa-shield-halved"></i> Admin Master Control Center</span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
       <button type="button" class="menu-list-btn" data-open="profileModal">
-        <span><i class="fa-solid fa-user"></i> My Profile & Role Switcher</span>
+        <span><i class="fa-solid fa-user"></i> My Profile & Wallpaper Setup</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="postModal">
@@ -219,15 +235,15 @@
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="sellingModal">
-        <span><i class="fa-solid fa-store"></i> Selling Hub & Inventory</span>
+        <span><i class="fa-solid fa-store"></i> Selling Hub & Price Editor</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button type="button" class="menu-list-btn" data-open="chatModal">
+        <span><i class="fa-solid fa-comments"></i> Group & Private Chats</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="membersDirModal">
         <span><i class="fa-solid fa-users"></i> Community Members</span>
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <button type="button" class="menu-list-btn" data-open="chatModal">
-        <span><i class="fa-solid fa-comments"></i> Community Group Chat</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="authModal">
@@ -237,29 +253,34 @@
     </div>
   </div>
 
-  <!-- Profile & Role Modal -->
+  <!-- Member / Admin Personal Profile Modal (Members Set Up Their Own Photo & Wallpaper Here) -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
         <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:15px;font-weight:800;">My Profile</span>
+        <span style="font-size:15px;font-weight:800;">My Personal Profile</span>
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
       <div class="prof-banner" id="profBannerPreview"></div>
       <div class="prof-center">
-        <div class="prof-avatar" id="profAvatarPreview">SC</div>
-        <div style="font-size:18px;font-weight:800;margin-top:8px;">Stacks Collectibles and Goods <i class="fa-solid fa-circle-check verified-check"></i></div>
-        <div style="font-size:12px;color:#64748b;margin-top:2px;"><span id="profActiveStat">0</span> Active • 0 Sold • <span id="profFollowersStat">4</span> Members</div>
+        <div class="prof-avatar" id="profAvatarPreview">ST</div>
+        <div style="font-size:18px;font-weight:800;margin-top:8px;" id="profDisplayName">Guest Visitor <i class="fa-solid fa-circle-check verified-check"></i></div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;" id="profSubMeta">Tempe, AZ • <span id="profActiveStat">0</span> Listings</div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
-        <button type="button" class="hero-btn primary" data-open="postModal"><i class="fa-solid fa-plus"></i> Add Listing</button>
-        <button type="button" class="hero-btn secondary" data-open="authModal"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+        <button type="button" class="hero-btn primary" onclick="document.getElementById('memberAvatarInput').click()"><i class="fa-solid fa-camera"></i> My Photo</button>
+        <button type="button" class="hero-btn secondary" onclick="document.getElementById('memberBannerInput').click()"><i class="fa-solid fa-image"></i> My Wallpaper</button>
       </div>
-            </div>
       <div id="profAdminBtnWrap" style="display:none;margin-bottom:12px;">
-        <button type="button" class="btn-dark" data-open="adminModal"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</button>
+        <button type="button" class="btn-dark" data-open="adminModal"><i class="fa-solid fa-shield-halved"></i> Open Admin Master Control Center</button>
       </div>
+
+      <div class="form-group">
+        <label for="profBioInput">My Bio / Collecting Focus</label>
+        <input type="text" id="profBioInput" class="form-control" placeholder="Coins, Cards, Audio & Collectibles" />
+      </div>
+      <button type="button" class="btn-submit" style="margin-bottom:14px;" onclick="savePersonalProfileLook()">Save My Profile & Wallpaper</button>
 
       <div class="form-group">
         <label for="roleSelector">Account Role</label>
@@ -279,38 +300,62 @@
     </div>
   </div>
 
-  <!-- Admin Control Center Modal -->
+  <!-- Admin Master Control Center Modal (Only Unlocked with Admin PIN) -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
         <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:15px;font-weight:800;">Admin Control Center</span>
+        <span style="font-size:15px;font-weight:800;">Admin Master Controls</span>
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
-      <p style="font-size:12px;color:#475569;margin-bottom:12px;">Update the Home banner, centered logo, and site title across the marketplace.</p>
-      <div class="form-group">
-        <label>Home Banner Wallpaper</label>
-        <button type="button" class="menu-list-btn" onclick="document.getElementById('homeBannerInput').click()">
-          <span><i class="fa-solid fa-image"></i> Upload Home & Profile Banner Photo</span>
-          <i class="fa-solid fa-upload"></i>
-        </button>
+
+      <div class="tab-row">
+        <button type="button" class="sub-tab active" onclick="switchAdminTab('site', this)">Home Banner & Site</button>
+        <button type="button" class="sub-tab" onclick="switchAdminTab('members', this)">Members (Approve/Remove)</button>
+        <button type="button" class="sub-tab" onclick="switchAdminTab('listings', this)">All Listings</button>
+        <button type="button" class="sub-tab" onclick="switchAdminTab('chats', this)">Private Chats</button>
       </div>
-      <div class="form-group">
-        <label>Centered Profile / Brand Avatar</label>
-        <button type="button" class="menu-list-btn" onclick="document.getElementById('homeAvatarInput').click()">
-          <span><i class="fa-solid fa-circle-user"></i> Upload Centered Logo Photo</span>
-          <i class="fa-solid fa-upload"></i>
-        </button>
+
+      <!-- Admin Tab 1: Home Wallpaper & Framing -->
+      <div id="adminTabSite">
+        <div class="form-group">
+          <label>Marketplace Home Banner Wallpaper</label>
+          <button type="button" class="menu-list-btn" onclick="document.getElementById('homeBannerInput').click()">
+            <span><i class="fa-solid fa-image"></i> Upload Home Banner Photo</span>
+            <i class="fa-solid fa-upload"></i>
+          </button>
+        </div>
+        <div class="form-group">
+          <label>Banner Zoom (<span id="bannerZoomVal">100</span>%) & Vertical Position (<span id="bannerPosVal">50</span>%)</label>
+          <input type="range" id="bannerZoomSlider" min="80" max="160" value="100" style="width:100%;" oninput="updateBannerFraming()" />
+          <input type="range" id="bannerPosSlider" min="0" max="100" value="50" style="width:100%;margin-top:6px;" oninput="updateBannerFraming()" />
+        </div>
+        <div class="form-group">
+          <label>Centered Marketplace Logo Avatar</label>
+          <button type="button" class="menu-list-btn" onclick="document.getElementById('homeAvatarInput').click()">
+            <span><i class="fa-solid fa-circle-user"></i> Upload Centered Logo Photo</span>
+            <i class="fa-solid fa-upload"></i>
+          </button>
+        </div>
+        <div class="form-group">
+          <label for="adminSiteTitleInput">Marketplace Title</label>
+          <input type="text" id="adminSiteTitleInput" class="form-control" value="Stacks Collectibles and Goods" />
+        </div>
+        <div class="form-group">
+          <label for="adminSiteSubInput">Subtitle / Location</label>
+          <input type="text" id="adminSiteSubInput" class="form-control" value="Admin: Dustin Stacks • Tempe, AZ" />
+        </div>
+        <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save & Sync Home Page to Cloud</button>
       </div>
-      <div class="form-group">
-        <label for="adminSiteTitleInput">Marketplace Title</label>
-        <input type="text" id="adminSiteTitleInput" class="form-control" value="Stacks Collectibles and Goods" />
-      </div>
-      <div class="form-group">
-        <label for="adminSiteSubInput">Subtitle / Location</label>
-        <input type="text" id="adminSiteSubInput" class="form-control" value="Admin: Dustin Stacks • Tempe, AZ" />
-      </div>
-      <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save Appearance</button>
+
+      <!-- Admin Tab 2: Approve / Suspend / Remove Members -->
+      <div id="adminTabMembers" style="display:none;"></div>
+
+      <!-- Admin Tab 3: Edit / Delete Any Listing -->
+      <div id="adminTabListings" style="display:none;"></div>
+
+      <!-- Admin Tab 4: Moderate Private Chats -->
+      <div id="adminTabChats" style="display:none;"></div>
     </div>
   </div>
 
@@ -334,7 +379,7 @@
         <label for="joinContactInput">Email or Phone (for buyer/seller contact)</label>
         <input type="text" id="joinContactInput" class="form-control" placeholder="you@example.com" />
       </div>
-      <button type="button" class="btn-submit" onclick="saveMemberProfile()">Save Profile</button>
+      <button type="button" class="btn-submit" onclick="saveMemberProfile()">Join & Save Profile</button>
     </div>
   </div>
 
@@ -379,7 +424,7 @@
     </div>
   </div>
 
-  <!-- Item Detail Modal -->
+  <!-- Item Detail Modal (Includes Tap-to-Zoom & Role-Based Price/Full Edit) -->
   <div class="modal-overlay" id="itemDetailModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -391,7 +436,7 @@
     </div>
   </div>
 
-  <!-- Selling Hub Modal -->
+  <!-- Selling Hub Modal (Members Edit Only Own Price; Admin Edits Everything) -->
   <div class="modal-overlay" id="sellingModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -415,13 +460,20 @@
     </div>
   </div>
 
-  <!-- Group Chat Modal -->
+  <!-- Group & Private Chats Modal -->
   <div class="modal-overlay" id="chatModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
         <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:15px;font-weight:800;">Community Group Chat</span>
+        <span style="font-size:15px;font-weight:800;" id="chatModalTitle">Community Group Chat</span>
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div class="tab-row">
+        <button type="button" class="sub-tab active" id="groupChatTabBtn" onclick="switchChatChannel('group', this)">Group Chat</button>
+        <button type="button" class="sub-tab" id="privateChatTabBtn" onclick="switchChatChannel('private', this)">Private Messages</button>
+      </div>
+      <div id="privateRecipientBar" style="display:none;margin-bottom:8px;">
+        <input type="text" id="privateRecipientInput" class="form-control" value="Dustin Stacks" placeholder="Recipient name" />
       </div>
       <div class="chat-box" id="chatMessagesBox"></div>
       <div style="display:flex;gap:8px;">
@@ -429,6 +481,11 @@
         <button type="button" class="hero-btn primary" style="padding:0 16px;" onclick="sendChatMessage()">Send</button>
       </div>
     </div>
+  </div>
+
+  <!-- Full-Screen Tap-to-Zoom Photo Lightbox -->
+  <div class="zoom-lightbox" id="zoomLightbox" onclick="this.classList.remove('active')">
+    <img id="zoomLightboxImg" src="" alt="Zoomed item" />
   </div>
 
   <script>
@@ -440,30 +497,38 @@
     var items = [];
     var membersList = [];
     var chatLog = [];
+    var privateLog = [];
     var curCat = 'All';
+    var curChatMode = 'group';
     var modalStack = [];
     var uploadPhotos = [];
 
-    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', role: 'visitor' };
+    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', bio: 'Collector in Tempe, AZ', avatar: '', banner: '', role: 'visitor' };
     try {
       var savedProf = JSON.parse(localStorage.getItem('stacks_profile'));
-      if (savedProf && savedProf.name) profile = savedProf;
+      if (savedProf && savedProf.name) {
+        if (savedProf.city === 'Timbuktu') savedProf.city = 'Tempe, AZ';
+        profile = Object.assign(profile, savedProf);
+      }
     } catch (e) {}
 
     var homeAppearance = {
       title: 'Stacks Collectibles and Goods',
       subtitle: 'Admin: Dustin Stacks • Tempe, AZ',
       banner: '',
-      avatar: ''
+      avatar: '',
+      zoom: 100,
+      posY: 50
     };
     try {
       var savedApp = JSON.parse(localStorage.getItem('stacks_appearance'));
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
-        /* Direct Non-Blocking Supabase REST Helper */
+
+    /* Direct Non-Blocking Supabase REST Helper */
     function sbFetch(path, options) {
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
       var opts = Object.assign({
         headers: {
           'apikey': SUPABASE_KEY,
@@ -476,7 +541,9 @@
       return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
         .then(function (r) {
           if (timer) clearTimeout(timer);
-          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (!r.ok) {
+            return r.text().then(function (errTxt) { throw new Error(errTxt || ('HTTP ' + r.status)); });
+          }
           return r.text().then(function (txt) { return txt ? JSON.parse(txt) : []; });
         })
         .catch(function (err) {
@@ -485,7 +552,6 @@
         });
     }
 
-    /* Delegated Click Listener so NO button can ever freeze */
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-open]');
       if (opener) {
@@ -510,12 +576,17 @@
     function openM(id) {
       var el = document.getElementById(id);
       if (!el) return;
+      if (id === 'adminModal' && profile.role !== 'owner') {
+        alert('Admin PIN required. Unlock Admin in My Profile first.');
+        id = 'profileModal';
+      }
       modalStack = modalStack.filter(function (x) { return x !== id; });
       modalStack.push(id);
       renderActiveModal();
       if (id === 'sellingModal') renderSellingHub();
       if (id === 'membersDirModal') renderMembersDirectory();
       if (id === 'chatModal') loadChatMessages();
+      if (id === 'adminModal') renderAdminLists();
     }
 
     function goBackStep() {
@@ -539,6 +610,11 @@
       });
       renderListings();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openZoomPhoto(src) {
+      document.getElementById('zoomLightboxImg').src = src;
+      document.getElementById('zoomLightbox').classList.add('active');
     }
 
     function applyRoleUI() {
@@ -572,9 +648,25 @@
       }
 
       document.getElementById('topCityText').textContent = profile.city || 'Tempe, AZ';
+      document.getElementById('profDisplayName').innerHTML = escapeHtml(profile.name) + ' <i class="fa-solid fa-circle-check verified-check"></i>';
+      document.getElementById('profSubMeta').innerHTML = escapeHtml(profile.city || 'Tempe, AZ') + ' • ' + escapeHtml(profile.bio || '');
+      document.getElementById('profBioInput').value = profile.bio || '';
       document.getElementById('joinNameInput').value = profile.name === 'Guest Visitor' ? '' : profile.name;
       document.getElementById('joinCityInput').value = profile.city || 'Tempe, AZ';
       document.getElementById('joinContactInput').value = profile.contact || '';
+
+      var profBanner = document.getElementById('profBannerPreview');
+      var profAv = document.getElementById('profAvatarPreview');
+      var topInit = document.getElementById('topInitials');
+      if (profile.banner) profBanner.style.backgroundImage = 'url("' + profile.banner + '")';
+      if (profile.avatar) {
+        profAv.innerHTML = '<img src="' + profile.avatar + '" alt="Profile" />';
+        topInit.innerHTML = '<img src="' + profile.avatar + '" alt="Me" />';
+      } else {
+        var ini = (profile.name || 'ST').slice(0, 2).toUpperCase();
+        profAv.textContent = ini;
+        topInit.textContent = ini;
+      }
     }
 
     function applyAppearanceUI() {
@@ -582,23 +674,30 @@
       document.getElementById('homeHeroSub').textContent = homeAppearance.subtitle;
       document.getElementById('adminSiteTitleInput').value = homeAppearance.title;
       document.getElementById('adminSiteSubInput').value = homeAppearance.subtitle;
+      document.getElementById('bannerZoomSlider').value = homeAppearance.zoom || 100;
+      document.getElementById('bannerPosSlider').value = homeAppearance.posY || 50;
+      document.getElementById('bannerZoomVal').textContent = homeAppearance.zoom || 100;
+      document.getElementById('bannerPosVal').textContent = homeAppearance.posY || 50;
 
       var homeBanner = document.getElementById('homeHeroBanner');
-      var profBanner = document.getElementById('profBannerPreview');
       if (homeAppearance.banner) {
         homeBanner.style.backgroundImage = 'url("' + homeAppearance.banner + '")';
-        profBanner.style.backgroundImage = 'url("' + homeAppearance.banner + '")';
+        homeBanner.style.backgroundSize = (homeAppearance.zoom || 100) + '% auto';
+        homeBanner.style.backgroundPosition = '50% ' + (homeAppearance.posY || 50) + '%';
       }
 
       var homeAv = document.getElementById('homeHeroAvatar');
-      var profAv = document.getElementById('profAvatarPreview');
       if (homeAppearance.avatar) {
         homeAv.innerHTML = '<img src="' + homeAppearance.avatar + '" alt="Logo" />';
-        profAv.innerHTML = '<img src="' + homeAppearance.avatar + '" alt="Logo" />';
       } else {
         homeAv.textContent = 'SC';
-        profAv.textContent = 'SC';
       }
+    }
+
+    function updateBannerFraming() {
+      homeAppearance.zoom = parseInt(document.getElementById('bannerZoomSlider').value, 10) || 100;
+      homeAppearance.posY = parseInt(document.getElementById('bannerPosSlider').value, 10) || 50;
+      applyAppearanceUI();
     }
 
     function handleRoleChange(val) {
@@ -619,6 +718,7 @@
       var entered = (document.getElementById('adminPinInput').value || '').trim();
       if (entered === FOUNDER_PIN) {
         profile.name = 'Dustin Stacks';
+        profile.city = 'Tempe, AZ';
         profile.role = 'owner';
         try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
         document.getElementById('adminPinGroup').style.display = 'none';
@@ -640,11 +740,38 @@
       reader.readAsDataURL(files[0]);
     }
 
+    function handleMemberImageUpload(type, files) {
+      if (!files || !files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        if (type === 'banner') profile.banner = ev.target.result;
+        if (type === 'avatar') profile.avatar = ev.target.result;
+        try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
+        applyRoleUI();
+      };
+      reader.readAsDataURL(files[0]);
+    }
+
+    function savePersonalProfileLook() {
+      profile.bio = document.getElementById('profBioInput').value.trim();
+      try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
+      applyRoleUI();
+      if (profile.name && profile.name !== 'Guest Visitor') {
+        sbFetch('members', {
+          method: 'POST',
+          body: JSON.stringify({ name: profile.name, city: profile.city, contact: profile.contact, avatar: profile.avatar })
+        }).catch(function () {});
+      }
+      alert('Personal profile & wallpaper saved!');
+    }
+
     function saveAdminAppearance() {
+      if (profile.role !== 'owner') return;
       homeAppearance.title = document.getElementById('adminSiteTitleInput').value.trim() || 'Stacks Collectibles and Goods';
       homeAppearance.subtitle = document.getElementById('adminSiteSubInput').value.trim() || 'Admin: Dustin Stacks • Tempe, AZ';
       try { localStorage.setItem('stacks_appearance', JSON.stringify(homeAppearance)); } catch (e) {}
       applyAppearanceUI();
+
       sbFetch('site_settings?on_conflict=id', {
         method: 'POST',
         headers: {
@@ -660,7 +787,11 @@
           hero_wallpaper: homeAppearance.banner,
           hero_avatar: homeAppearance.avatar
         })
-      }).catch(function () {});
+      }).then(function () {
+        document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
+      }).catch(function () {
+        alert('Saved locally on this device. Check Supabase site_settings columns if cloud sync did not update.');
+      });
       closeAllModals();
     }
 
@@ -671,8 +802,8 @@
             var s = rows[0];
             if (s.hero_title) homeAppearance.title = s.hero_title;
             if (s.hero_subtitle) homeAppearance.subtitle = s.hero_subtitle;
-            if (s.hero_wallpaper && !homeAppearance.banner) homeAppearance.banner = s.hero_wallpaper;
-            if (s.hero_avatar && !homeAppearance.avatar) homeAppearance.avatar = s.hero_avatar;
+            if (s.hero_wallpaper) homeAppearance.banner = s.hero_wallpaper;
+            if (s.hero_avatar) homeAppearance.avatar = s.hero_avatar;
             applyAppearanceUI();
           }
         })
@@ -681,15 +812,17 @@
 
     function loadListings() {
       var grid = document.getElementById('listingsGrid');
-      sbFetch('items?select=*&order=id.desc')
+      sbFetch('items?select=*')
         .then(function (rows) {
-          items = Array.isArray(rows) ? rows : [];
+          items = Array.isArray(rows) ? rows.slice().reverse() : [];
           document.getElementById('activeCountText').textContent = items.length;
           document.getElementById('profActiveStat').textContent = items.length;
+          document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
           renderListings();
         })
         .catch(function () {
-          grid.innerHTML = '<div class="empty-state">Could not reach live feed right now. Tap + to post or pull down to retry.</div>';
+          document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> Cloud Retry';
+          grid.innerHTML = '<div class="empty-state">Unable to load cloud listings right now. Tap + to add a listing or pull down to refresh.</div>';
         });
     }
 
@@ -713,17 +846,18 @@
       });
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="empty-state">No listings found in this view.</div>';
+        grid.innerHTML = '<div class="empty-state">No active listings in this category yet.</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map(function (it) {
-        var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || FALLBACK_IMG);
+      grid.innerHTML = filtered.map(function (it, idx) {
+        var key = it.id !== undefined ? it.id : idx;
+        var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
         var price = Number(it.price || 0);
         return (
-          '<article class="item-card" onclick="openItemDetail(' + it.id + ')">' +
+          '<article class="item-card" onclick="openItemDetail('' + key + '')">' +
             '<div class="item-img-wrap">' +
-              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
+              '<img src="' + photo + '" alt="' + escapeHtml(it.title || 'Item') + '" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
               '<span class="ships-tag"><i class="fa-solid fa-truck"></i> Ships</span>' +
             '</div>' +
             '<div class="item-info">' +
@@ -736,23 +870,70 @@
       }).join('');
     }
 
-    function openItemDetail(id) {
-      var it = items.find(function (x) { return x.id === id; });
+    function openItemDetail(key) {
+      var it = items.find(function (x, idx) { return String(x.id !== undefined ? x.id : idx) === String(key); });
       if (!it) return;
-      var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || FALLBACK_IMG);
-      var deleteBtn = profile.role === 'owner'
-        ? '<button type="button" class="btn-dark" style="background:#dc2626;margin-top:10px;" onclick="deleteListing(' + it.id + ')">Delete Listing (Admin)</button>'
-        : '';
+      var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
+      var isAdmin = profile.role === 'owner';
+      var isOwner = (it.seller_name || '').toLowerCase() === (profile.name || '').toLowerCase();
+
+      var controlsHtml = '';
+      if (isAdmin) {
+        controlsHtml =
+          '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:12px;">' +
+            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Admin Full Item Editor</div>' +
+            '<input type="text" id="adminEditTitle" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(it.title || '') + '" />' +
+            '<input type="number" id="adminEditPrice" class="form-control" style="margin-bottom:6px;" value="' + Number(it.price || 0) + '" />' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn-submit" onclick="adminSaveItemEdit('' + it.id + '')">Save Changes</button>' +
+              '<button type="button" class="btn-dark" style="background:#dc2626;" onclick="deleteListing('' + it.id + '')">Delete</button>' +
+            '</div>' +
+          '</div>';
+      } else if (isOwner) {
+        controlsHtml =
+          '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:12px;">' +
+            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Update Your Listing Price</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<input type="number" id="memberEditPrice" class="form-control" value="' + Number(it.price || 0) + '" />' +
+              '<button type="button" class="btn-submit" onclick="memberSavePriceOnly('' + it.id + '')">Update Price</button>' +
+            '</div>' +
+          '</div>';
+      }
 
       document.getElementById('itemDetailBody').innerHTML =
-        '<img src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:12px;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
+        '<img src="' + photo + '" onclick="openZoomPhoto(this.src)" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src='' + FALLBACK_IMG + '';" />' +
+        '<div style="font-size:11px;color:#64748b;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-magnifying-glass-plus"></i> Tap photo to zoom</div>' +
         '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
         '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
         '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Seller: ' + escapeHtml(it.seller_name || 'Dustin Stacks') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
         '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:14px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
-        '<button type="button" class="btn-submit" data-open="chatModal"><i class="fa-solid fa-comment-dots"></i> Ask About This Item</button>' +
-        deleteBtn;
+        '<button type="button" class="btn-submit" onclick="startPrivateChatWith('' + escapeHtml(it.seller_name || 'Dustin Stacks') + '', '' + escapeHtml(it.title || '') + '')"><i class="fa-solid fa-lock"></i> Private Message Seller</button>' +
+        controlsHtml;
       openM('itemDetailModal');
+    }
+
+    function adminSaveItemEdit(id) {
+      if (profile.role !== 'owner') return;
+      var newTitle = document.getElementById('adminEditTitle').value.trim();
+      var newPrice = parseFloat(document.getElementById('adminEditPrice').value) || 0;
+      sbFetch('items?id=eq.' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ title: newTitle, price: newPrice })
+      }).then(function () {
+        closeAllModals();
+        loadListings();
+      }).catch(function (err) { alert('Edit failed: ' + err.message); });
+    }
+
+    function memberSavePriceOnly(id) {
+      var newPrice = parseFloat(document.getElementById('memberEditPrice').value) || 0;
+      sbFetch('items?id=eq.' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ price: newPrice })
+      }).then(function () {
+        closeAllModals();
+        loadListings();
+      }).catch(function (err) { alert('Price update failed: ' + err.message); });
     }
 
     function handleItemPhotos(files) {
@@ -793,12 +974,11 @@
           closeAllModals();
           loadListings();
         })
-        .catch(function (err) {
-          alert('Could not save listing: ' + err.message);
-        });
+        .catch(function (err) { alert('Could not save listing: ' + err.message); });
     }
 
     function deleteListing(id) {
+      if (profile.role !== 'owner') return;
       sbFetch('items?id=eq.' + id, { method: 'DELETE' })
         .then(function () {
           closeAllModals();
@@ -809,27 +989,31 @@
 
     function renderSellingHub() {
       var body = document.getElementById('sellingListBody');
-      if (!items.length) {
-        body.innerHTML = '<p style="font-size:13px;color:#64748b;">No active listings yet.</p>';
+      var visible = profile.role === 'owner'
+        ? items
+        : items.filter(function (it) { return (it.seller_name || '').toLowerCase() === (profile.name || '').toLowerCase(); });
+
+      if (!visible.length) {
+        body.innerHTML = '<p style="font-size:13px;color:#64748b;">No listings under your account yet. Tap + to post an item.</p>';
         return;
       }
-      body.innerHTML = items.map(function (it) {
+      body.innerHTML = visible.map(function (it, idx) {
+        var key = it.id !== undefined ? it.id : idx;
         return (
-          '<div class="menu-list-btn" onclick="openItemDetail(' + it.id + ')">' +
+          '<div class="menu-list-btn" onclick="openItemDetail('' + key + '')">' +
             '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
-            '<i class="fa-solid fa-chevron-right"></i>' +
+            '<span style="font-size:11px;color:#0284c7;">' + (profile.role === 'owner' ? 'Full Edit' : 'Edit Price') + '</span>' +
           '</div>'
         );
       }).join('');
     }
 
     function loadMembers() {
-      sbFetch('members?select=*&order=id.asc')
+      sbFetch('members?select=*')
         .then(function (rows) {
           membersList = Array.isArray(rows) ? rows : [];
           var count = Math.max(membersList.length, 4);
           document.getElementById('membersCountText').textContent = count;
-          document.getElementById('profFollowersStat').textContent = count;
         })
         .catch(function () {});
     }
@@ -837,7 +1021,7 @@
     function renderMembersDirectory() {
       var body = document.getElementById('membersDirBody');
       if (!membersList.length) {
-        body.innerHTML = '<div class="menu-list-btn"><span>Dustin Stacks (Admin • Tempe, AZ)</span></div>';
+        body.innerHTML = '<div class="menu-list-btn"><span>Dustin Stacks (Marketplace Admin • Tempe, AZ)</span></div>';
         return;
       }
       body.innerHTML = membersList.map(function (m) {
@@ -864,26 +1048,66 @@
       closeAllModals();
     }
 
+    /* Group & Private Chats + Admin Audit Moderation */
+    function switchChatChannel(mode, btn) {
+      curChatMode = mode;
+      document.querySelectorAll('#chatModal .sub-tab').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      document.getElementById('privateRecipientBar').style.display = mode === 'private' ? 'block' : 'none';
+      document.getElementById('chatModalTitle').textContent = mode === 'private' ? 'Private 1-on-1 Messages' : 'Community Group Chat';
+      loadChatMessages();
+    }
+
+    function startPrivateChatWith(sellerName, itemTitle) {
+      curChatMode = 'private';
+      document.getElementById('privateRecipientInput').value = sellerName || 'Dustin Stacks';
+      document.getElementById('chatMessageInput').value = itemTitle ? ('Hi, is "' + itemTitle + '" still available?') : '';
+      openM('chatModal');
+      switchChatChannel('private', document.getElementById('privateChatTabBtn'));
+    }
+
     function loadChatMessages() {
       var box = document.getElementById('chatMessagesBox');
-      sbFetch('chat_messages?select=*&order=id.asc&limit=50')
+      var endpoint = curChatMode === 'private' ? 'private_messages?select=*' : 'chat_messages?select=*';
+      sbFetch(endpoint)
         .then(function (rows) {
-          chatLog = Array.isArray(rows) ? rows : [];
-          if (!chatLog.length) {
-            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Welcome to Stacks Collectibles & Goods chat!</div>';
+          var list = Array.isArray(rows) ? rows : [];
+          if (curChatMode === 'private') {
+            privateLog = list;
+            if (profile.role !== 'owner') {
+              var me = (profile.name || '').toLowerCase();
+              list = list.filter(function (m) {
+                return (m.sender || '').toLowerCase() === me || (m.recipient || '').toLowerCase() === me;
+              });
+            }
+          } else {
+            chatLog = list;
+          }
+
+          if (!list.length) {
+            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">No messages here yet. Start the conversation below!</div>';
             return;
           }
-          box.innerHTML = chatLog.map(function (m) {
+
+          box.innerHTML = list.map(function (m) {
+            var routeLabel = curChatMode === 'private'
+              ? escapeHtml(m.sender || 'Buyer') + ' → ' + escapeHtml(m.recipient || 'Seller')
+              : escapeHtml(m.sender || 'Member');
+            var adminTools = profile.role === 'owner' && m.id !== undefined
+              ? '<span><button type="button" class="btn-sm" onclick="adminEditChatMsg('' + m.id + '', '' + curChatMode + '')">Edit</button> <button type="button" class="btn-danger" onclick="adminDeleteChatMsg('' + m.id + '', '' + curChatMode + '')">Del</button></span>'
+              : '';
             return (
               '<div class="chat-msg">' +
-                '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || 'Member') + '</span></div>' +
+                '<div class="chat-msg-head"><span>' + routeLabel + '</span>' + adminTools + '</div>' +
                 '<div>' + escapeHtml(m.message || m.text || '') + '</div>' +
               '</div>'
             );
           }).join('');
           box.scrollTop = box.scrollHeight;
         })
-        .catch(function () {});
+        .catch(function () {
+          box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Send a message below to start chatting.</div>';
+        });
     }
 
     function sendChatMessage() {
@@ -891,13 +1115,110 @@
       var text = input.value.trim();
       if (!text) return;
       input.value = '';
-      sbFetch('chat_messages', {
-        method: 'POST',
-        body: JSON.stringify({
-          sender: profile.name === 'Guest Visitor' ? 'Collector' : profile.name,
-          message: text
-        })
-      }).then(function () { loadChatMessages(); }).catch(function () {});
+      var senderName = profile.name === 'Guest Visitor' ? 'Collector' : profile.name;
+
+      if (curChatMode === 'private') {
+        var recipient = document.getElementById('privateRecipientInput').value.trim() || 'Dustin Stacks';
+        sbFetch('private_messages', {
+          method: 'POST',
+          body: JSON.stringify({ sender: senderName, recipient: recipient, message: text })
+        }).then(function () { loadChatMessages(); }).catch(function () {});
+      } else {
+        sbFetch('chat_messages', {
+          method: 'POST',
+          body: JSON.stringify({ sender: senderName, message: text })
+        }).then(function () { loadChatMessages(); }).catch(function () {});
+      }
+    }
+
+    function adminEditChatMsg(id, mode) {
+      if (profile.role !== 'owner') return;
+      var updated = prompt('Enter edited message text:');
+      if (!updated) return;
+      var table = mode === 'private' ? 'private_messages' : 'chat_messages';
+      sbFetch(table + '?id=eq.' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ message: updated + ' [Edited by Admin]' })
+      }).then(function () {
+        loadChatMessages();
+        renderAdminLists();
+      }).catch(function () {});
+    }
+
+    function adminDeleteChatMsg(id, mode) {
+      if (profile.role !== 'owner') return;
+      var table = mode === 'private' ? 'private_messages' : 'chat_messages';
+      sbFetch(table + '?id=eq.' + id, {
+        method: 'PATCH',
+        body: JSON.stringify({ message: '[Message removed by Marketplace Admin]' })
+      }).then(function () {
+        loadChatMessages();
+        renderAdminLists();
+      }).catch(function () {});
+    }
+
+    /* Admin Control Center Tabs */
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('#adminModal .sub-tab').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      document.getElementById('adminTabSite').style.display = tab === 'site' ? 'block' : 'none';
+      document.getElementById('adminTabMembers').style.display = tab === 'members' ? 'block' : 'none';
+      document.getElementById('adminTabListings').style.display = tab === 'listings' ? 'block' : 'none';
+      document.getElementById('adminTabChats').style.display = tab === 'chats' ? 'block' : 'none';
+      renderAdminLists();
+    }
+
+    function renderAdminLists() {
+      var mDiv = document.getElementById('adminTabMembers');
+      mDiv.innerHTML = membersList.length
+        ? membersList.map(function (m) {
+            return (
+              '<div class="menu-list-btn">' +
+                '<span>' + escapeHtml(m.name || 'Member') + ' (' + escapeHtml(m.city || 'Tempe, AZ') + ')</span>' +
+                '<button type="button" class="btn-danger" onclick="adminRemoveMember('' + m.id + '')">Remove</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p style="font-size:13px;color:#64748b;">No registered members in table yet.</p>';
+
+      var lDiv = document.getElementById('adminTabListings');
+      lDiv.innerHTML = items.length
+        ? items.map(function (it, idx) {
+            var key = it.id !== undefined ? it.id : idx;
+            return (
+              '<div class="menu-list-btn">' +
+                '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
+                '<button type="button" class="btn-sm" onclick="openItemDetail('' + key + '')">Edit / Del</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p style="font-size:13px;color:#64748b;">No listings found.</p>';
+
+      var cDiv = document.getElementById('adminTabChats');
+      sbFetch('private_messages?select=*').then(function (rows) {
+        var pList = Array.isArray(rows) ? rows : [];
+        cDiv.innerHTML = pList.length
+          ? pList.map(function (m) {
+              return (
+                '<div class="chat-msg">' +
+                  '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || '') + ' → ' + escapeHtml(m.recipient || '') + '</span>' +
+                  '<span><button type="button" class="btn-sm" onclick="adminEditChatMsg('' + m.id + '', 'private')">Edit</button> <button type="button" class="btn-danger" onclick="adminDeleteChatMsg('' + m.id + '', 'private')">Remove</button></span></div>' +
+                  '<div>' + escapeHtml(m.message || '') + '</div>' +
+                '</div>'
+              );
+            }).join('')
+          : '<p style="font-size:13px;color:#64748b;">No private messages logged yet.</p>';
+      }).catch(function () {
+        cDiv.innerHTML = '<p style="font-size:13px;color:#64748b;">Private message log ready.</p>';
+      });
+    }
+
+    function adminRemoveMember(id) {
+      if (profile.role !== 'owner') return;
+      sbFetch('members?id=eq.' + id, { method: 'DELETE' }).then(function () {
+        loadMembers();
+        renderAdminLists();
+      }).catch(function () {});
     }
 
     function addPageLike() {
@@ -920,7 +1241,7 @@
       });
     }
 
-    /* Immediate Non-Blocking Boot */
+    /* Boot */
     applyRoleUI();
     applyAppearanceUI();
     loadSiteSettings();
