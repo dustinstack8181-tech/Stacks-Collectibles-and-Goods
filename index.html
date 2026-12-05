@@ -91,6 +91,7 @@
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #ffffff; color: #0f172a; }
     .btn-submit { width: 100%; background: #0284c7; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-dark { width: 100%; background: #0f172a; color: #ffffff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn-danger { background: #dc2626; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .btn-sm { background: #0284c7; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -389,7 +390,7 @@
         <label for="postDescInput">Description</label>
         <textarea id="postDescInput" class="form-control" rows="3" placeholder="Condition, grading, shipping details..."></textarea>
       </div>
-      <button type="button" class="btn-submit" onclick="publishListing()">Publish Listing</button>
+      <button type="button" class="btn-submit" id="publishListingBtn" onclick="publishListing()">Publish Listing</button>
     </div>
   </div>
 
@@ -517,9 +518,14 @@
       return h;
     }
 
-    function sbFetch(path, options) {
+    function sbFetch(path, options, timeoutMs) {
+      var ms = timeoutMs || 25000;
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
+      var timedOut = false;
+      var timer = controller ? setTimeout(function () {
+        timedOut = true;
+        controller.abort();
+      }, ms) : null;
       var opts = Object.assign({ headers: buildHeaders('return=representation') }, options || {});
       if (controller) opts.signal = controller.signal;
       return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
@@ -532,8 +538,43 @@
         })
         .catch(function (err) {
           if (timer) clearTimeout(timer);
+          if (timedOut || (err && err.name === 'AbortError')) {
+            throw new Error('Request timed out on mobile data. Try fewer/smaller photos or retry.');
+          }
           throw err;
         });
+    }
+
+    function compressImageFile(file, maxDim, quality) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onerror = function () { resolve(''); };
+        reader.onload = function (ev) {
+          var dataUrl = ev.target.result;
+          var img = new Image();
+          img.onerror = function () { resolve(dataUrl); };
+          img.onload = function () {
+            var w = img.width || 1;
+            var h = img.height || 1;
+            var scale = Math.min(1, maxDim / Math.max(w, h));
+            var tw = Math.max(1, Math.round(w * scale));
+            var th = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(dataUrl); return; }
+            ctx.drawImage(img, 0, 0, tw, th);
+            try {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (e) {
+              resolve(dataUrl);
+            }
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     document.addEventListener('click', function (e) {
@@ -747,25 +788,23 @@
 
     function handleSiteImageUpload(type, files) {
       if (!files || !files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        if (type === 'banner') homeAppearance.banner = ev.target.result;
-        if (type === 'avatar') homeAppearance.avatar = ev.target.result;
+      compressImageFile(files[0], type === 'banner' ? 1200 : 500, 0.78).then(function (url) {
+        if (!url) return;
+        if (type === 'banner') homeAppearance.banner = url;
+        if (type === 'avatar') homeAppearance.avatar = url;
         applyAppearanceUI();
-      };
-      reader.readAsDataURL(files[0]);
+      });
     }
 
     function handleMemberImageUpload(type, files) {
       if (!files || !files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        if (type === 'banner') profile.banner = ev.target.result;
-        if (type === 'avatar') profile.avatar = ev.target.result;
+      compressImageFile(files[0], type === 'banner' ? 1200 : 500, 0.78).then(function (url) {
+        if (!url) return;
+        if (type === 'banner') profile.banner = url;
+        if (type === 'avatar') profile.avatar = url;
         try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
         applyRoleUI();
-      };
-      reader.readAsDataURL(files[0]);
+      });
     }
 
     function savePersonalProfileLook() {
@@ -798,14 +837,14 @@
           hero_wallpaper: homeAppearance.banner,
           hero_avatar: homeAppearance.avatar
         })
-      }).then(function () {
+      }, 30000).then(function () {
         document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
       }).catch(function () {});
       closeAllModals();
     }
 
     function loadSiteSettings() {
-      sbFetch('site_settings?select=*&limit=1')
+      sbFetch('site_settings?select=*&limit=1', null, 20000)
         .then(function (rows) {
           if (rows && rows[0]) {
             var s = rows[0];
@@ -821,9 +860,9 @@
 
     function loadListings() {
       var grid = document.getElementById('listingsGrid');
-      sbFetch('items?select=*')
+      sbFetch('items?select=*&order=id.desc&limit=100', null, 30000)
         .then(function (rows) {
-          items = Array.isArray(rows) ? rows.slice().reverse() : [];
+          items = Array.isArray(rows) ? rows : [];
           document.getElementById('activeCountText').textContent = items.length;
           document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
           renderListings();
@@ -961,12 +1000,17 @@
 
     function handleItemPhotos(files) {
       uploadPhotos = [];
-      if (!files || !files.length) return;
-      document.getElementById('photoCountLabel').textContent = files.length + ' selected';
-      Array.from(files).slice(0, 4).forEach(function (file) {
-        var reader = new FileReader();
-        reader.onload = function (ev) { uploadPhotos.push(ev.target.result); };
-        reader.readAsDataURL(file);
+      if (!files || !files.length) {
+        document.getElementById('photoCountLabel').textContent = '0 selected';
+        return;
+      }
+      var list = Array.from(files).slice(0, 4);
+      document.getElementById('photoCountLabel').textContent = 'Optimizing ' + list.length + '...';
+      Promise.all(list.map(function (file) {
+        return compressImageFile(file, 1000, 0.72);
+      })).then(function (results) {
+        uploadPhotos = results.filter(Boolean);
+        document.getElementById('photoCountLabel').textContent = uploadPhotos.length + ' ready';
       });
     }
 
@@ -976,6 +1020,9 @@
       var category = document.getElementById('postCatInput').value;
       var description = document.getElementById('postDescInput').value.trim();
       if (!title) { alert('Please enter a listing title.'); return; }
+
+      var btn = document.getElementById('publishListingBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
 
       var payload = {
         title: title,
@@ -987,7 +1034,11 @@
         photos: uploadPhotos
       };
 
-      sbFetch('items', { method: 'POST', body: JSON.stringify(payload) })
+      sbFetch('items', {
+        method: 'POST',
+        headers: buildHeaders('return=minimal'),
+        body: JSON.stringify(payload)
+      }, 45000)
         .then(function () {
           document.getElementById('postTitleInput').value = '';
           document.getElementById('postPriceInput').value = '';
@@ -997,7 +1048,10 @@
           closeAllModals();
           loadListings();
         })
-        .catch(function (err) { alert('Could not save listing: ' + err.message); });
+        .catch(function (err) { alert('Could not save listing: ' + err.message); })
+        .finally(function () {
+          if (btn) { btn.disabled = false; btn.textContent = 'Publish Listing'; }
+        });
     }
 
     function deleteListing(id) {
