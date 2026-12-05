@@ -10,7 +10,6 @@
     body { background: #f1f5f9; color: #0f172a; padding-bottom: 88px; overflow-x: hidden; }
     button { touch-action: manipulation; }
 
-    /* Top Header */
     .top-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -34,7 +33,6 @@
     .search-bar-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; pointer-events: none; }
     .search-input { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 13px; color: #0f172a; outline: none; }
 
-    /* Home Hero Card (Clean Wide Wallpaper + Centered Avatar) */
     .home-hero-card { background: #ffffff; margin: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
     .hero-banner-img { width: 100%; height: 170px; background-color: #0b2563; background-size: 100% auto; background-position: 50% 50%; background-repeat: no-repeat; position: relative; }
     .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -46px; position: relative; z-index: 2; }
@@ -56,13 +54,11 @@
     .hero-stats-bar { display: flex; align-items: center; justify-content: space-around; border-top: 1px solid #f1f5f9; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #334155; }
     .like-plus-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: 4px; }
 
-    /* Category Filter Pills */
     .filters-bar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: none; }
     .filters-bar::-webkit-scrollbar { display: none; }
     .filter-pill { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .filter-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    /* Listings Grid */
     .listings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
     .item-card { background: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); cursor: pointer; display: flex; flex-direction: column; }
     .item-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #e2e8f0; overflow: hidden; }
@@ -74,7 +70,6 @@
     .item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: #64748b; font-size: 13px; font-weight: 600; }
 
-    /* Bottom Navigation */
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; padding: 0 6px; }
     .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
     .nav-item.active { color: #0284c7; }
@@ -83,7 +78,6 @@
     .nav-post-wrap { display: flex; justify-content: center; }
     .nav-post-btn { width: 52px; height: 52px; border-radius: 50%; background: #0284c7; color: #ffffff; border: 4px solid #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); font-size: 22px; display: flex; align-items: center; justify-content: center; margin-top: -22px; cursor: pointer; }
 
-    /* Modals */
     .modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.58); display: none; pointer-events: none; align-items: flex-end; justify-content: center; }
     .modal-overlay.active { display: flex; pointer-events: auto; }
     .modal-box { background: #ffffff; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 14px 16px 28px; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.2); }
@@ -101,18 +95,15 @@
     .btn-danger { background: #dc2626; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .btn-sm { background: #0284c7; color: #ffffff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    /* Tabs */
     .tab-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
     .sub-tab { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .sub-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    /* Profile Modal Header */
     .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
     .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -42px; }
     .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
     .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Chat & Zoom Lightbox */
     .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
     .chat-msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
@@ -123,14 +114,12 @@
 </head>
 <body>
 
-  <!-- Hidden File Inputs -->
   <input type="file" id="itemPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotos(this.files)" />
   <input type="file" id="homeBannerInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('banner', this.files)" />
   <input type="file" id="homeAvatarInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('avatar', this.files)" />
   <input type="file" id="memberBannerInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('banner', this.files)" />
   <input type="file" id="memberAvatarInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('avatar', this.files)" />
 
-  <!-- Top Bar -->
   <header class="top-header">
     <div class="header-row">
       <div class="brand-left">
@@ -157,7 +146,6 @@
     </div>
   </header>
 
-  <!-- Home Hero Card -->
   <section class="home-hero-card">
     <div class="hero-banner-img" id="homeHeroBanner"></div>
     <div class="hero-center-profile">
@@ -184,7 +172,6 @@
     </div>
   </section>
 
-  <!-- Category Pills -->
   <div class="filters-bar" id="categoryFilters">
     <button type="button" class="filter-pill active" onclick="setCategory('All', this)">For You</button>
     <button type="button" class="filter-pill" onclick="setCategory('Shipped', this)"><i class="fa-solid fa-truck"></i> Shipped</button>
@@ -195,12 +182,10 @@
     <button type="button" class="filter-pill" onclick="setCategory('Other', this)">Other</button>
   </div>
 
-  <!-- Marketplace Feed -->
   <main class="listings-grid" id="listingsGrid">
     <div class="empty-state">Loading live marketplace...</div>
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" onclick="goToMarket()"><i class="fa-solid fa-house"></i><span>Home</span></button>
     <button type="button" class="nav-item" data-open="sellingModal"><i class="fa-solid fa-tag"></i><span>Selling</span></button>
@@ -211,7 +196,6 @@
     <button type="button" class="nav-item" data-open="profileModal"><i class="fa-solid fa-circle-user"></i><span>Profile</span></button>
   </nav>
 
-  <!-- Three-Line Menu Modal -->
   <div class="modal-overlay" id="menuModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -252,7 +236,6 @@
     </div>
   </div>
 
-  <!-- Member / Admin Personal Profile Modal -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -299,7 +282,6 @@
     </div>
   </div>
 
-  <!-- Admin Master Control Center Modal -->
   <div class="modal-overlay" id="adminModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -352,7 +334,6 @@
     </div>
   </div>
 
-  <!-- Join / Member Registration Modal -->
   <div class="modal-overlay" id="authModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -368,15 +349,10 @@
         <label for="joinCityInput">City & State</label>
         <input type="text" id="joinCityInput" class="form-control" value="Tempe, AZ" />
       </div>
-      <div class="form-group">
-        <label for="joinContactInput">Email or Phone (for buyer/seller contact)</label>
-        <input type="text" id="joinContactInput" class="form-control" placeholder="you@example.com" />
-      </div>
       <button type="button" class="btn-submit" onclick="saveMemberProfile()">Join & Save Profile</button>
     </div>
   </div>
 
-  <!-- Post Listing Modal -->
   <div class="modal-overlay" id="postModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -417,7 +393,6 @@
     </div>
   </div>
 
-  <!-- Item Detail Modal -->
   <div class="modal-overlay" id="itemDetailModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -429,7 +404,6 @@
     </div>
   </div>
 
-  <!-- Selling Hub Modal -->
   <div class="modal-overlay" id="sellingModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -441,7 +415,6 @@
     </div>
   </div>
 
-  <!-- Members Directory Modal -->
   <div class="modal-overlay" id="membersDirModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -453,7 +426,6 @@
     </div>
   </div>
 
-  <!-- Group & Private Chats Modal -->
   <div class="modal-overlay" id="chatModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -476,15 +448,17 @@
     </div>
   </div>
 
-  <!-- Full-Screen Tap-to-Zoom Photo Lightbox -->
   <div class="zoom-lightbox" id="zoomLightbox" onclick="this.classList.remove('active')">
     <img id="zoomLightboxImg" src="" alt="Zoomed item" />
   </div>
 
   <script>
+    if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      window.location.replace('https://' + window.location.host + window.location.pathname + window.location.search + window.location.hash);
+    }
+
     var SUPABASE_URL = 'https://rxjueszszoggbdhichhq.supabase.co';
     var SUPABASE_KEY = 'sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB';
-    
     var FOUNDER_PIN = '1309';
     var FALLBACK_IMG = 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80';
 
@@ -495,7 +469,7 @@
     var modalStack = [];
     var uploadPhotos = [];
 
-    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', contact: '', bio: 'Collector in Tempe, AZ', avatar: '', banner: '', role: 'visitor' };
+    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', bio: 'Collector in Tempe, AZ', avatar: '', banner: '', role: 'visitor' };
     try {
       var savedProf = JSON.parse(localStorage.getItem('stacks_profile'));
       if (savedProf && savedProf.name) {
@@ -517,18 +491,65 @@
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
 
-    function sbFetch(path, options) {
-      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            var authHeaders = {
+    function safeImgUrl(url) {
+      var s = String(url || '').trim();
+      if (s.indexOf('https://') === 0 || s.indexOf('data:image/') === 0) return s;
+      return FALLBACK_IMG;
+    }
+
+    function safeCssUrl(url) {
+      var s = String(url || '').trim();
+      if (s.indexOf('https://') === 0 || s.indexOf('data:image/') === 0) {
+        return s.replace(/["'()\\]/g, '');
+      }
+      return '';
+    }
+
+    function buildHeaders(preferVal) {
+      var h = {
         'apikey': SUPABASE_KEY,
         'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
+        'Prefer': preferVal || 'return=representation'
       };
       if (SUPABASE_KEY.indexOf('eyJ') === 0) {
-        authHeaders['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+        h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
       }
-      var opts = Object.assign({ headers: authHeaders }, options || {});
-      
+      return h;
+    }
+
+    function sbFetch(path, options) {
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
+      var opts = Object.assign({ headers: buildHeaders('return=representation') }, options || {});
+      if (controller) opts.signal = controller.signal;
+      return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
+        .then(function (r) {
+          if (timer) clearTimeout(timer);
+          if (!r.ok) {
+            return r.text().then(function (errTxt) { throw new Error(errTxt || ('HTTP ' + r.status)); });
+          }
+          return r.text().then(function (txt) { return txt ? JSON.parse(txt) : []; });
+        })
+        .catch(function (err) {
+          if (timer) clearTimeout(timer);
+          throw err;
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-open]');
+      if (opener) {
+        e.preventDefault();
+        openM(opener.getAttribute('data-open'));
+        return;
+      }
+      var card = e.target.closest('[data-item-key]');
+      if (card) {
+        openItemDetail(card.getAttribute('data-item-key'));
+        return;
+      }
+      var sellRow = e.target.closest('[data-sell-key]');
+      if (sellRow) {
         openItemDetail(sellRow.getAttribute('data-sell-key'));
         return;
       }
@@ -606,7 +627,7 @@
     }
 
     function openZoomPhoto(src) {
-      document.getElementById('zoomLightboxImg').src = src;
+      document.getElementById('zoomLightboxImg').src = safeImgUrl(src);
       document.getElementById('zoomLightbox').classList.add('active');
     }
 
@@ -646,15 +667,16 @@
       document.getElementById('profBioInput').value = profile.bio || '';
       document.getElementById('joinNameInput').value = profile.name === 'Guest Visitor' ? '' : profile.name;
       document.getElementById('joinCityInput').value = profile.city || 'Tempe, AZ';
-      document.getElementById('joinContactInput').value = profile.contact || '';
 
       var profBanner = document.getElementById('profBannerPreview');
       var profAv = document.getElementById('profAvatarPreview');
       var topInit = document.getElementById('topInitials');
-      if (profile.banner) profBanner.style.backgroundImage = 'url("' + profile.banner + '")';
-      if (profile.avatar) {
-        profAv.innerHTML = '<img src="' + profile.avatar + '" alt="Profile" />';
-        topInit.innerHTML = '<img src="' + profile.avatar + '" alt="Me" />';
+      var cleanProfBanner = safeCssUrl(profile.banner);
+      if (cleanProfBanner) profBanner.style.backgroundImage = 'url("' + cleanProfBanner + '")';
+      if (profile.avatar && safeCssUrl(profile.avatar)) {
+        var cleanProfAv = escapeHtml(safeImgUrl(profile.avatar));
+        profAv.innerHTML = '<img src="' + cleanProfAv + '" alt="Profile" />';
+        topInit.innerHTML = '<img src="' + cleanProfAv + '" alt="Me" />';
       } else {
         var ini = (profile.name || 'ST').slice(0, 2).toUpperCase();
         profAv.textContent = ini;
@@ -673,15 +695,16 @@
       document.getElementById('bannerPosVal').textContent = homeAppearance.posY || 50;
 
       var homeBanner = document.getElementById('homeHeroBanner');
-      if (homeAppearance.banner) {
-        homeBanner.style.backgroundImage = 'url("' + homeAppearance.banner + '")';
+      var cleanHomeBanner = safeCssUrl(homeAppearance.banner);
+      if (cleanHomeBanner) {
+        homeBanner.style.backgroundImage = 'url("' + cleanHomeBanner + '")';
         homeBanner.style.backgroundSize = (homeAppearance.zoom || 100) + '% auto';
         homeBanner.style.backgroundPosition = '50% ' + (homeAppearance.posY || 50) + '%';
       }
 
       var homeAv = document.getElementById('homeHeroAvatar');
-      if (homeAppearance.avatar) {
-        homeAv.innerHTML = '<img src="' + homeAppearance.avatar + '" alt="Logo" />';
+      if (homeAppearance.avatar && safeCssUrl(homeAppearance.avatar)) {
+        homeAv.innerHTML = '<img src="' + escapeHtml(safeImgUrl(homeAppearance.avatar)) + '" alt="Logo" />';
       } else {
         homeAv.textContent = 'SC';
       }
@@ -752,7 +775,7 @@
       if (profile.name && profile.name !== 'Guest Visitor') {
         sbFetch('members', {
           method: 'POST',
-          body: JSON.stringify({ name: profile.name, city: profile.city, contact: profile.contact, avatar: profile.avatar })
+          body: JSON.stringify({ name: profile.name, city: profile.city, avatar: profile.avatar })
         }).catch(function () {});
       }
       alert('Personal profile & wallpaper saved!');
@@ -767,13 +790,7 @@
 
       sbFetch('site_settings?on_conflict=id', {
         method: 'POST',
-                headers: {
-          'apikey': SUPABASE_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
-        
-          
+        headers: buildHeaders('resolution=merge-duplicates'),
         body: JSON.stringify({
           id: 1,
           hero_title: homeAppearance.title,
@@ -843,7 +860,8 @@
 
       grid.innerHTML = filtered.map(function (it, idx) {
         var key = it.id !== undefined ? it.id : idx;
-        var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
+        var rawPhoto = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
+        var photo = escapeHtml(safeImgUrl(rawPhoto));
         var price = Number(it.price || 0);
         return (
           '<article class="item-card" data-item-key="' + escapeHtml(String(key)) + '">' +
@@ -864,7 +882,8 @@
     function openItemDetail(key) {
       var it = items.find(function (x, idx) { return String(x.id !== undefined ? x.id : idx) === String(key); });
       if (!it) return;
-      var photo = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
+      var rawPhoto = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
+      var photo = escapeHtml(safeImgUrl(rawPhoto));
       var isAdmin = profile.role === 'owner';
       var isOwner = (it.seller_name || '').toLowerCase() === (profile.name || '').toLowerCase();
 
@@ -1013,7 +1032,7 @@
     }
 
     function loadMembers() {
-      sbFetch('members?select=*')
+      sbFetch('members?select=id,name,city,avatar')
         .then(function (rows) {
           membersList = Array.isArray(rows) ? rows : [];
           var count = Math.max(membersList.length, 4);
@@ -1036,17 +1055,15 @@
     function saveMemberProfile() {
       var name = document.getElementById('joinNameInput').value.trim();
       var city = document.getElementById('joinCityInput').value.trim() || 'Tempe, AZ';
-      var contact = document.getElementById('joinContactInput').value.trim();
       if (!name) { alert('Enter a display name.'); return; }
 
       profile.name = name;
       profile.city = city;
-      profile.contact = contact;
       if (profile.role === 'visitor') profile.role = 'member';
       try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
 
-      sbFetch('members', { method: 'POST', body: JSON.stringify({ name: name, city: city, contact: contact }) })
+      sbFetch('members', { method: 'POST', body: JSON.stringify({ name: name, city: city }) })
         .then(function () { loadMembers(); })
         .catch(function () {});
       closeAllModals();
@@ -1092,7 +1109,7 @@
               ? escapeHtml(m.sender || 'Buyer') + ' → ' + escapeHtml(m.recipient || 'Seller')
               : escapeHtml(m.sender || 'Member');
             var adminTools = profile.role === 'owner' && m.id !== undefined
-              ? '<span><button type="button" class="btn-sm" data-edit-msg="' + m.id + '" data-msg-mode="' + curChatMode + '">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + m.id + '" data-msg-mode="' + curChatMode + '">Del</button></span>'
+              ? '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Del</button></span>'
               : '';
             return (
               '<div class="chat-msg">' +
@@ -1172,7 +1189,7 @@
             return (
               '<div class="menu-list-btn">' +
                 '<span>' + escapeHtml(m.name || 'Member') + ' (' + escapeHtml(m.city || 'Tempe, AZ') + ')</span>' +
-                '<button type="button" class="btn-danger" data-rm-member="' + m.id + '">Remove</button>' +
+                '<button type="button" class="btn-danger" data-rm-member="' + escapeHtml(String(m.id)) + '">Remove</button>' +
               '</div>'
             );
           }).join('')
@@ -1199,7 +1216,7 @@
               return (
                 '<div class="chat-msg">' +
                   '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || '') + ' → ' + escapeHtml(m.recipient || '') + '</span>' +
-                  '<span><button type="button" class="btn-sm" data-edit-msg="' + m.id + '" data-msg-mode="private">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + m.id + '" data-msg-mode="private">Remove</button></span></div>' +
+                  '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Remove</button></span></div>' +
                   '<div>' + escapeHtml(m.message || '') + '</div>' +
                 '</div>'
               );
@@ -1238,7 +1255,6 @@
       });
     }
 
-    /* Boot */
     applyRoleUI();
     applyAppearanceUI();
     loadSiteSettings();
