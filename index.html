@@ -34,9 +34,9 @@
     .search-input { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 14px 9px 36px; font-size: 13px; color: #0f172a; outline: none; }
 
     .home-hero-card { background: #ffffff; margin: 12px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
-    .hero-banner-img { width: 100%; height: 170px; background-color: #0b2563; background-size: 100% auto; background-position: 50% 50%; background-repeat: no-repeat; position: relative; }
-    .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 14px 14px; margin-top: -46px; position: relative; z-index: 2; }
-    .hero-avatar-ring { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 26px; }
+    .hero-banner-img { width: 100%; height: 185px; background-color: #0b2563; background-size: 100% auto; background-position: 50% 50%; background-repeat: no-repeat; position: relative; }
+    .hero-center-profile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 14px 14px; margin-top: 0; position: relative; z-index: 2; }
+    .hero-avatar-ring { width: 88px; height: 88px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 26px; }
     .hero-avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .hero-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
     .hero-main-title { font-size: 18px; font-weight: 800; color: #0f172a; }
@@ -101,7 +101,7 @@
     .sub-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
-    .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -42px; }
+    .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 10px; }
     .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
     .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -137,7 +137,7 @@
         <button type="button" class="join-btn" data-open="authModal"><i class="fa-solid fa-user-plus"></i> Join</button>
         <button type="button" class="menu-btn" id="hamburgerMenuBtn" aria-label="Open menu" data-open="menuModal">
           <i class="fa-solid fa-bars"></i>
-          <span class="menu-badge" id="menuBadgeCount">1</span>
+          <span class="menu-badge" id="menuBadgeCount"></span>
         </button>
       </div>
     </div>
@@ -169,7 +169,7 @@
     <div class="hero-stats-bar">
       <div><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span id="likesCountText">142</span> Likes <button type="button" class="like-plus-btn" onclick="addPageLike()">+1</button></div>
       <div><i class="fa-solid fa-store" style="color:#0284c7;"></i> <span id="activeCountText">0</span> Active</div>
-      <div style="cursor:pointer;" data-open="membersDirModal"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="membersCountText">4</span> Members</div>
+      <div style="cursor:pointer;" data-open="membersDirModal"><i class="fa-solid fa-users" style="color:#0284c7;"></i> <span id="membersCountText">0</span> Members</div>
     </div>
   </section>
 
@@ -492,6 +492,37 @@
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
 
+    function normName(n) {
+      return String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function dedupeMembersRows(rows) {
+      var list = Array.isArray(rows) ? rows : [];
+      var seen = {};
+      var out = [];
+      list.forEach(function (m) {
+        if (!m || !m.name) return;
+        var key = normName(m.name);
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        out.push(m);
+      });
+      return out;
+    }
+
+    function updateMenuNotificationBadge(count) {
+      var menuBadge = document.getElementById('menuBadgeCount');
+      if (!menuBadge) return;
+      var n = parseInt(count, 10) || 0;
+      if (n > 0) {
+        menuBadge.textContent = String(n);
+        menuBadge.classList.add('show');
+      } else {
+        menuBadge.textContent = '';
+        menuBadge.classList.remove('show');
+      }
+    }
+
     function safeImgUrl(url) {
       var s = String(url || '').trim();
       if (s.indexOf('https://') === 0 || s.indexOf('data:image/') === 0) return s;
@@ -604,9 +635,9 @@
         adminDeleteChatMsg(delBtn.getAttribute('data-del-msg'), delBtn.getAttribute('data-msg-mode'));
         return;
       }
-      var rmBtn = e.target.closest('[data-rm-member]');
+      var rmBtn = e.target.closest('[data-rm-member-idx]');
       if (rmBtn) {
-        adminRemoveMember(rmBtn.getAttribute('data-rm-member'));
+        adminRemoveMemberByIndex(parseInt(rmBtn.getAttribute('data-rm-member-idx'), 10));
         return;
       }
       var itemBtn = e.target.closest('[data-admin-item]');
@@ -677,7 +708,8 @@
       var adminMenu = document.getElementById('adminMenuSection');
       var profAdminBtn = document.getElementById('profAdminBtnWrap');
       var selector = document.getElementById('roleSelector');
-      var menuBadge = document.getElementById('menuBadgeCount');
+
+      updateMenuNotificationBadge(0);
 
       if (profile.role === 'owner') {
         badge.textContent = 'ADMIN';
@@ -685,21 +717,18 @@
         adminMenu.style.display = 'block';
         profAdminBtn.style.display = 'block';
         selector.value = 'owner';
-        menuBadge.classList.add('show');
       } else if (profile.role === 'member') {
         badge.textContent = 'MEMBER';
         badge.className = 'role-pill member';
         adminMenu.style.display = 'none';
         profAdminBtn.style.display = 'none';
         selector.value = 'member';
-        menuBadge.classList.remove('show');
       } else {
         badge.textContent = 'GUEST';
         badge.className = 'role-pill guest';
         adminMenu.style.display = 'none';
         profAdminBtn.style.display = 'none';
         selector.value = 'visitor';
-        menuBadge.classList.remove('show');
       }
 
       document.getElementById('topCityText').textContent = profile.city || 'Tempe, AZ';
@@ -807,15 +836,50 @@
       });
     }
 
+    function upsertMemberRecord(name, city, avatar) {
+      var cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+      var cleanCity = String(city || 'Tempe, AZ').trim();
+      if (!cleanName || normName(cleanName) === 'guest visitor') return Promise.resolve();
+
+      return sbFetch('members?select=id,name,city,avatar').then(function (rows) {
+        var all = Array.isArray(rows) ? rows : [];
+        var matches = all.filter(function (r) { return normName(r.name) === normName(cleanName); });
+        var patchBody = { name: cleanName, city: cleanCity };
+        if (avatar) patchBody.avatar = avatar;
+
+        if (matches.length > 0 && matches[0].id !== undefined && matches[0].id !== null) {
+          var primaryId = matches[0].id;
+          var extraDeletes = matches.slice(1).filter(function (x) { return x.id !== undefined && x.id !== null; }).map(function (x) {
+            return sbFetch('members?id=eq.' + encodeURIComponent(String(x.id)), { method: 'DELETE' }).catch(function () {});
+          });
+          return sbFetch('members?id=eq.' + encodeURIComponent(String(primaryId)), {
+            method: 'PATCH',
+            body: JSON.stringify(patchBody)
+          }).then(function () { return Promise.all(extraDeletes); });
+        }
+
+        if (matches.length > 0) {
+          return sbFetch('members?name=eq.' + encodeURIComponent(matches[0].name), {
+            method: 'PATCH',
+            body: JSON.stringify(patchBody)
+          });
+        }
+
+        return sbFetch('members', {
+          method: 'POST',
+          body: JSON.stringify(patchBody)
+        });
+      });
+    }
+
     function savePersonalProfileLook() {
       profile.bio = document.getElementById('profBioInput').value.trim();
       try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
-      if (profile.name && profile.name !== 'Guest Visitor') {
-        sbFetch('members', {
-          method: 'POST',
-          body: JSON.stringify({ name: profile.name, city: profile.city, avatar: profile.avatar })
-        }).catch(function () {});
+      if (profile.name && normName(profile.name) !== 'guest visitor') {
+        upsertMemberRecord(profile.name, profile.city, profile.avatar)
+          .then(function () { loadMembers(); })
+          .catch(function () {});
       }
       alert('Personal profile & wallpaper saved!');
     }
@@ -858,11 +922,29 @@
         .catch(function () {});
     }
 
+    function fetchItemsPage(offset, acc) {
+      var pageSize = 25;
+      return sbFetch('items?select=*&limit=' + pageSize + '&offset=' + offset, null, 35000)
+        .then(function (rows) {
+          var batch = Array.isArray(rows) ? rows : [];
+          var combined = acc.concat(batch);
+          if (batch.length === pageSize && combined.length < 250) {
+            return fetchItemsPage(offset + pageSize, combined);
+          }
+          return combined;
+        });
+    }
+
     function loadListings() {
       var grid = document.getElementById('listingsGrid');
-      sbFetch('items?select=*&order=id.desc&limit=100', null, 30000)
+      fetchItemsPage(0, [])
         .then(function (rows) {
-          items = Array.isArray(rows) ? rows : [];
+          items = rows.slice().sort(function (a, b) {
+            var na = Number(a && a.id);
+            var nb = Number(b && b.id);
+            if (!isNaN(na) && !isNaN(nb)) return nb - na;
+            return String((b && b.id) || '').localeCompare(String((a && a.id) || ''));
+          });
           document.getElementById('activeCountText').textContent = items.length;
           document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
           renderListings();
@@ -924,7 +1006,7 @@
       var rawPhoto = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
       var photo = escapeHtml(safeImgUrl(rawPhoto));
       var isAdmin = profile.role === 'owner';
-      var isOwner = (it.seller_name || '').toLowerCase() === (profile.name || '').toLowerCase();
+      var isOwner = normName(it.seller_name) === normName(profile.name);
 
       var controlsHtml = '';
       if (isAdmin) {
@@ -978,7 +1060,7 @@
       if (profile.role !== 'owner') return;
       var newTitle = document.getElementById('adminEditTitle').value.trim();
       var newPrice = parseFloat(document.getElementById('adminEditPrice').value) || 0;
-      sbFetch('items?id=eq.' + id, {
+      sbFetch('items?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
         body: JSON.stringify({ title: newTitle, price: newPrice })
       }).then(function () {
@@ -989,7 +1071,7 @@
 
     function memberSavePriceOnly(id) {
       var newPrice = parseFloat(document.getElementById('memberEditPrice').value) || 0;
-      sbFetch('items?id=eq.' + id, {
+      sbFetch('items?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
         body: JSON.stringify({ price: newPrice })
       }).then(function () {
@@ -1056,7 +1138,7 @@
 
     function deleteListing(id) {
       if (profile.role !== 'owner') return;
-      sbFetch('items?id=eq.' + id, { method: 'DELETE' })
+      sbFetch('items?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE' })
         .then(function () {
           closeAllModals();
           loadListings();
@@ -1068,7 +1150,7 @@
       var body = document.getElementById('sellingListBody');
       var visible = profile.role === 'owner'
         ? items
-        : items.filter(function (it) { return (it.seller_name || '').toLowerCase() === (profile.name || '').toLowerCase(); });
+        : items.filter(function (it) { return normName(it.seller_name) === normName(profile.name); });
 
       if (!visible.length) {
         body.innerHTML = '<p style="font-size:13px;color:#64748b;">No listings under your account yet. Tap + to post an item.</p>';
@@ -1086,11 +1168,16 @@
     }
 
     function loadMembers() {
-      sbFetch('members?select=id,name,city,avatar')
+      sbFetch('members?select=*')
         .then(function (rows) {
-          membersList = Array.isArray(rows) ? rows : [];
-          var count = Math.max(membersList.length, 4);
-          document.getElementById('membersCountText').textContent = count;
+          membersList = dedupeMembersRows(rows);
+          document.getElementById('membersCountText').textContent = membersList.length;
+          if (document.getElementById('adminModal').classList.contains('active')) {
+            renderAdminLists();
+          }
+          if (document.getElementById('membersDirModal').classList.contains('active')) {
+            renderMembersDirectory();
+          }
         })
         .catch(function () {});
     }
@@ -1098,7 +1185,7 @@
     function renderMembersDirectory() {
       var body = document.getElementById('membersDirBody');
       if (!membersList.length) {
-        body.innerHTML = '<div class="menu-list-btn"><span>Dustin Stacks (Marketplace Admin • Tempe, AZ)</span></div>';
+        body.innerHTML = '<div class="menu-list-btn"><span>No registered members yet.</span></div>';
         return;
       }
       body.innerHTML = membersList.map(function (m) {
@@ -1107,7 +1194,7 @@
     }
 
     function saveMemberProfile() {
-      var name = document.getElementById('joinNameInput').value.trim();
+      var name = document.getElementById('joinNameInput').value.trim().replace(/\s+/g, ' ');
       var city = document.getElementById('joinCityInput').value.trim() || 'Tempe, AZ';
       if (!name) { alert('Enter a display name.'); return; }
 
@@ -1117,7 +1204,7 @@
       try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
 
-      sbFetch('members', { method: 'POST', body: JSON.stringify({ name: name, city: city }) })
+      upsertMemberRecord(name, city, profile.avatar)
         .then(function () { loadMembers(); })
         .catch(function () {});
       closeAllModals();
@@ -1147,9 +1234,9 @@
         .then(function (rows) {
           var list = Array.isArray(rows) ? rows : [];
           if (curChatMode === 'private' && profile.role !== 'owner') {
-            var me = (profile.name || '').toLowerCase();
+            var me = normName(profile.name);
             list = list.filter(function (m) {
-              return (m.sender || '').toLowerCase() === me || (m.recipient || '').toLowerCase() === me;
+              return normName(m.sender) === me || normName(m.recipient) === me;
             });
           }
 
@@ -1162,7 +1249,7 @@
             var routeLabel = curChatMode === 'private'
               ? escapeHtml(m.sender || 'Buyer') + ' → ' + escapeHtml(m.recipient || 'Seller')
               : escapeHtml(m.sender || 'Member');
-            var adminTools = profile.role === 'owner' && m.id !== undefined
+            var adminTools = profile.role === 'owner' && m.id !== undefined && m.id !== null
               ? '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Del</button></span>'
               : '';
             return (
@@ -1201,11 +1288,11 @@
     }
 
     function adminEditChatMsg(id, mode) {
-      if (profile.role !== 'owner') return;
+      if (profile.role !== 'owner' || !id) return;
       var updated = prompt('Enter edited message text:');
       if (!updated) return;
       var table = mode === 'private' ? 'private_messages' : 'chat_messages';
-      sbFetch(table + '?id=eq.' + id, {
+      sbFetch(table + '?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
         body: JSON.stringify({ message: updated + ' [Edited by Admin]' })
       }).then(function () {
@@ -1215,9 +1302,9 @@
     }
 
     function adminDeleteChatMsg(id, mode) {
-      if (profile.role !== 'owner') return;
+      if (profile.role !== 'owner' || !id) return;
       var table = mode === 'private' ? 'private_messages' : 'chat_messages';
-      sbFetch(table + '?id=eq.' + id, {
+      sbFetch(table + '?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
         body: JSON.stringify({ message: '[Message removed by Marketplace Admin]' })
       }).then(function () {
@@ -1239,11 +1326,11 @@
     function renderAdminLists() {
       var mDiv = document.getElementById('adminTabMembers');
       mDiv.innerHTML = membersList.length
-        ? membersList.map(function (m) {
+        ? membersList.map(function (m, idx) {
             return (
               '<div class="menu-list-btn">' +
                 '<span>' + escapeHtml(m.name || 'Member') + ' (' + escapeHtml(m.city || 'Tempe, AZ') + ')</span>' +
-                '<button type="button" class="btn-danger" data-rm-member="' + escapeHtml(String(m.id)) + '">Remove</button>' +
+                '<button type="button" class="btn-danger" data-rm-member-idx="' + idx + '">Remove</button>' +
               '</div>'
             );
           }).join('')
@@ -1281,12 +1368,42 @@
       });
     }
 
-    function adminRemoveMember(id) {
+    function adminRemoveMemberByIndex(idx) {
       if (profile.role !== 'owner') return;
-      sbFetch('members?id=eq.' + id, { method: 'DELETE' }).then(function () {
-        loadMembers();
+      var target = membersList[idx];
+      if (!target || !target.name) return;
+
+      sbFetch('members?select=id,name').then(function (rows) {
+        var all = Array.isArray(rows) ? rows : [];
+        var matches = all.filter(function (r) { return normName(r.name) === normName(target.name); });
+        var matchingIds = matches
+          .map(function (r) { return r.id; })
+          .filter(function (id) { return id !== undefined && id !== null && String(id) !== ''; });
+
+        if (matchingIds.length > 0) {
+          return Promise.all(matchingIds.map(function (id) {
+            return sbFetch('members?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE' });
+          })).then(function () {
+            loadMembers();
+            renderAdminLists();
+          });
+        }
+
+        if (matches.length > 0) {
+          return Promise.all(matches.map(function (r) {
+            return sbFetch('members?name=eq.' + encodeURIComponent(String(r.name)), { method: 'DELETE' });
+          })).then(function () {
+            loadMembers();
+            renderAdminLists();
+          });
+        }
+
+        membersList = membersList.filter(function (_, i) { return i !== idx; });
+        document.getElementById('membersCountText').textContent = membersList.length;
         renderAdminLists();
-      }).catch(function () {});
+      }).catch(function (err) {
+        alert('Could not remove member: ' + err.message);
+      });
     }
 
     function addPageLike() {
