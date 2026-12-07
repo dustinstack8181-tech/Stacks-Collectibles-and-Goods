@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #f1f5f9; color: #0f172a; padding-bottom: 88px; overflow-x: hidden; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 88px; overflow-x: hidden; background-size: cover; background-attachment: fixed; }
     button { touch-action: manipulation; }
 
     .top-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
@@ -42,7 +42,8 @@
     .hero-main-title { font-size: 18px; font-weight: 800; color: #0f172a; }
     .verified-check { color: #0284c7; font-size: 15px; }
     .hero-meta-line { font-size: 12px; color: #475569; margin-top: 3px; }
-    .hero-sync-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #16a34a; margin-top: 4px; }
+    .home-notice-line { font-size: 12px; color: #0f172a; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; margin-top: 8px; max-width: 100%; display: none; }
+    .hero-sync-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #16a34a; margin-top: 6px; }
     .hero-stars { color: #f59e0b; letter-spacing: 1px; }
 
     .hero-btn-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
@@ -68,7 +69,7 @@
     .item-price { font-size: 15px; font-weight: 800; color: #0f172a; }
     .item-title { font-size: 13px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .item-meta { font-size: 11px; color: #64748b; margin-top: 3px; }
-    .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: #64748b; font-size: 13px; font-weight: 600; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: #64748b; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.88); border-radius: 12px; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 64px; padding: 0 6px; }
     .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
@@ -85,7 +86,7 @@
     .back-arrow-btn { background: #f1f5f9; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #0f172a; cursor: pointer; }
     .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 700; color: #475569; cursor: pointer; }
 
-    .menu-list-btn { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: left; }
+    .menu-list-btn { width: 100%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: left; gap: 8px; }
     .menu-list-btn.admin-only { background: #0f172a; color: #ffffff; border-color: #0f172a; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
@@ -100,14 +101,19 @@
     .sub-tab { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .sub-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; }
+    .prof-banner { width: 100%; height: 155px; background-color: #0b2563; background-size: cover; background-position: center; border-radius: 12px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 10px; }
+    .prof-banner-caption { background: rgba(15, 23, 42, 0.72); color: #ffffff; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; max-width: 100%; }
     .prof-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 10px; }
     .prof-avatar { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #ffffff; background: #0f172a; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 900; font-size: 24px; }
     .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-msg { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
-    .chat-msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; }
+    .chat-msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #0284c7; margin-bottom: 3px; gap: 6px; }
+    .fine-print { font-size: 11px; color: #475569; line-height: 1.45; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; margin-bottom: 10px; }
+    .share-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 12px; }
+    .share-chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 7px 4px; font-size: 11px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: center; }
+    .comment-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
     .zoom-lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.94); display: none; align-items: center; justify-content: center; padding: 16px; }
     .zoom-lightbox.active { display: flex; }
     .zoom-lightbox img { max-width: 100%; max-height: 88vh; border-radius: 10px; object-fit: contain; }
@@ -118,6 +124,7 @@
   <input type="file" id="itemPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleItemPhotos(this.files)" />
   <input type="file" id="homeBannerInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('banner', this.files)" />
   <input type="file" id="homeAvatarInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('avatar', this.files)" />
+  <input type="file" id="homePageBgInput" accept="image/*" style="display:none;" onchange="handleSiteImageUpload('pageBg', this.files)" />
   <input type="file" id="memberBannerInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('banner', this.files)" />
   <input type="file" id="memberAvatarInput" accept="image/*" style="display:none;" onchange="handleMemberImageUpload('avatar', this.files)" />
 
@@ -134,7 +141,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="join-btn" data-open="authModal"><i class="fa-solid fa-user-plus"></i> Join</button>
+        <button type="button" class="join-btn" data-open="authModal"><i class="fa-solid fa-user-plus"></i> Sign In / Join</button>
         <button type="button" class="menu-btn" id="hamburgerMenuBtn" aria-label="Open menu" data-open="menuModal">
           <i class="fa-solid fa-bars"></i>
           <span class="menu-badge" id="menuBadgeCount"></span>
@@ -156,6 +163,7 @@
         <i class="fa-solid fa-circle-check verified-check"></i>
       </div>
       <div class="hero-meta-line" id="homeHeroSub">Admin: Dustin Stacks • Tempe, AZ</div>
+      <div class="home-notice-line" id="homeNoticeBanner"></div>
       <div class="hero-sync-line">
         <span class="hero-stars">★★★★★</span>
         <span id="syncStatusLabel"><i class="fa-solid fa-cloud"></i> Live Cloud Sync</span>
@@ -206,12 +214,24 @@
       </div>
       <div id="adminMenuSection" style="display:none;">
         <button type="button" class="menu-list-btn admin-only" data-open="adminModal">
-          <span><i class="fa-solid fa-shield-halved"></i> Admin Master Control Center</span>
+          <span><i class="fa-solid fa-shield-halved"></i> Admin Master &amp; Security Audit</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button type="button" class="menu-list-btn admin-only" onclick="openAdminTabDirect('site')">
+          <span><i class="fa-solid fa-palette"></i> Edit Home Text, Banners &amp; Wallpaper</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button type="button" class="menu-list-btn admin-only" onclick="openAdminTabDirect('rules')">
+          <span><i class="fa-solid fa-scale-balanced"></i> Edit Community Rules &amp; Fine Print</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button type="button" class="menu-list-btn admin-only" onclick="openAdminTabDirect('chats')">
+          <span><i class="fa-solid fa-user-secret"></i> Incognito Private Chat Check</span>
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
       <button type="button" class="menu-list-btn" data-open="profileModal">
-        <span><i class="fa-solid fa-user"></i> My Profile & Wallpaper Setup</span>
+        <span><i class="fa-solid fa-user"></i> My Profile &amp; Wallpaper Setup</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="postModal">
@@ -219,11 +239,11 @@
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="sellingModal">
-        <span><i class="fa-solid fa-store"></i> Selling Hub & Price Editor</span>
+        <span><i class="fa-solid fa-store"></i> Selling Hub &amp; Price Editor</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="chatModal">
-        <span><i class="fa-solid fa-comments"></i> Group & Private Chats</span>
+        <span><i class="fa-solid fa-comments"></i> Group &amp; Private Chats</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="membersDirModal">
@@ -231,7 +251,7 @@
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <button type="button" class="menu-list-btn" data-open="authModal">
-        <span><i class="fa-solid fa-user-plus"></i> Join / Member Registration</span>
+        <span><i class="fa-solid fa-key"></i> Account Sign In / Join</span>
         <i class="fa-solid fa-chevron-right"></i>
       </button>
     </div>
@@ -244,11 +264,13 @@
         <span style="font-size:15px;font-weight:800;">My Personal Profile</span>
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
       </div>
-      <div class="prof-banner" id="profBannerPreview"></div>
+      <div class="prof-banner" id="profBannerPreview">
+        <div class="prof-banner-caption" id="profBannerTextPreview" style="display:none;"></div>
+      </div>
       <div class="prof-center">
         <div class="prof-avatar" id="profAvatarPreview">ST</div>
         <div style="font-size:18px;font-weight:800;margin-top:8px;" id="profDisplayName">Guest Visitor <i class="fa-solid fa-circle-check verified-check"></i></div>
-        <div style="font-size:12px;color:#64748b;margin-top:2px;" id="profSubMeta">Tempe, AZ • <span id="profActiveStat">0</span> Listings</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;" id="profSubMeta">Tempe, AZ</div>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
@@ -260,26 +282,15 @@
       </div>
 
       <div class="form-group">
-        <label for="profBioInput">My Bio / Collecting Focus</label>
-        <input type="text" id="profBioInput" class="form-control" placeholder="Coins, Cards, Audio & Collectibles" />
+        <label for="profBannerTextInput">Text on My Profile Wallpaper</label>
+        <input type="text" id="profBannerTextInput" class="form-control" placeholder="Banner tagline on your wallpaper" />
       </div>
-      <button type="button" class="btn-submit" style="margin-bottom:14px;" onclick="savePersonalProfileLook()">Save My Profile & Wallpaper</button>
-
       <div class="form-group">
-        <label for="roleSelector">Account Role</label>
-        <select id="roleSelector" class="form-control" onchange="handleRoleChange(this.value)">
-          <option value="visitor">Guest Visitor</option>
-          <option value="member">Verified Member</option>
-          <option value="owner">Admin (PIN Required)</option>
-        </select>
+        <label for="profBioInput">My Bio / Collecting Focus</label>
+        <input type="text" id="profBioInput" class="form-control" placeholder="Coins, Cards, Audio &amp; Collectibles" />
       </div>
-      <div class="form-group" id="adminPinGroup" style="display:none;">
-        <label for="adminPinInput">Enter Admin PIN</label>
-        <div style="display:flex;gap:8px;">
-          <input type="password" id="adminPinInput" class="form-control" placeholder="Enter PIN" inputmode="numeric" />
-          <button type="button" class="hero-btn primary" style="padding:0 16px;" onclick="verifyAdminPin()">Unlock</button>
-        </div>
-      </div>
+      <button type="button" class="btn-submit" style="margin-bottom:12px;" onclick="savePersonalProfileLook()">Save My Profile &amp; Wallpaper</button>
+      <button type="button" class="btn-dark" data-open="authModal"><i class="fa-solid fa-right-to-bracket"></i> Switch Account / Sign Out</button>
     </div>
   </div>
 
@@ -292,10 +303,11 @@
       </div>
 
       <div class="tab-row">
-        <button type="button" class="sub-tab active" onclick="switchAdminTab('site', this)">Home Banner & Site</button>
-        <button type="button" class="sub-tab" onclick="switchAdminTab('members', this)">Members (Approve/Remove)</button>
-        <button type="button" class="sub-tab" onclick="switchAdminTab('listings', this)">All Listings</button>
-        <button type="button" class="sub-tab" onclick="switchAdminTab('chats', this)">Private Chats</button>
+        <button type="button" class="sub-tab active" data-admin-tab="site" onclick="switchAdminTab('site', this)">Home &amp; Wallpaper</button>
+        <button type="button" class="sub-tab" data-admin-tab="rules" onclick="switchAdminTab('rules', this)">Rules</button>
+        <button type="button" class="sub-tab" data-admin-tab="members" onclick="switchAdminTab('members', this)">Members</button>
+        <button type="button" class="sub-tab" data-admin-tab="listings" onclick="switchAdminTab('listings', this)">Listings</button>
+        <button type="button" class="sub-tab" data-admin-tab="chats" onclick="switchAdminTab('chats', this)">Incognito Chats</button>
       </div>
 
       <div id="adminTabSite">
@@ -307,7 +319,7 @@
           </button>
         </div>
         <div class="form-group">
-          <label>Banner Zoom (<span id="bannerZoomVal">100</span>%) & Vertical Position (<span id="bannerPosVal">50</span>%)</label>
+          <label>Banner Zoom (<span id="bannerZoomVal">100</span>%) &amp; Vertical Position (<span id="bannerPosVal">50</span>%)</label>
           <input type="range" id="bannerZoomSlider" min="80" max="160" value="100" style="width:100%;" oninput="updateBannerFraming()" />
           <input type="range" id="bannerPosSlider" min="0" max="100" value="50" style="width:100%;margin-top:6px;" oninput="updateBannerFraming()" />
         </div>
@@ -319,6 +331,14 @@
           </button>
         </div>
         <div class="form-group">
+          <label>Site Background Wallpaper (Image or Hex Color)</label>
+          <button type="button" class="menu-list-btn" onclick="document.getElementById('homePageBgInput').click()">
+            <span><i class="fa-solid fa-panorama"></i> Upload Page Background Wallpaper</span>
+            <i class="fa-solid fa-upload"></i>
+          </button>
+          <input type="text" id="adminPageBgInput" class="form-control" value="#f1f5f9" placeholder="#f1f5f9" />
+        </div>
+        <div class="form-group">
           <label for="adminSiteTitleInput">Marketplace Title</label>
           <input type="text" id="adminSiteTitleInput" class="form-control" value="Stacks Collectibles and Goods" />
         </div>
@@ -326,7 +346,19 @@
           <label for="adminSiteSubInput">Subtitle / Location</label>
           <input type="text" id="adminSiteSubInput" class="form-control" value="Admin: Dustin Stacks • Tempe, AZ" />
         </div>
-        <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save & Sync Home Page to Cloud</button>
+        <div class="form-group">
+          <label for="adminHomeNoticeInput">Home Page Announcement / Text</label>
+          <textarea id="adminHomeNoticeInput" class="form-control" rows="2" placeholder="Optional announcement shown on home card"></textarea>
+        </div>
+        <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save &amp; Sync Home Page to Cloud</button>
+      </div>
+
+      <div id="adminTabRules" style="display:none;">
+        <div class="form-group">
+          <label for="adminRulesInput">Join Rules &amp; Fine Print</label>
+          <textarea id="adminRulesInput" class="form-control" rows="5"></textarea>
+        </div>
+        <button type="button" class="btn-submit" onclick="saveAdminAppearance()">Save Rules to Cloud</button>
       </div>
 
       <div id="adminTabMembers" style="display:none;"></div>
@@ -339,18 +371,36 @@
     <div class="modal-box">
       <div class="modal-nav-bar">
         <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
-        <span style="font-size:15px;font-weight:800;">Join Community</span>
+        <span style="font-size:15px;font-weight:800;">Sign In / Join Community</span>
         <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div id="signedInStatusBar" style="font-size:12px;color:#334155;margin-bottom:10px;">Not signed in (browse-only guest).</div>
+      <div class="form-group">
+        <label for="authEmailInput">Email</label>
+        <input type="email" id="authEmailInput" class="form-control" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="authPasswordInput">Password (min 6 characters)</label>
+        <input type="password" id="authPasswordInput" class="form-control" placeholder="Password" autocomplete="current-password" />
       </div>
       <div class="form-group">
         <label for="joinNameInput">Display Name</label>
         <input type="text" id="joinNameInput" class="form-control" placeholder="Your name" />
       </div>
       <div class="form-group">
-        <label for="joinCityInput">City & State</label>
+        <label for="joinCityInput">City &amp; State</label>
         <input type="text" id="joinCityInput" class="form-control" value="Tempe, AZ" />
       </div>
-      <button type="button" class="btn-submit" onclick="saveMemberProfile()">Join & Save Profile</button>
+      <div class="fine-print" id="joinRulesFinePrint"></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="agreeRulesCheck" checked style="margin-top:2px;" />
+        <span>I agree to the marketplace rules above.</span>
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button type="button" class="btn-submit" onclick="authSignIn()">Sign In</button>
+        <button type="button" class="btn-dark" onclick="authSignUp()">Create Account</button>
+      </div>
+      <button type="button" class="menu-list-btn" id="signOutBtn" style="display:none;justify-content:center;" onclick="authSignOut()">Sign Out</button>
     </div>
   </div>
 
@@ -427,6 +477,17 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="memberInspectModal">
+    <div class="modal-box">
+      <div class="modal-nav-bar">
+        <button type="button" class="back-arrow-btn" onclick="goBackStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <span style="font-size:15px;font-weight:800;">Member Profile</span>
+        <button type="button" class="modal-close" onclick="closeAllModals()">&times;</button>
+      </div>
+      <div id="memberInspectBody"></div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="chatModal">
     <div class="modal-box">
       <div class="modal-nav-bar">
@@ -460,8 +521,9 @@
 
     var SUPABASE_URL = 'https://rxjueszszoggbdhichhq.supabase.co';
     var SUPABASE_KEY = 'sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB';
-    var FOUNDER_PIN = '1309';
+    var ADMIN_EMAIL = 'dustinstack8181@gmail.com';
     var FALLBACK_IMG = 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=600&q=80';
+    var DEFAULT_RULES = 'Be respectful, post accurate photos and prices, and honor agreed trades. Admin has full clearance to inspect chats and profiles for rule compliance and to edit, remove, or delete any unauthorized listings, comments, or chats.';
 
     var items = [];
     var membersList = [];
@@ -469,8 +531,14 @@
     var curChatMode = 'group';
     var modalStack = [];
     var uploadPhotos = [];
+    var authSession = null;
 
-    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', bio: 'Collector in Tempe, AZ', avatar: '', banner: '', role: 'visitor' };
+    try {
+      var savedSess = JSON.parse(localStorage.getItem('stacks_auth_session'));
+      if (savedSess && savedSess.access_token && savedSess.user) authSession = savedSess;
+    } catch (e) {}
+
+    var profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', bio: 'Collector in Tempe, AZ', bannerText: '', avatar: '', banner: '', role: 'visitor' };
     try {
       var savedProf = JSON.parse(localStorage.getItem('stacks_profile'));
       if (savedProf && savedProf.name) {
@@ -478,12 +546,16 @@
         profile = Object.assign(profile, savedProf);
       }
     } catch (e) {}
+    profile.role = 'visitor';
 
     var homeAppearance = {
       title: 'Stacks Collectibles and Goods',
       subtitle: 'Admin: Dustin Stacks • Tempe, AZ',
       banner: '',
       avatar: '',
+      pageBg: '#f1f5f9',
+      homeNotice: '',
+      joinRules: DEFAULT_RULES,
       zoom: 100,
       posY: 50
     };
@@ -491,6 +563,32 @@
       var savedApp = JSON.parse(localStorage.getItem('stacks_appearance'));
       if (savedApp) homeAppearance = Object.assign(homeAppearance, savedApp);
     } catch (e) {}
+
+    function currentUid() {
+      return authSession && authSession.user ? authSession.user.id : null;
+    }
+
+    function currentEmail() {
+      return authSession && authSession.user ? String(authSession.user.email || '').toLowerCase() : '';
+    }
+
+    function isAdminUser() {
+      return Boolean(authSession && authSession.access_token && currentEmail() === ADMIN_EMAIL);
+    }
+
+    function syncRoleFromSession() {
+      if (isAdminUser()) {
+        profile.role = 'owner';
+        if (!profile.name || profile.name === 'Guest Visitor') profile.name = 'Dustin Stacks';
+      } else if (authSession && authSession.access_token) {
+        profile.role = 'member';
+        if (!profile.name || profile.name === 'Guest Visitor') {
+          profile.name = (authSession.user.user_metadata && authSession.user.user_metadata.name) || currentEmail().split('@')[0] || 'Member';
+        }
+      } else {
+        profile.role = 'visitor';
+      }
+    }
 
     function normName(n) {
       return String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -502,8 +600,8 @@
       var out = [];
       list.forEach(function (m) {
         if (!m || !m.name) return;
-        var key = normName(m.name);
-        if (!key || seen[key]) return;
+        var key = m.owner_uid ? ('uid:' + m.owner_uid) : ('name:' + normName(m.name));
+        if (seen[key]) return;
         seen[key] = true;
         out.push(m);
       });
@@ -543,10 +641,40 @@
         'Content-Type': 'application/json',
         'Prefer': preferVal || 'return=representation'
       };
-      if (SUPABASE_KEY.indexOf('eyJ') === 0) {
-        h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+      if (authSession && authSession.access_token) {
+        h['Authorization'] = 'Bearer ' + authSession.access_token;
       }
       return h;
+    }
+
+    function authRequest(endpoint, body) {
+      return fetch(SUPABASE_URL + '/auth/v1/' + endpoint, {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          var data = txt ? JSON.parse(txt) : {};
+          if (!r.ok) throw new Error(data.msg || data.error_description || data.error || ('HTTP ' + r.status));
+          return data;
+        });
+      });
+    }
+
+    function refreshAuthSession() {
+      if (!authSession || !authSession.refresh_token) return Promise.resolve(false);
+      return authRequest('token?grant_type=refresh_token', { refresh_token: authSession.refresh_token })
+        .then(function (data) {
+          if (data && data.access_token) {
+            authSession = data;
+            try { localStorage.setItem('stacks_auth_session', JSON.stringify(authSession)); } catch (e) {}
+            syncRoleFromSession();
+            applyRoleUI();
+            return true;
+          }
+          return false;
+        })
+        .catch(function () { return false; });
     }
 
     function sbFetch(path, options, timeoutMs) {
@@ -557,7 +685,8 @@
         timedOut = true;
         controller.abort();
       }, ms) : null;
-      var opts = Object.assign({ headers: buildHeaders('return=representation') }, options || {});
+      var reqHeaders = (options && options.headers) ? options.headers : buildHeaders('return=representation');
+      var opts = Object.assign({}, options || {}, { headers: reqHeaders });
       if (controller) opts.signal = controller.signal;
       return fetch(SUPABASE_URL + '/rest/v1/' + path, opts)
         .then(function (r) {
@@ -574,6 +703,78 @@
           }
           throw err;
         });
+    }
+
+    function authSignIn() {
+      var email = (document.getElementById('authEmailInput').value || '').trim().toLowerCase();
+      var password = document.getElementById('authPasswordInput').value || '';
+      if (!email || !password) { alert('Enter email and password.'); return; }
+      authRequest('token?grant_type=password', { email: email, password: password })
+        .then(function (data) {
+          authSession = data;
+          try { localStorage.setItem('stacks_auth_session', JSON.stringify(authSession)); } catch (e) {}
+          var typedName = (document.getElementById('joinNameInput').value || '').trim();
+          var typedCity = (document.getElementById('joinCityInput').value || '').trim() || 'Tempe, AZ';
+          if (typedName) profile.name = typedName;
+          profile.city = typedCity;
+          syncRoleFromSession();
+          try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
+          applyRoleUI();
+          return upsertMemberRecord(profile.name, profile.city, profile.avatar, profile.bio, profile.bannerText);
+        })
+        .then(function () {
+          loadMembers();
+          loadListings();
+          closeAllModals();
+        })
+        .catch(function (err) { alert('Sign-in failed: ' + err.message); });
+    }
+
+    function authSignUp() {
+      if (!document.getElementById('agreeRulesCheck').checked) {
+        alert('Agree to the marketplace rules first.');
+        return;
+      }
+      var email = (document.getElementById('authEmailInput').value || '').trim().toLowerCase();
+      var password = document.getElementById('authPasswordInput').value || '';
+      var name = (document.getElementById('joinNameInput').value || '').trim().replace(/\s+/g, ' ');
+      var city = (document.getElementById('joinCityInput').value || '').trim() || 'Tempe, AZ';
+      if (!email || password.length < 6 || !name) {
+        alert('Enter display name, email, and a password of at least 6 characters.');
+        return;
+      }
+      authRequest('signup', { email: email, password: password, data: { name: name, city: city } })
+        .then(function (data) {
+          if (!data || !data.access_token) {
+            alert('Account created. Confirm your email if prompted, then tap Sign In.');
+            return;
+          }
+          authSession = data;
+          profile.name = name;
+          profile.city = city;
+          syncRoleFromSession();
+          try {
+            localStorage.setItem('stacks_auth_session', JSON.stringify(authSession));
+            localStorage.setItem('stacks_profile', JSON.stringify(profile));
+          } catch (e) {}
+          applyRoleUI();
+          return upsertMemberRecord(name, city, profile.avatar, profile.bio, profile.bannerText).then(function () {
+            loadMembers();
+            closeAllModals();
+          });
+        })
+        .catch(function (err) { alert('Sign-up failed: ' + err.message); });
+    }
+
+    function authSignOut() {
+      authSession = null;
+      profile = { id: null, name: 'Guest Visitor', city: 'Tempe, AZ', bio: 'Collector in Tempe, AZ', bannerText: '', avatar: '', banner: '', role: 'visitor' };
+      try {
+        localStorage.removeItem('stacks_auth_session');
+        localStorage.setItem('stacks_profile', JSON.stringify(profile));
+      } catch (e) {}
+      applyRoleUI();
+      closeAllModals();
     }
 
     function compressImageFile(file, maxDim, quality) {
@@ -596,11 +797,7 @@
             var ctx = canvas.getContext('2d');
             if (!ctx) { resolve(dataUrl); return; }
             ctx.drawImage(img, 0, 0, tw, th);
-            try {
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            } catch (e) {
-              resolve(dataUrl);
-            }
+            try { resolve(canvas.toDataURL('image/jpeg', quality)); } catch (e) { resolve(dataUrl); }
           };
           img.src = dataUrl;
         };
@@ -610,44 +807,26 @@
 
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-open]');
-      if (opener) {
-        e.preventDefault();
-        openM(opener.getAttribute('data-open'));
-        return;
-      }
+      if (opener) { e.preventDefault(); openM(opener.getAttribute('data-open')); return; }
       var card = e.target.closest('[data-item-key]');
-      if (card) {
-        openItemDetail(card.getAttribute('data-item-key'));
-        return;
-      }
+      if (card) { openItemDetail(card.getAttribute('data-item-key')); return; }
       var sellRow = e.target.closest('[data-sell-key]');
-      if (sellRow) {
-        openItemDetail(sellRow.getAttribute('data-sell-key'));
-        return;
-      }
+      if (sellRow) { openItemDetail(sellRow.getAttribute('data-sell-key')); return; }
       var editBtn = e.target.closest('[data-edit-msg]');
-      if (editBtn) {
-        adminEditChatMsg(editBtn.getAttribute('data-edit-msg'), editBtn.getAttribute('data-msg-mode'));
-        return;
-      }
+      if (editBtn) { editChatMsg(editBtn.getAttribute('data-edit-msg'), editBtn.getAttribute('data-msg-mode')); return; }
       var delBtn = e.target.closest('[data-del-msg]');
-      if (delBtn) {
-        adminDeleteChatMsg(delBtn.getAttribute('data-del-msg'), delBtn.getAttribute('data-msg-mode'));
-        return;
-      }
+      if (delBtn) { deleteChatMsg(delBtn.getAttribute('data-del-msg'), delBtn.getAttribute('data-msg-mode')); return; }
       var rmBtn = e.target.closest('[data-rm-member-idx]');
-      if (rmBtn) {
-        adminRemoveMemberByIndex(parseInt(rmBtn.getAttribute('data-rm-member-idx'), 10));
-        return;
-      }
+      if (rmBtn) { adminRemoveMemberByIndex(parseInt(rmBtn.getAttribute('data-rm-member-idx'), 10)); return; }
+      var inspectBtn = e.target.closest('[data-inspect-member-idx]');
+      if (inspectBtn) { openMemberInspect(parseInt(inspectBtn.getAttribute('data-inspect-member-idx'), 10)); return; }
       var itemBtn = e.target.closest('[data-admin-item]');
-      if (itemBtn) {
-        openItemDetail(itemBtn.getAttribute('data-admin-item'));
-        return;
-      }
-      if (e.target.classList && e.target.classList.contains('modal-overlay')) {
-        closeAllModals();
-      }
+      if (itemBtn) { openItemDetail(itemBtn.getAttribute('data-admin-item')); return; }
+      var editCmt = e.target.closest('[data-edit-comment]');
+      if (editCmt) { editListingComment(editCmt.getAttribute('data-edit-comment'), editCmt.getAttribute('data-comment-item')); return; }
+      var delCmt = e.target.closest('[data-del-comment]');
+      if (delCmt) { deleteListingComment(delCmt.getAttribute('data-del-comment'), delCmt.getAttribute('data-comment-item')); return; }
+      if (e.target.classList && e.target.classList.contains('modal-overlay')) closeAllModals();
     });
 
     function renderActiveModal() {
@@ -662,9 +841,9 @@
     function openM(id) {
       var el = document.getElementById(id);
       if (!el) return;
-      if (id === 'adminModal' && profile.role !== 'owner') {
-        alert('Admin PIN required. Unlock Admin in My Profile first.');
-        id = 'profileModal';
+      if (id === 'adminModal' && !isAdminUser()) {
+        alert('Sign in with ' + ADMIN_EMAIL + ' for Admin controls.');
+        id = 'authModal';
       }
       modalStack = modalStack.filter(function (x) { return x !== id; });
       modalStack.push(id);
@@ -673,6 +852,12 @@
       if (id === 'membersDirModal') renderMembersDirectory();
       if (id === 'chatModal') loadChatMessages();
       if (id === 'adminModal') renderAdminLists();
+    }
+
+    function openAdminTabDirect(tab) {
+      openM('adminModal');
+      var btn = document.querySelector('#adminModal [data-admin-tab="' + tab + '"]');
+      switchAdminTab(tab, btn);
     }
 
     function goBackStep() {
@@ -691,9 +876,7 @@
       closeAllModals();
       curCat = 'All';
       document.getElementById('marketSearchInput').value = '';
-      document.querySelectorAll('.filter-pill').forEach(function (b, idx) {
-        b.classList.toggle('active', idx === 0);
-      });
+      document.querySelectorAll('.filter-pill').forEach(function (b, idx) { b.classList.toggle('active', idx === 0); });
       renderListings();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -704,39 +887,53 @@
     }
 
     function applyRoleUI() {
+      syncRoleFromSession();
       var badge = document.getElementById('topRoleBadge');
       var adminMenu = document.getElementById('adminMenuSection');
       var profAdminBtn = document.getElementById('profAdminBtnWrap');
-      var selector = document.getElementById('roleSelector');
+      var statusBar = document.getElementById('signedInStatusBar');
+      var signOutBtn = document.getElementById('signOutBtn');
 
       updateMenuNotificationBadge(0);
 
-      if (profile.role === 'owner') {
+      if (isAdminUser()) {
         badge.textContent = 'ADMIN';
         badge.className = 'role-pill';
         adminMenu.style.display = 'block';
         profAdminBtn.style.display = 'block';
-        selector.value = 'owner';
-      } else if (profile.role === 'member') {
+        statusBar.textContent = 'Signed in as Admin: ' + currentEmail();
+        signOutBtn.style.display = 'flex';
+      } else if (authSession && authSession.access_token) {
         badge.textContent = 'MEMBER';
         badge.className = 'role-pill member';
         adminMenu.style.display = 'none';
         profAdminBtn.style.display = 'none';
-        selector.value = 'member';
+        statusBar.textContent = 'Signed in as Member: ' + currentEmail();
+        signOutBtn.style.display = 'flex';
       } else {
         badge.textContent = 'GUEST';
         badge.className = 'role-pill guest';
         adminMenu.style.display = 'none';
         profAdminBtn.style.display = 'none';
-        selector.value = 'visitor';
+        statusBar.textContent = 'Not signed in (browse-only guest).';
+        signOutBtn.style.display = 'none';
       }
 
       document.getElementById('topCityText').textContent = profile.city || 'Tempe, AZ';
       document.getElementById('profDisplayName').innerHTML = escapeHtml(profile.name) + ' <i class="fa-solid fa-circle-check verified-check"></i>';
-      document.getElementById('profSubMeta').innerHTML = escapeHtml(profile.city || 'Tempe, AZ') + ' • ' + escapeHtml(profile.bio || '');
+      document.getElementById('profSubMeta').textContent = (profile.city || 'Tempe, AZ') + (profile.bio ? (' • ' + profile.bio) : '');
       document.getElementById('profBioInput').value = profile.bio || '';
+      document.getElementById('profBannerTextInput').value = profile.bannerText || '';
       document.getElementById('joinNameInput').value = profile.name === 'Guest Visitor' ? '' : profile.name;
       document.getElementById('joinCityInput').value = profile.city || 'Tempe, AZ';
+
+      var cap = document.getElementById('profBannerTextPreview');
+      if (profile.bannerText) {
+        cap.textContent = profile.bannerText;
+        cap.style.display = 'block';
+      } else {
+        cap.style.display = 'none';
+      }
 
       var profBanner = document.getElementById('profBannerPreview');
       var profAv = document.getElementById('profAvatarPreview');
@@ -759,10 +956,32 @@
       document.getElementById('homeHeroSub').textContent = homeAppearance.subtitle;
       document.getElementById('adminSiteTitleInput').value = homeAppearance.title;
       document.getElementById('adminSiteSubInput').value = homeAppearance.subtitle;
+      document.getElementById('adminHomeNoticeInput').value = homeAppearance.homeNotice || '';
+      document.getElementById('adminPageBgInput').value = homeAppearance.pageBg || '#f1f5f9';
+      document.getElementById('adminRulesInput').value = homeAppearance.joinRules || DEFAULT_RULES;
+      document.getElementById('joinRulesFinePrint').textContent = homeAppearance.joinRules || DEFAULT_RULES;
       document.getElementById('bannerZoomSlider').value = homeAppearance.zoom || 100;
       document.getElementById('bannerPosSlider').value = homeAppearance.posY || 50;
       document.getElementById('bannerZoomVal').textContent = homeAppearance.zoom || 100;
       document.getElementById('bannerPosVal').textContent = homeAppearance.posY || 50;
+
+      var noticeEl = document.getElementById('homeNoticeBanner');
+      if (homeAppearance.homeNotice) {
+        noticeEl.textContent = homeAppearance.homeNotice;
+        noticeEl.style.display = 'block';
+      } else {
+        noticeEl.style.display = 'none';
+      }
+
+      var bgVal = String(homeAppearance.pageBg || '#f1f5f9').trim();
+      var cleanBgUrl = safeCssUrl(bgVal);
+      if (cleanBgUrl) {
+        document.body.style.backgroundImage = 'url("' + cleanBgUrl + '")';
+        document.body.style.backgroundColor = '#f1f5f9';
+      } else {
+        document.body.style.backgroundImage = 'none';
+        document.body.style.backgroundColor = /^#[0-9a-fA-F]{3,8}$/.test(bgVal) ? bgVal : '#f1f5f9';
+      }
 
       var homeBanner = document.getElementById('homeHeroBanner');
       var cleanHomeBanner = safeCssUrl(homeAppearance.banner);
@@ -786,41 +1005,13 @@
       applyAppearanceUI();
     }
 
-    function handleRoleChange(val) {
-      var pinGroup = document.getElementById('adminPinGroup');
-      if (val === 'owner') {
-        pinGroup.style.display = 'block';
-        document.getElementById('adminPinInput').focus();
-        return;
-      }
-      pinGroup.style.display = 'none';
-      profile.role = val;
-      if (val === 'member' && profile.name === 'Guest Visitor') profile.name = 'Community Member';
-      try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
-      applyRoleUI();
-    }
-
-    function verifyAdminPin() {
-      var entered = (document.getElementById('adminPinInput').value || '').trim();
-      if (entered === FOUNDER_PIN) {
-        profile.name = 'Dustin Stacks';
-        profile.city = 'Tempe, AZ';
-        profile.role = 'owner';
-        try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
-        document.getElementById('adminPinGroup').style.display = 'none';
-        document.getElementById('adminPinInput').value = '';
-        applyRoleUI();
-      } else {
-        alert('Incorrect Admin PIN.');
-      }
-    }
-
     function handleSiteImageUpload(type, files) {
       if (!files || !files[0]) return;
-      compressImageFile(files[0], type === 'banner' ? 1200 : 500, 0.78).then(function (url) {
+      compressImageFile(files[0], type === 'avatar' ? 500 : 1200, 0.78).then(function (url) {
         if (!url) return;
         if (type === 'banner') homeAppearance.banner = url;
         if (type === 'avatar') homeAppearance.avatar = url;
+        if (type === 'pageBg') homeAppearance.pageBg = url;
         applyAppearanceUI();
       });
     }
@@ -836,58 +1027,58 @@
       });
     }
 
-    function upsertMemberRecord(name, city, avatar) {
+    function upsertMemberRecord(name, city, avatar, bio, bannerText, targetUid) {
+      var uid = targetUid || currentUid();
+      if (!uid) return Promise.resolve();
       var cleanName = String(name || '').trim().replace(/\s+/g, ' ');
       var cleanCity = String(city || 'Tempe, AZ').trim();
       if (!cleanName || normName(cleanName) === 'guest visitor') return Promise.resolve();
 
-      return sbFetch('members?select=id,name,city,avatar').then(function (rows) {
+      return sbFetch('members?select=id,name,owner_uid').then(function (rows) {
         var all = Array.isArray(rows) ? rows : [];
-        var matches = all.filter(function (r) { return normName(r.name) === normName(cleanName); });
-        var patchBody = { name: cleanName, city: cleanCity };
-        if (avatar) patchBody.avatar = avatar;
+        var matches = all.filter(function (r) {
+          return (r.owner_uid && r.owner_uid === uid) || normName(r.name) === normName(cleanName);
+        });
+        var body = {
+          name: cleanName,
+          city: cleanCity,
+          bio: String(bio || ''),
+          banner_text: String(bannerText || ''),
+          rules_agreed: true,
+          owner_uid: uid
+        };
+        if (avatar) body.avatar = avatar;
+        if (!targetUid && profile.banner) body.banner = profile.banner;
 
         if (matches.length > 0 && matches[0].id !== undefined && matches[0].id !== null) {
-          var primaryId = matches[0].id;
-          var extraDeletes = matches.slice(1).filter(function (x) { return x.id !== undefined && x.id !== null; }).map(function (x) {
-            return sbFetch('members?id=eq.' + encodeURIComponent(String(x.id)), { method: 'DELETE' }).catch(function () {});
-          });
-          return sbFetch('members?id=eq.' + encodeURIComponent(String(primaryId)), {
+          return sbFetch('members?id=eq.' + encodeURIComponent(String(matches[0].id)), {
             method: 'PATCH',
-            body: JSON.stringify(patchBody)
-          }).then(function () { return Promise.all(extraDeletes); });
-        }
-
-        if (matches.length > 0) {
-          return sbFetch('members?name=eq.' + encodeURIComponent(matches[0].name), {
-            method: 'PATCH',
-            body: JSON.stringify(patchBody)
+            body: JSON.stringify(body)
           });
         }
-
-        return sbFetch('members', {
-          method: 'POST',
-          body: JSON.stringify(patchBody)
-        });
+        return sbFetch('members', { method: 'POST', body: JSON.stringify(body) });
       });
     }
 
     function savePersonalProfileLook() {
+      if (!currentUid()) { alert('Sign in first to save your member profile.'); openM('authModal'); return; }
       profile.bio = document.getElementById('profBioInput').value.trim();
+      profile.bannerText = document.getElementById('profBannerTextInput').value.trim();
       try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
       applyRoleUI();
-      if (profile.name && normName(profile.name) !== 'guest visitor') {
-        upsertMemberRecord(profile.name, profile.city, profile.avatar)
-          .then(function () { loadMembers(); })
-          .catch(function () {});
-      }
-      alert('Personal profile & wallpaper saved!');
+      upsertMemberRecord(profile.name, profile.city, profile.avatar, profile.bio, profile.bannerText)
+        .then(function () { loadMembers(); alert('Personal profile & wallpaper saved!'); })
+        .catch(function (err) { alert('Save failed: ' + err.message); });
     }
 
     function saveAdminAppearance() {
-      if (profile.role !== 'owner') return;
+      if (!isAdminUser()) { alert('Admin sign-in required.'); return; }
       homeAppearance.title = document.getElementById('adminSiteTitleInput').value.trim() || 'Stacks Collectibles and Goods';
       homeAppearance.subtitle = document.getElementById('adminSiteSubInput').value.trim() || 'Admin: Dustin Stacks • Tempe, AZ';
+      homeAppearance.homeNotice = document.getElementById('adminHomeNoticeInput').value.trim();
+      var typedBg = document.getElementById('adminPageBgInput').value.trim();
+      if (typedBg) homeAppearance.pageBg = typedBg;
+      homeAppearance.joinRules = document.getElementById('adminRulesInput').value.trim() || DEFAULT_RULES;
       try { localStorage.setItem('stacks_appearance', JSON.stringify(homeAppearance)); } catch (e) {}
       applyAppearanceUI();
 
@@ -899,12 +1090,15 @@
           hero_title: homeAppearance.title,
           hero_subtitle: homeAppearance.subtitle,
           hero_wallpaper: homeAppearance.banner,
-          hero_avatar: homeAppearance.avatar
+          hero_avatar: homeAppearance.avatar,
+          page_bg: homeAppearance.pageBg,
+          home_notice: homeAppearance.homeNotice,
+          join_rules: homeAppearance.joinRules
         })
       }, 30000).then(function () {
         document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-cloud"></i> Live Cloud Sync';
-      }).catch(function () {});
-      closeAllModals();
+        closeAllModals();
+      }).catch(function (err) { alert('Could not save settings: ' + err.message); });
     }
 
     function loadSiteSettings() {
@@ -916,6 +1110,9 @@
             if (s.hero_subtitle) homeAppearance.subtitle = s.hero_subtitle;
             if (s.hero_wallpaper) homeAppearance.banner = s.hero_wallpaper;
             if (s.hero_avatar) homeAppearance.avatar = s.hero_avatar;
+            if (s.page_bg) homeAppearance.pageBg = s.page_bg;
+            if (s.home_notice !== undefined && s.home_notice !== null) homeAppearance.homeNotice = s.home_notice;
+            if (s.join_rules) homeAppearance.joinRules = s.join_rules;
             applyAppearanceUI();
           }
         })
@@ -951,7 +1148,7 @@
         })
         .catch(function () {
           document.getElementById('syncStatusLabel').innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i> Cloud Retry';
-          grid.innerHTML = '<div class="empty-state">Unable to load cloud listings right now. Tap + to add a listing or pull down to refresh.</div>';
+          grid.innerHTML = '<div class="empty-state">Unable to load cloud listings right now.</div>';
         });
     }
 
@@ -1000,37 +1197,55 @@
       }).join('');
     }
 
+    function shareListingVia(channel, it) {
+      var shareUrl = window.location.origin + '/?item=' + encodeURIComponent(String(it.id || ''));
+      var text = (it.title || 'Listing') + ' ($' + Number(it.price || 0) + ') on Stacks Collectibles and Goods: ' + shareUrl;
+      if (channel === 'social') {
+        if (navigator.share) {
+          navigator.share({ title: it.title || 'Stacks Listing', text: text, url: shareUrl }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text);
+          alert('Listing link copied for social media!');
+        }
+        return;
+      }
+      if (channel === 'email') {
+        window.location.href = 'mailto:?subject=' + encodeURIComponent(it.title || 'Stacks Listing') + '&body=' + encodeURIComponent(text);
+        return;
+      }
+      if (channel === 'sms') {
+        window.location.href = 'sms:?body=' + encodeURIComponent(text);
+        return;
+      }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl);
+        alert('Listing link copied!');
+      }
+    }
+
     function openItemDetail(key) {
       var it = items.find(function (x, idx) { return String(x.id !== undefined ? x.id : idx) === String(key); });
       if (!it) return;
       var rawPhoto = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
       var photo = escapeHtml(safeImgUrl(rawPhoto));
-      var isAdmin = profile.role === 'owner';
-      var isOwner = normName(it.seller_name) === normName(profile.name);
+      var canEdit = isAdminUser() || (currentUid() && it.owner_uid && it.owner_uid === currentUid());
 
       var controlsHtml = '';
-      if (isAdmin) {
+      if (canEdit) {
         controlsHtml =
           '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:12px;">' +
-            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Admin Full Item Editor</div>' +
-            '<input type="text" id="adminEditTitle" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(it.title || '') + '" />' +
-            '<input type="number" id="adminEditPrice" class="form-control" style="margin-bottom:6px;" value="' + Number(it.price || 0) + '" />' +
+            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">' + (isAdminUser() ? 'Admin Full Item Editor' : 'Edit Your Listing') + '</div>' +
+            '<input type="text" id="editItemTitle" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(it.title || '') + '" />' +
+            '<input type="number" id="editItemPrice" class="form-control" style="margin-bottom:6px;" value="' + Number(it.price || 0) + '" />' +
+            '<textarea id="editItemDesc" class="form-control" rows="2" style="margin-bottom:6px;">' + escapeHtml(it.description || '') + '</textarea>' +
             '<div style="display:flex;gap:8px;">' +
-              '<button type="button" class="btn-submit" id="adminSaveItemBtn">Save Changes</button>' +
-              '<button type="button" class="btn-dark" style="background:#dc2626;" id="adminDeleteItemBtn">Delete</button>' +
-            '</div>' +
-          '</div>';
-      } else if (isOwner) {
-        controlsHtml =
-          '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:12px;">' +
-            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Update Your Listing Price</div>' +
-            '<div style="display:flex;gap:8px;">' +
-              '<input type="number" id="memberEditPrice" class="form-control" value="' + Number(it.price || 0) + '" />' +
-              '<button type="button" class="btn-submit" id="memberSavePriceBtn">Update Price</button>' +
+              '<button type="button" class="btn-submit" id="saveItemEditBtn">Save Changes</button>' +
+              '<button type="button" class="btn-dark" style="background:#dc2626;" id="deleteItemBtn">Delete</button>' +
             '</div>' +
           '</div>';
       }
 
+      var itemKey = String(it.id !== undefined ? it.id : key);
       var body = document.getElementById('itemDetailBody');
       body.innerHTML =
         '<img id="detailZoomImg" src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
@@ -1038,46 +1253,115 @@
         '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
         '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
         '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Seller: ' + escapeHtml(it.seller_name || 'Dustin Stacks') + ' • ' + escapeHtml(it.city || 'Tempe, AZ') + '</div>' +
-        '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:14px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
+        '<p style="font-size:14px;color:#334155;line-height:1.45;margin-bottom:10px;">' + escapeHtml(it.description || 'Message seller for details or shipping quote.') + '</p>' +
+        '<div class="share-strip">' +
+          '<button type="button" class="share-chip" id="shareSocialBtn"><i class="fa-solid fa-share-nodes"></i> Social</button>' +
+          '<button type="button" class="share-chip" id="shareEmailBtn"><i class="fa-solid fa-envelope"></i> Email</button>' +
+          '<button type="button" class="share-chip" id="shareSmsBtn"><i class="fa-solid fa-comment-sms"></i> Text</button>' +
+          '<button type="button" class="share-chip" id="shareCopyBtn"><i class="fa-solid fa-link"></i> Copy</button>' +
+        '</div>' +
         '<button type="button" class="btn-submit" id="privateMsgSellerBtn"><i class="fa-solid fa-lock"></i> Private Message Seller</button>' +
-        controlsHtml;
+        controlsHtml +
+        '<div style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;">' +
+          '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">Comments</div>' +
+          '<div id="listingCommentsBox"></div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;">' +
+            '<input type="text" id="newCommentInput" class="form-control" placeholder="Ask a question or comment..." />' +
+            '<button type="button" class="hero-btn primary" id="postCommentBtn" style="padding:0 14px;">Post</button>' +
+          '</div>' +
+        '</div>';
 
       document.getElementById('detailZoomImg').onclick = function () { openZoomPhoto(this.src); };
+      document.getElementById('shareSocialBtn').onclick = function () { shareListingVia('social', it); };
+      document.getElementById('shareEmailBtn').onclick = function () { shareListingVia('email', it); };
+      document.getElementById('shareSmsBtn').onclick = function () { shareListingVia('sms', it); };
+      document.getElementById('shareCopyBtn').onclick = function () { shareListingVia('copy', it); };
       document.getElementById('privateMsgSellerBtn').onclick = function () {
         startPrivateChatWith(it.seller_name || 'Dustin Stacks', it.title || '');
       };
-      if (isAdmin) {
-        document.getElementById('adminSaveItemBtn').onclick = function () { adminSaveItemEdit(it.id); };
-        document.getElementById('adminDeleteItemBtn').onclick = function () { deleteListing(it.id); };
-      } else if (isOwner) {
-        document.getElementById('memberSavePriceBtn').onclick = function () { memberSavePriceOnly(it.id); };
+      document.getElementById('postCommentBtn').onclick = function () { postListingComment(itemKey); };
+      if (canEdit) {
+        document.getElementById('saveItemEditBtn').onclick = function () { saveItemEdit(it.id); };
+        document.getElementById('deleteItemBtn').onclick = function () { deleteListing(it.id); };
       }
 
       openM('itemDetailModal');
+      loadListingComments(itemKey);
     }
 
-    function adminSaveItemEdit(id) {
-      if (profile.role !== 'owner') return;
-      var newTitle = document.getElementById('adminEditTitle').value.trim();
-      var newPrice = parseFloat(document.getElementById('adminEditPrice').value) || 0;
+    function loadListingComments(itemKey) {
+      var box = document.getElementById('listingCommentsBox');
+      if (!box) return;
+      sbFetch('listing_comments?item_id=eq.' + encodeURIComponent(itemKey) + '&order=id.asc')
+        .then(function (rows) {
+          var list = Array.isArray(rows) ? rows : [];
+          if (!list.length) {
+            box.innerHTML = '<div style="font-size:12px;color:#64748b;">No comments yet.</div>';
+            return;
+          }
+          box.innerHTML = list.map(function (c) {
+            var canMod = isAdminUser() || (currentUid() && c.owner_uid && c.owner_uid === currentUid());
+            var tools = canMod && c.id !== undefined
+              ? '<span><button type="button" class="btn-sm" data-edit-comment="' + escapeHtml(String(c.id)) + '" data-comment-item="' + escapeHtml(itemKey) + '">Edit</button> <button type="button" class="btn-danger" data-del-comment="' + escapeHtml(String(c.id)) + '" data-comment-item="' + escapeHtml(itemKey) + '">Del</button></span>'
+              : '';
+            return (
+              '<div class="comment-card">' +
+                '<div class="chat-msg-head"><span>' + escapeHtml(c.author_name || 'Member') + '</span>' + tools + '</div>' +
+                '<div>' + escapeHtml(c.body || '') + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        })
+        .catch(function () {
+          box.innerHTML = '<div style="font-size:12px;color:#64748b;">Comments unavailable.</div>';
+        });
+    }
+
+    function postListingComment(itemKey) {
+      if (!currentUid()) { alert('Sign in to comment on listings.'); openM('authModal'); return; }
+      var input = document.getElementById('newCommentInput');
+      var body = (input.value || '').trim();
+      if (!body) return;
+      input.value = '';
+      sbFetch('listing_comments', {
+        method: 'POST',
+        body: JSON.stringify({
+          item_id: String(itemKey),
+          author_name: profile.name,
+          body: body,
+          owner_uid: currentUid()
+        })
+      }).then(function () { loadListingComments(itemKey); })
+        .catch(function (err) { alert('Comment failed: ' + err.message); });
+    }
+
+    function editListingComment(commentId, itemKey) {
+      var updated = prompt('Edit comment:');
+      if (!updated) return;
+      sbFetch('listing_comments?id=eq.' + encodeURIComponent(String(commentId)), {
+        method: 'PATCH',
+        body: JSON.stringify({ body: updated })
+      }).then(function () { loadListingComments(itemKey); })
+        .catch(function (err) { alert('Edit failed: ' + err.message); });
+    }
+
+    function deleteListingComment(commentId, itemKey) {
+      sbFetch('listing_comments?id=eq.' + encodeURIComponent(String(commentId)), { method: 'DELETE' })
+        .then(function () { loadListingComments(itemKey); })
+        .catch(function (err) { alert('Delete failed: ' + err.message); });
+    }
+
+    function saveItemEdit(id) {
+      var newTitle = document.getElementById('editItemTitle').value.trim();
+      var newPrice = parseFloat(document.getElementById('editItemPrice').value) || 0;
+      var newDesc = document.getElementById('editItemDesc').value.trim();
       sbFetch('items?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
-        body: JSON.stringify({ title: newTitle, price: newPrice })
+        body: JSON.stringify({ title: newTitle, price: newPrice, description: newDesc })
       }).then(function () {
         closeAllModals();
         loadListings();
       }).catch(function (err) { alert('Edit failed: ' + err.message); });
-    }
-
-    function memberSavePriceOnly(id) {
-      var newPrice = parseFloat(document.getElementById('memberEditPrice').value) || 0;
-      sbFetch('items?id=eq.' + encodeURIComponent(String(id)), {
-        method: 'PATCH',
-        body: JSON.stringify({ price: newPrice })
-      }).then(function () {
-        closeAllModals();
-        loadListings();
-      }).catch(function (err) { alert('Price update failed: ' + err.message); });
     }
 
     function handleItemPhotos(files) {
@@ -1097,6 +1381,7 @@
     }
 
     function publishListing() {
+      if (!currentUid()) { alert('Sign in first to post a listing.'); openM('authModal'); return; }
       var title = document.getElementById('postTitleInput').value.trim();
       var price = parseFloat(document.getElementById('postPriceInput').value) || 0;
       var category = document.getElementById('postCatInput').value;
@@ -1112,8 +1397,9 @@
         category: category,
         description: description,
         city: profile.city || 'Tempe, AZ',
-        seller_name: profile.name === 'Guest Visitor' ? 'Dustin Stacks' : profile.name,
-        photos: uploadPhotos
+        seller_name: profile.name,
+        photos: uploadPhotos,
+        owner_uid: currentUid()
       };
 
       sbFetch('items', {
@@ -1137,20 +1423,19 @@
     }
 
     function deleteListing(id) {
-      if (profile.role !== 'owner') return;
       sbFetch('items?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE' })
         .then(function () {
           closeAllModals();
           loadListings();
         })
-        .catch(function () {});
+        .catch(function (err) { alert('Delete failed: ' + err.message); });
     }
 
     function renderSellingHub() {
       var body = document.getElementById('sellingListBody');
-      var visible = profile.role === 'owner'
+      var visible = isAdminUser()
         ? items
-        : items.filter(function (it) { return normName(it.seller_name) === normName(profile.name); });
+        : items.filter(function (it) { return currentUid() && it.owner_uid && it.owner_uid === currentUid(); });
 
       if (!visible.length) {
         body.innerHTML = '<p style="font-size:13px;color:#64748b;">No listings under your account yet. Tap + to post an item.</p>';
@@ -1161,7 +1446,7 @@
         return (
           '<div class="menu-list-btn" data-sell-key="' + escapeHtml(String(key)) + '">' +
             '<span>' + escapeHtml(it.title || 'Item') + ' ($' + Number(it.price || 0) + ')</span>' +
-            '<span style="font-size:11px;color:#0284c7;">' + (profile.role === 'owner' ? 'Full Edit' : 'Edit Price') + '</span>' +
+            '<span style="font-size:11px;color:#0284c7;">Edit / Del</span>' +
           '</div>'
         );
       }).join('');
@@ -1172,12 +1457,8 @@
         .then(function (rows) {
           membersList = dedupeMembersRows(rows);
           document.getElementById('membersCountText').textContent = membersList.length;
-          if (document.getElementById('adminModal').classList.contains('active')) {
-            renderAdminLists();
-          }
-          if (document.getElementById('membersDirModal').classList.contains('active')) {
-            renderMembersDirectory();
-          }
+          if (document.getElementById('adminModal').classList.contains('active')) renderAdminLists();
+          if (document.getElementById('membersDirModal').classList.contains('active')) renderMembersDirectory();
         })
         .catch(function () {});
     }
@@ -1188,26 +1469,75 @@
         body.innerHTML = '<div class="menu-list-btn"><span>No registered members yet.</span></div>';
         return;
       }
-      body.innerHTML = membersList.map(function (m) {
-        return '<div class="menu-list-btn"><span>' + escapeHtml(m.name || 'Member') + ' • ' + escapeHtml(m.city || 'Tempe, AZ') + '</span></div>';
+      body.innerHTML = membersList.map(function (m, idx) {
+        return (
+          '<button type="button" class="menu-list-btn" data-inspect-member-idx="' + idx + '">' +
+            '<span>' + escapeHtml(m.name || 'Member') + ' • ' + escapeHtml(m.city || 'Tempe, AZ') + '</span>' +
+            '<i class="fa-solid fa-chevron-right"></i>' +
+          '</button>'
+        );
       }).join('');
     }
 
-    function saveMemberProfile() {
-      var name = document.getElementById('joinNameInput').value.trim().replace(/\s+/g, ' ');
-      var city = document.getElementById('joinCityInput').value.trim() || 'Tempe, AZ';
-      if (!name) { alert('Enter a display name.'); return; }
+    function openMemberInspect(idx) {
+      var m = membersList[idx];
+      if (!m) return;
+      var cleanBanner = safeCssUrl(m.banner);
+      var avHtml = (m.avatar && safeCssUrl(m.avatar))
+        ? '<img src="' + escapeHtml(safeImgUrl(m.avatar)) + '" alt="Avatar" />'
+        : escapeHtml((m.name || 'M').slice(0, 2).toUpperCase());
 
-      profile.name = name;
-      profile.city = city;
-      if (profile.role === 'visitor') profile.role = 'member';
-      try { localStorage.setItem('stacks_profile', JSON.stringify(profile)); } catch (e) {}
-      applyRoleUI();
+      var adminEditor = isAdminUser()
+        ? '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:12px;">' +
+            '<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Admin Member Edit</div>' +
+            '<input type="text" id="adminEditMemName" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(m.name || '') + '" />' +
+            '<input type="text" id="adminEditMemCity" class="form-control" style="margin-bottom:6px;" value="' + escapeHtml(m.city || '') + '" />' +
+            '<input type="text" id="adminEditMemBannerText" class="form-control" style="margin-bottom:6px;" placeholder="Wallpaper text" value="' + escapeHtml(m.banner_text || '') + '" />' +
+            '<input type="text" id="adminEditMemBio" class="form-control" style="margin-bottom:8px;" placeholder="Bio" value="' + escapeHtml(m.bio || '') + '" />' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn-submit" id="adminSaveMemBtn">Save Member</button>' +
+              '<button type="button" class="btn-dark" style="background:#dc2626;" id="adminDelMemBtn">Remove</button>' +
+            '</div>' +
+          '</div>'
+        : '';
 
-      upsertMemberRecord(name, city, profile.avatar)
-        .then(function () { loadMembers(); })
-        .catch(function () {});
-      closeAllModals();
+      var body = document.getElementById('memberInspectBody');
+      body.innerHTML =
+        '<div class="prof-banner" style="' + (cleanBanner ? ('background-image:url(\'' + escapeHtml(cleanBanner) + '\');') : '') + '">' +
+          (m.banner_text ? ('<div class="prof-banner-caption">' + escapeHtml(m.banner_text) + '</div>') : '') +
+        '</div>' +
+        '<div class="prof-center">' +
+          '<div class="prof-avatar">' + avHtml + '</div>' +
+          '<div style="font-size:18px;font-weight:800;margin-top:8px;">' + escapeHtml(m.name || 'Member') + '</div>' +
+          '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + escapeHtml(m.city || 'Tempe, AZ') + (m.bio ? (' • ' + escapeHtml(m.bio)) : '') + '</div>' +
+        '</div>' +
+        adminEditor;
+
+      if (isAdminUser()) {
+        document.getElementById('adminSaveMemBtn').onclick = function () {
+          var filter = (m.id !== undefined && m.id !== null)
+            ? ('members?id=eq.' + encodeURIComponent(String(m.id)))
+            : ('members?name=eq.' + encodeURIComponent(String(m.name)));
+          sbFetch(filter, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              name: document.getElementById('adminEditMemName').value.trim(),
+              city: document.getElementById('adminEditMemCity').value.trim(),
+              banner_text: document.getElementById('adminEditMemBannerText').value.trim(),
+              bio: document.getElementById('adminEditMemBio').value.trim()
+            })
+          }).then(function () {
+            loadMembers();
+            goBackStep();
+          }).catch(function (err) { alert('Member edit failed: ' + err.message); });
+        };
+        document.getElementById('adminDelMemBtn').onclick = function () {
+          adminRemoveMemberByIndex(idx);
+          goBackStep();
+        };
+      }
+
+      openM('memberInspectModal');
     }
 
     function switchChatChannel(mode, btn) {
@@ -1229,94 +1559,94 @@
 
     function loadChatMessages() {
       var box = document.getElementById('chatMessagesBox');
+      if (!currentUid()) {
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Sign in to read and send chats.</div>';
+        return;
+      }
       var endpoint = curChatMode === 'private' ? 'private_messages?select=*' : 'chat_messages?select=*';
       sbFetch(endpoint)
         .then(function (rows) {
           var list = Array.isArray(rows) ? rows : [];
-          if (curChatMode === 'private' && profile.role !== 'owner') {
-            var me = normName(profile.name);
-            list = list.filter(function (m) {
-              return normName(m.sender) === me || normName(m.recipient) === me;
-            });
-          }
-
           if (!list.length) {
-            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">No messages here yet. Start the conversation below!</div>';
+            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">No messages here yet.</div>';
             return;
           }
-
           box.innerHTML = list.map(function (m) {
             var routeLabel = curChatMode === 'private'
               ? escapeHtml(m.sender || 'Buyer') + ' → ' + escapeHtml(m.recipient || 'Seller')
               : escapeHtml(m.sender || 'Member');
-            var adminTools = profile.role === 'owner' && m.id !== undefined && m.id !== null
+            var canMod = isAdminUser() || (currentUid() && m.owner_uid && m.owner_uid === currentUid());
+            var tools = canMod && m.id !== undefined && m.id !== null
               ? '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="' + curChatMode + '">Del</button></span>'
               : '';
             return (
               '<div class="chat-msg">' +
-                '<div class="chat-msg-head"><span>' + routeLabel + '</span>' + adminTools + '</div>' +
+                '<div class="chat-msg-head"><span>' + routeLabel + '</span>' + tools + '</div>' +
                 '<div>' + escapeHtml(m.message || m.text || '') + '</div>' +
               '</div>'
             );
           }).join('');
           box.scrollTop = box.scrollHeight;
         })
-        .catch(function () {
-          box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">Send a message below to start chatting.</div>';
+        .catch(function (err) {
+          box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;margin-top:40px;">' + escapeHtml(err.message) + '</div>';
         });
     }
 
     function sendChatMessage() {
+      if (!currentUid()) { alert('Sign in first to send messages.'); openM('authModal'); return; }
       var input = document.getElementById('chatMessageInput');
       var text = input.value.trim();
       if (!text) return;
       input.value = '';
-      var senderName = profile.name === 'Guest Visitor' ? 'Collector' : profile.name;
 
       if (curChatMode === 'private') {
         var recipient = document.getElementById('privateRecipientInput').value.trim() || 'Dustin Stacks';
-        sbFetch('private_messages', {
-          method: 'POST',
-          body: JSON.stringify({ sender: senderName, recipient: recipient, message: text })
-        }).then(function () { loadChatMessages(); }).catch(function () {});
+        var recMatch = membersList.find(function (m) { return normName(m.name) === normName(recipient) && m.owner_uid; });
+        var pmBody = { sender: profile.name, recipient: recipient, message: text, owner_uid: currentUid() };
+        if (recMatch && recMatch.owner_uid) pmBody.recipient_uid = recMatch.owner_uid;
+        sbFetch('private_messages', { method: 'POST', body: JSON.stringify(pmBody) })
+          .then(function () { loadChatMessages(); })
+          .catch(function (err) { alert('Send failed: ' + err.message); });
       } else {
         sbFetch('chat_messages', {
           method: 'POST',
-          body: JSON.stringify({ sender: senderName, message: text })
-        }).then(function () { loadChatMessages(); }).catch(function () {});
+          body: JSON.stringify({ sender: profile.name, message: text, owner_uid: currentUid() })
+        }).then(function () { loadChatMessages(); })
+          .catch(function (err) { alert('Send failed: ' + err.message); });
       }
     }
 
-    function adminEditChatMsg(id, mode) {
-      if (profile.role !== 'owner' || !id) return;
+    function editChatMsg(id, mode) {
+      if (!id) return;
       var updated = prompt('Enter edited message text:');
       if (!updated) return;
       var table = mode === 'private' ? 'private_messages' : 'chat_messages';
       sbFetch(table + '?id=eq.' + encodeURIComponent(String(id)), {
         method: 'PATCH',
-        body: JSON.stringify({ message: updated + ' [Edited by Admin]' })
+        body: JSON.stringify({ message: updated })
       }).then(function () {
         loadChatMessages();
-        renderAdminLists();
-      }).catch(function () {});
+        if (isAdminUser()) renderAdminLists();
+      }).catch(function (err) { alert('Edit failed: ' + err.message); });
     }
 
-    function adminDeleteChatMsg(id, mode) {
-      if (profile.role !== 'owner' || !id) return;
+    function deleteChatMsg(id, mode) {
+      if (!id) return;
       var table = mode === 'private' ? 'private_messages' : 'chat_messages';
-      sbFetch(table + '?id=eq.' + encodeURIComponent(String(id)), {
-        method: 'PATCH',
-        body: JSON.stringify({ message: '[Message removed by Marketplace Admin]' })
-      }).then(function () {
-        loadChatMessages();
-        renderAdminLists();
-      }).catch(function () {});
+      sbFetch(table + '?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE' })
+        .then(function () {
+          loadChatMessages();
+          if (isAdminUser()) renderAdminLists();
+        })
+        .catch(function (err) { alert('Delete failed: ' + err.message); });
     }
 
     function switchAdminTab(tab, btn) {
       document.querySelectorAll('#adminModal .sub-tab').forEach(function (b) { b.classList.remove('active'); });
       if (btn) btn.classList.add('active');
       document.getElementById('adminTabSite').style.display = tab === 'site' ? 'block' : 'none';
+      document.getElementById('adminTabRules').style.display = tab === 'rules' ? 'block' : 'none';
       document.getElementById('adminTabMembers').style.display = tab === 'members' ? 'block' : 'none';
       document.getElementById('adminTabListings').style.display = tab === 'listings' ? 'block' : 'none';
       document.getElementById('adminTabChats').style.display = tab === 'chats' ? 'block' : 'none';
@@ -1330,7 +1660,10 @@
             return (
               '<div class="menu-list-btn">' +
                 '<span>' + escapeHtml(m.name || 'Member') + ' (' + escapeHtml(m.city || 'Tempe, AZ') + ')</span>' +
-                '<button type="button" class="btn-danger" data-rm-member-idx="' + idx + '">Remove</button>' +
+                '<span style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn-sm" data-inspect-member-idx="' + idx + '">Edit</button>' +
+                  '<button type="button" class="btn-danger" data-rm-member-idx="' + idx + '">Remove</button>' +
+                '</span>' +
               '</div>'
             );
           }).join('')
@@ -1357,7 +1690,7 @@
               return (
                 '<div class="chat-msg">' +
                   '<div class="chat-msg-head"><span>' + escapeHtml(m.sender || '') + ' → ' + escapeHtml(m.recipient || '') + '</span>' +
-                  '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Remove</button></span></div>' +
+                  '<span><button type="button" class="btn-sm" data-edit-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Edit</button> <button type="button" class="btn-danger" data-del-msg="' + escapeHtml(String(m.id)) + '" data-msg-mode="private">Del</button></span></div>' +
                   '<div>' + escapeHtml(m.message || '') + '</div>' +
                 '</div>'
               );
@@ -1369,7 +1702,7 @@
     }
 
     function adminRemoveMemberByIndex(idx) {
-      if (profile.role !== 'owner') return;
+      if (!isAdminUser()) return;
       var target = membersList[idx];
       if (!target || !target.name) return;
 
@@ -1397,10 +1730,6 @@
             renderAdminLists();
           });
         }
-
-        membersList = membersList.filter(function (_, i) { return i !== idx; });
-        document.getElementById('membersCountText').textContent = membersList.length;
-        renderAdminLists();
       }).catch(function (err) {
         alert('Could not remove member: ' + err.message);
       });
@@ -1428,9 +1757,11 @@
 
     applyRoleUI();
     applyAppearanceUI();
-    loadSiteSettings();
-    loadListings();
-    loadMembers();
+    refreshAuthSession().then(function () {
+      loadSiteSettings();
+      loadListings();
+      loadMembers();
+    });
   </script>
 </body>
 </html>
