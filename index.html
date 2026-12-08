@@ -414,9 +414,10 @@
       <div class="form-group">
         <label>Photos</label>
         <button type="button" class="menu-list-btn" onclick="document.getElementById('itemPhotoInput').click()">
-          <span><i class="fa-solid fa-camera"></i> Select Item Photos</span>
-          <span id="photoCountLabel">0 selected</span>
+          <span><i class="fa-solid fa-camera"></i> Add Item Photos (up to 5)</span>
+          <span id="photoCountLabel">0/5</span>
         </button>
+        <div id="photoPreviewStrip" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
       </div>
       <div class="form-group">
         <label for="postTitleInput">Title</label>
@@ -1036,9 +1037,9 @@
 
       return sbFetch('members?select=id,name,owner_uid').then(function (rows) {
         var all = Array.isArray(rows) ? rows : [];
-        var matches = all.filter(function (r) {
-          return (r.owner_uid && r.owner_uid === uid) || normName(r.name) === normName(cleanName);
-        });
+        var byUid = all.find(function (r) { return r.owner_uid && r.owner_uid === uid; });
+        var byName = all.find(function (r) { return normName(r.name) === normName(cleanName); });
+        var target = byUid || byName;
         var body = {
           name: cleanName,
           city: cleanCity,
@@ -1050,8 +1051,14 @@
         if (avatar) body.avatar = avatar;
         if (!targetUid && profile.banner) body.banner = profile.banner;
 
-        if (matches.length > 0 && matches[0].id !== undefined && matches[0].id !== null) {
-          return sbFetch('members?id=eq.' + encodeURIComponent(String(matches[0].id)), {
+        if (byUid) {
+          return sbFetch('members?owner_uid=eq.' + encodeURIComponent(String(uid)), {
+            method: 'PATCH',
+            body: JSON.stringify(body)
+          });
+        }
+        if (target && target.id !== undefined && target.id !== null) {
+          return sbFetch('members?id=eq.' + encodeURIComponent(String(target.id)), {
             method: 'PATCH',
             body: JSON.stringify(body)
           });
@@ -1226,8 +1233,13 @@
     function openItemDetail(key) {
       var it = items.find(function (x, idx) { return String(x.id !== undefined ? x.id : idx) === String(key); });
       if (!it) return;
-      var rawPhoto = (Array.isArray(it.photos) && it.photos[0]) ? it.photos[0] : (it.image_url || it.photo || FALLBACK_IMG);
-      var photo = escapeHtml(safeImgUrl(rawPhoto));
+      var gallery = (Array.isArray(it.photos) ? it.photos : []).filter(Boolean).slice(0, 5);
+      if (!gallery.length) {
+        gallery = [it.image_url || it.photo || FALLBACK_IMG];
+      }
+      var safeGallery = gallery.map(function (u) { return safeImgUrl(u); });
+      var photo = escapeHtml(safeGallery[0]);
+      var curPhotoIdx = 0;
       var canEdit = isAdminUser() || (currentUid() && it.owner_uid && it.owner_uid === currentUid());
 
       var controlsHtml = '';
@@ -1248,7 +1260,21 @@
       var itemKey = String(it.id !== undefined ? it.id : key);
       var body = document.getElementById('itemDetailBody');
       body.innerHTML =
-        '<img id="detailZoomImg" src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
+        '<div style="position:relative;">' +
+          '<img id="detailZoomImg" src="' + photo + '" style="width:100%;max-height:300px;object-fit:contain;background:#f8fafc;border-radius:12px;margin-bottom:6px;cursor:zoom-in;" onerror="this.onerror=null;this.src=\'' + FALLBACK_IMG + '\';" />' +
+          (safeGallery.length > 1
+            ? '<button type="button" id="detailPrevPhoto" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);border:none;border-radius:999px;width:32px;height:32px;background:rgba(15,23,42,0.75);color:#fff;font-weight:800;cursor:pointer;">&lsaquo;</button>' +
+              '<button type="button" id="detailNextPhoto" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;border-radius:999px;width:32px;height:32px;background:rgba(15,23,42,0.75);color:#fff;font-weight:800;cursor:pointer;">&rsaquo;</button>' +
+              '<span id="detailPhotoCounter" style="position:absolute;bottom:12px;right:10px;background:rgba(15,23,42,0.75);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">1/' + safeGallery.length + '</span>'
+            : '') +
+        '</div>' +
+        (safeGallery.length > 1
+          ? '<div id="detailThumbRow" style="display:flex;gap:6px;justify-content:center;margin-bottom:6px;">' +
+              safeGallery.map(function (u, i) {
+                return '<img class="detail-thumb" data-idx="' + i + '" src="' + escapeHtml(u) + '" style="width:46px;height:46px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ' + (i === 0 ? '#0284c7' : '#cbd5e1') + ';" />';
+              }).join('') +
+            '</div>'
+          : '') +
         '<div style="font-size:11px;color:#64748b;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-magnifying-glass-plus"></i> Tap photo to zoom</div>' +
         '<div style="font-size:22px;font-weight:800;">$' + Number(it.price || 0) + '</div>' +
         '<div style="font-size:17px;font-weight:700;margin:4px 0;">' + escapeHtml(it.title || '') + '</div>' +
@@ -1271,6 +1297,23 @@
           '</div>' +
         '</div>';
 
+      function showDetailPhoto(idx) {
+        curPhotoIdx = (idx + safeGallery.length) % safeGallery.length;
+        var img = document.getElementById('detailZoomImg');
+        if (img) img.src = safeGallery[curPhotoIdx];
+        var ctr = document.getElementById('detailPhotoCounter');
+        if (ctr) ctr.textContent = (curPhotoIdx + 1) + '/' + safeGallery.length;
+        body.querySelectorAll('.detail-thumb').forEach(function (el, i) {
+          el.style.borderColor = (i === curPhotoIdx) ? '#0284c7' : '#cbd5e1';
+        });
+      }
+      var prevBtn = document.getElementById('detailPrevPhoto');
+      var nextBtn = document.getElementById('detailNextPhoto');
+      if (prevBtn) prevBtn.onclick = function () { showDetailPhoto(curPhotoIdx - 1); };
+      if (nextBtn) nextBtn.onclick = function () { showDetailPhoto(curPhotoIdx + 1); };
+      body.querySelectorAll('.detail-thumb').forEach(function (el) {
+        el.onclick = function () { showDetailPhoto(Number(el.getAttribute('data-idx')) || 0); };
+      });
       document.getElementById('detailZoomImg').onclick = function () { openZoomPhoto(this.src); };
       document.getElementById('shareSocialBtn').onclick = function () { shareListingVia('social', it); };
       document.getElementById('shareEmailBtn').onclick = function () { shareListingVia('email', it); };
@@ -1364,19 +1407,41 @@
       }).catch(function (err) { alert('Edit failed: ' + err.message); });
     }
 
+    function renderUploadPhotoPreviews() {
+      var lbl = document.getElementById('photoCountLabel');
+      if (lbl) lbl.textContent = uploadPhotos.length + '/5';
+      var strip = document.getElementById('photoPreviewStrip');
+      if (!strip) return;
+      strip.innerHTML = uploadPhotos.map(function (src, idx) {
+        return '<div style="position:relative;width:58px;height:58px;border-radius:8px;overflow:hidden;border:1px solid #cbd5e1;background:#f8fafc;">' +
+          '<img src="' + escapeHtml(safeImgUrl(src)) + '" style="width:100%;height:100%;object-fit:cover;display:block;" />' +
+          '<button type="button" onclick="removeUploadPhoto(' + idx + ')" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(15,23,42,0.82);color:#fff;font-size:11px;line-height:1;cursor:pointer;">&times;</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function removeUploadPhoto(idx) {
+      uploadPhotos.splice(idx, 1);
+      renderUploadPhotoPreviews();
+    }
+
     function handleItemPhotos(files) {
-      uploadPhotos = [];
-      if (!files || !files.length) {
-        document.getElementById('photoCountLabel').textContent = '0 selected';
+      if (!files || !files.length) return;
+      var room = Math.max(0, 5 - uploadPhotos.length);
+      if (!room) {
+        renderUploadPhotoPreviews();
         return;
       }
-      var list = Array.from(files).slice(0, 4);
-      document.getElementById('photoCountLabel').textContent = 'Optimizing ' + list.length + '...';
+      var list = Array.from(files).slice(0, room);
+      var lbl = document.getElementById('photoCountLabel');
+      if (lbl) lbl.textContent = 'Optimizing...';
       Promise.all(list.map(function (file) {
         return compressImageFile(file, 1000, 0.72);
       })).then(function (results) {
-        uploadPhotos = results.filter(Boolean);
-        document.getElementById('photoCountLabel').textContent = uploadPhotos.length + ' ready';
+        uploadPhotos = uploadPhotos.concat(results.filter(Boolean)).slice(0, 5);
+        renderUploadPhotoPreviews();
+        var inp = document.getElementById('itemPhotoInput');
+        if (inp) inp.value = '';
       });
     }
 
@@ -1412,7 +1477,7 @@
           document.getElementById('postPriceInput').value = '';
           document.getElementById('postDescInput').value = '';
           uploadPhotos = [];
-          document.getElementById('photoCountLabel').textContent = '0 selected';
+          renderUploadPhotoPreviews();
           closeAllModals();
           loadListings();
         })
