@@ -78,15 +78,21 @@
     }
     .hero-banner {
       position: relative;
+      min-height: 185px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: linear-gradient(135deg, #0b162c 0%, #162b4d 60%, #1e3a66 100%);
       background-size: cover;
       background-position: center 50%;
-      color: #ffffff; padding: 36px 16px 54px;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      padding: 36px 16px 54px;
       cursor: pointer;
     }
-    .hero-banner.has-wallpaper::before {
+    .hero-banner.has-wallpaper.has-custom-text::before {
       content: ""; position: absolute; inset: 0;
-      background: rgba(11, 22, 44, 0.45);
+      background: rgba(11, 22, 44, 0.35);
     }
     .hero-edit-hint {
       position: absolute; top: 10px; right: 10px; z-index: 3;
@@ -96,8 +102,8 @@
     }
     .hero-overlay { position: relative; z-index: 1; }
     .hero-overlay h1 { font-size: 38px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 10px rgba(0,0,0,0.55); }
-    .hero-sub { color: #fbbf24; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; margin-top: 2px; }
-    .hero-tagline { margin-top: 12px; font-size: 14px; color: #e2e8f0; }
+    .hero-sub { color: #fbbf24; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; margin-top: 2px; text-shadow: 0 2px 6px rgba(0,0,0,0.55); }
+    .hero-tagline { margin-top: 10px; font-size: 14px; color: #e2e8f0; text-shadow: 0 2px 6px rgba(0,0,0,0.55); }
     .store-logo-ring {
       position: relative; z-index: 2;
       width: 96px; height: 96px; margin: -48px auto 10px; border-radius: 50%;
@@ -237,6 +243,17 @@
       background: #eff6ff; color: #1464b8; font-size: 12px; font-weight: 700;
       text-align: center; cursor: pointer;
     }
+    .preview-card-box {
+      border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc;
+      margin-top: 6px; text-align: center;
+    }
+    .preview-card-box img {
+      width: 100%; max-height: 130px; object-fit: cover; display: block;
+    }
+    .preview-card-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 10px; font-size: 11px; color: #475569; background: #ffffff;
+    }
     .member-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px;
@@ -318,7 +335,7 @@
     <section class="store-card">
       <div class="hero-banner" id="heroBanner" onclick="handleWallpaperTap()">
         <span class="hero-edit-hint hidden" id="heroEditHint">&#128247; Tap to Edit Wallpaper</span>
-        <div class="hero-overlay">
+        <div class="hero-overlay" id="heroOverlayBox">
           <h1 id="heroTitleText">STACKS</h1>
           <p class="hero-sub" id="heroSubText">COLLECTIBLES AND GOODS</p>
           <p class="hero-tagline" id="heroTaglineText">Where Rare Finds Meet Real Collectors</p>
@@ -422,6 +439,12 @@
     let currentMember = loadCurrentMember();
     let modalOpenFlag = false;
 
+    // Temporary in-memory buffers for photo uploads so raw base64 code is never displayed in inputs
+    let stagedWallpaperData = "";
+    let stagedLogoData = "";
+    let stagedAvatarData = "";
+    let stagedMemberBannerData = "";
+
     function getAdminPin() {
       return localStorage.getItem("stacks_admin_pin") || DEFAULT_ADMIN_PIN;
     }
@@ -466,6 +489,9 @@
       heroTitle: "STACKS",
       heroSub: "COLLECTIBLES AND GOODS",
       heroTagline: "Where Rare Finds Meet Real Collectors",
+      bannerOverlayTitle: "",
+      bannerOverlaySub: "",
+      bannerOverlayTagline: "",
       storeHeading: "Stacks Collectibles and Goods",
       location: "Tempe, AZ",
       wallpaperUrl: "",
@@ -490,21 +516,47 @@
 
     function applySiteSettings() {
       const heroBanner = document.getElementById("heroBanner");
-      if (siteSettings.wallpaperUrl && siteSettings.wallpaperUrl.trim()) {
+      const heroOverlay = document.getElementById("heroOverlayBox");
+      const hasCustomWallpaper = Boolean(siteSettings.wallpaperUrl && siteSettings.wallpaperUrl.trim());
+
+      if (hasCustomWallpaper) {
         heroBanner.style.backgroundImage = `url("${siteSettings.wallpaperUrl.trim()}")`;
         heroBanner.style.backgroundSize = `${siteSettings.wallpaperZoom || 100}%`;
         heroBanner.style.backgroundPosition = `center ${siteSettings.wallpaperPosY ?? 50}%`;
         heroBanner.classList.add("has-wallpaper");
+
+        const customTitle = (siteSettings.bannerOverlayTitle || "").trim();
+        const customSub = (siteSettings.bannerOverlaySub || "").trim();
+        const customTag = (siteSettings.bannerOverlayTagline || "").trim();
+
+        if (customTitle || customSub || customTag) {
+          heroBanner.classList.add("has-custom-text");
+          heroOverlay.classList.remove("hidden");
+          document.getElementById("heroTitleText").textContent = customTitle;
+          document.getElementById("heroSubText").textContent = customSub;
+          document.getElementById("heroTaglineText").textContent = customTag;
+          document.getElementById("heroTitleText").classList.toggle("hidden", !customTitle);
+          document.getElementById("heroSubText").classList.toggle("hidden", !customSub);
+          document.getElementById("heroTaglineText").classList.toggle("hidden", !customTag);
+        } else {
+          // Pure wallpaper image only — remove all default overlay text and dark tint
+          heroBanner.classList.remove("has-custom-text");
+          heroOverlay.classList.add("hidden");
+        }
       } else {
         heroBanner.style.backgroundImage = "linear-gradient(135deg, #0b162c 0%, #162b4d 60%, #1e3a66 100%)";
         heroBanner.style.backgroundSize = "cover";
         heroBanner.style.backgroundPosition = "center 50%";
-        heroBanner.classList.remove("has-wallpaper");
+        heroBanner.classList.remove("has-wallpaper", "has-custom-text");
+        heroOverlay.classList.remove("hidden");
+        document.getElementById("heroTitleText").classList.remove("hidden");
+        document.getElementById("heroSubText").classList.remove("hidden");
+        document.getElementById("heroTaglineText").classList.remove("hidden");
+        document.getElementById("heroTitleText").textContent = siteSettings.heroTitle || "STACKS";
+        document.getElementById("heroSubText").textContent = siteSettings.heroSub || "COLLECTIBLES AND GOODS";
+        document.getElementById("heroTaglineText").textContent = siteSettings.heroTagline || "Where Rare Finds Meet Real Collectors";
       }
 
-      document.getElementById("heroTitleText").textContent = siteSettings.heroTitle || "STACKS";
-      document.getElementById("heroSubText").textContent = siteSettings.heroSub || "COLLECTIBLES AND GOODS";
-      document.getElementById("heroTaglineText").textContent = siteSettings.heroTagline || "Where Rare Finds Meet Real Collectors";
       document.getElementById("headerLocation").textContent = siteSettings.location || "Tempe, AZ";
 
       const storeHeadingEl = document.getElementById("storeHeadingText");
@@ -732,47 +784,112 @@
     }
 
     function openProfilePhotoEditor(forAdmin = false) {
-      const currentPic = forAdmin
+      stagedAvatarData = forAdmin
         ? (localStorage.getItem("stacks_admin_avatar") || "")
         : (currentMember?.avatar_url || "");
+      stagedMemberBannerData = forAdmin
+        ? ""
+        : (currentMember?.banner_url || "");
+
+      const displayAvatarUrl = stagedAvatarData.startsWith("data:") ? "" : stagedAvatarData;
+      const displayBannerUrl = stagedMemberBannerData.startsWith("data:") ? "" : stagedMemberBannerData;
 
       showModal(`
-        <h3 style="margin-bottom:8px;">&#128247; ${forAdmin ? "Admin Profile Photo" : "Edit My Profile Photo"}</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Upload from your photo library, snap a live camera photo, or paste an image link.</p>
+        <h3 style="margin-bottom:8px;">&#128247; ${forAdmin ? "Admin Profile Photo" : "Edit My Profile Photo & Wallpaper"}</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Upload from your photo library or take a live camera photo.</p>
         <div class="form-group">
-          <label>Upload or Take Photo</label>
+          <label>Profile Picture</label>
           <div class="upload-btn-row">
             <label class="upload-pill-btn">
               &#128444; Choose Photo
-              <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editAvatarUrlInput', 'avatarPreviewImg')" />
+              <input type="file" accept="image/*" style="display:none;" onchange="handleCleanPhotoPick(this, 'avatar')" />
             </label>
             <label class="upload-pill-btn">
               &#128248; Take Photo
-              <input type="file" accept="image/*" capture="user" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editAvatarUrlInput', 'avatarPreviewImg')" />
+              <input type="file" accept="image/*" capture="user" style="display:none;" onchange="handleCleanPhotoPick(this, 'avatar')" />
             </label>
           </div>
+          <input type="url" id="editAvatarUrlInput" value="${escapeHtml(displayAvatarUrl)}" placeholder="Or paste photo URL (https://...)" style="margin-top:6px;" oninput="stagedAvatarData=this.value.trim();updateAvatarPreview();" />
+          <div id="avatarPreviewWrap" style="text-align:center;margin-top:8px;${stagedAvatarData ? "" : "display:none;"}">
+            <img id="avatarPreviewImg" src="${escapeHtml(stagedAvatarData)}" style="width:78px;height:78px;border-radius:50%;object-fit:cover;border:2px solid #1464b8;" />
+          </div>
         </div>
-        <div class="form-group">
-          <label>Or Photo URL</label>
-          <input type="text" id="editAvatarUrlInput" value="${escapeHtml(currentPic)}" placeholder="https://... or uploaded photo" />
-        </div>
-        <div style="text-align:center;margin-bottom:12px;">
-          <img id="avatarPreviewImg" src="${escapeHtml(currentPic)}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #cbd5e1;${currentPic ? "" : "display:none;"}" />
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="saveProfilePhoto(${forAdmin})">Save Profile Photo</button>
+        ${!forAdmin ? `
+          <div class="form-group" style="border-top:1px solid #e2e8f0;padding-top:10px;">
+            <label>My Profile Wallpaper (Clean Photo Only — No Text Overlay)</label>
+            <div class="upload-btn-row">
+              <label class="upload-pill-btn">
+                &#128444; Choose Wallpaper
+                <input type="file" accept="image/*" style="display:none;" onchange="handleCleanPhotoPick(this, 'memberBanner')" />
+              </label>
+              <label class="upload-pill-btn">
+                &#128248; Take Photo
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleCleanPhotoPick(this, 'memberBanner')" />
+              </label>
+            </div>
+            <input type="url" id="editMemberBannerUrl" value="${escapeHtml(displayBannerUrl)}" placeholder="Or paste wallpaper URL (https://...)" style="margin-top:6px;" oninput="stagedMemberBannerData=this.value.trim();updateMemberBannerPreview();" />
+            <div id="memberBannerPreviewBox" class="preview-card-box" style="${stagedMemberBannerData ? "" : "display:none;"}">
+              <img id="memberBannerPreviewImg" src="${escapeHtml(stagedMemberBannerData)}" alt="Profile Wallpaper" />
+              <div class="preview-card-bar">
+                <span>Clean Wallpaper Ready</span>
+                <button type="button" class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="clearMemberBanner()">Remove</button>
+              </div>
+            </div>
+          </div>
+        ` : ``}
+        <button class="btn-primary" style="width:100%;" onclick="saveProfilePhoto(${forAdmin})">Save Changes</button>
       `);
     }
 
+    function updateAvatarPreview() {
+      const wrap = document.getElementById("avatarPreviewWrap");
+      const img = document.getElementById("avatarPreviewImg");
+      if (wrap && img) {
+        if (stagedAvatarData) {
+          img.src = stagedAvatarData;
+          wrap.style.display = "block";
+        } else {
+          wrap.style.display = "none";
+        }
+      }
+    }
+
+    function updateMemberBannerPreview() {
+      const box = document.getElementById("memberBannerPreviewBox");
+      const img = document.getElementById("memberBannerPreviewImg");
+      if (box && img) {
+        if (stagedMemberBannerData) {
+          img.src = stagedMemberBannerData;
+          box.style.display = "block";
+        } else {
+          box.style.display = "none";
+        }
+      }
+    }
+
+    function clearMemberBanner() {
+      stagedMemberBannerData = "";
+      const inp = document.getElementById("editMemberBannerUrl");
+      if (inp) inp.value = "";
+      updateMemberBannerPreview();
+    }
+
     async function saveProfilePhoto(forAdmin) {
-      const url = (document.getElementById("editAvatarUrlInput")?.value || "").trim();
       if (forAdmin) {
-        localStorage.setItem("stacks_admin_avatar", url);
+        localStorage.setItem("stacks_admin_avatar", stagedAvatarData);
       } else if (currentMember) {
-        const updated = { ...currentMember, avatar_url: url };
+        const updated = {
+          ...currentMember,
+          avatar_url: stagedAvatarData,
+          banner_url: stagedMemberBannerData
+        };
         saveCurrentMember(updated);
         if (supabaseClient) {
           try {
-            await supabaseClient.from("members").update({ avatar_url: url }).eq("id", currentMember.id);
+            await supabaseClient
+              .from("members")
+              .update({ avatar_url: stagedAvatarData, banner_url: stagedMemberBannerData })
+              .eq("id", currentMember.id);
           } catch (e) {}
         }
       }
@@ -825,8 +942,8 @@
       const tabsHtml = `
         <h3 style="margin-bottom:10px;">&#128736; Admin Control Center</h3>
         <div class="admin-tabs">
-          <button class="admin-tab ${activeTab === "wallpaper" ? "active" : ""}" onclick="openAdminControlCenter('wallpaper')">&#127912; Wallpaper &amp; Logo</button>
-          <button class="admin-tab ${activeTab === "page" ? "active" : ""}" onclick="openAdminControlCenter('page')">&#128221; Site Page &amp; PIN</button>
+          <button class="admin-tab ${activeTab === "wallpaper" ? "active" : ""}" onclick="openAdminControlCenter('wallpaper')">&#127912; Wallpaper &amp; Banner</button>
+          <button class="admin-tab ${activeTab === "page" ? "active" : ""}" onclick="openAdminControlCenter('page')">&#128221; Site Info &amp; PIN</button>
           <button class="admin-tab ${activeTab === "members" ? "active" : ""}" onclick="openAdminControlCenter('members')">&#128101; Members${pendingCount ? ` (${pendingCount} Pending)` : ""}</button>
           <button class="admin-tab ${activeTab === "moderation" ? "active" : ""}" onclick="openAdminControlCenter('moderation')">&#128172; Comments &amp; Chats</button>
           <button class="admin-tab ${activeTab === "listings" ? "active" : ""}" onclick="openAdminControlCenter('listings')">&#127991; Listings (${allListings.length})</button>
@@ -834,25 +951,35 @@
       `;
 
       if (activeTab === "wallpaper") {
+        stagedWallpaperData = siteSettings.wallpaperUrl || "";
+        stagedLogoData = siteSettings.logoUrl || "";
+        const displayWallUrl = stagedWallpaperData.startsWith("data:") ? "" : stagedWallpaperData;
+        const displayLogoUrl = stagedLogoData.startsWith("data:") ? "" : stagedLogoData;
+
         showModal(`
           ${tabsHtml}
           <div class="form-group">
-            <label>Upload Banner Wallpaper (Gallery or Camera)</label>
+            <label>Banner Wallpaper Photo (Replaces Default Banner Text)</label>
             <div class="upload-btn-row">
               <label class="upload-pill-btn">
-                &#128444; Upload Photo
-                <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editWallpaperUrl', null, true)" />
+                &#128444; Choose Photo
+                <input type="file" accept="image/*" style="display:none;" onchange="handleCleanPhotoPick(this, 'wallpaper')" />
               </label>
               <label class="upload-pill-btn">
                 &#128248; Take Photo
-                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editWallpaperUrl', null, true)" />
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleCleanPhotoPick(this, 'wallpaper')" />
               </label>
             </div>
+            <input type="url" id="editWallpaperUrl" value="${escapeHtml(displayWallUrl)}" placeholder="Or paste image link (https://...)" style="margin-top:6px;" oninput="stagedWallpaperData=this.value.trim();updateWallpaperPreviewBox();previewWallpaperLive();" />
+            <div id="wallpaperPreviewBox" class="preview-card-box" style="${stagedWallpaperData ? "" : "display:none;"}">
+              <img id="wallpaperPreviewImg" src="${escapeHtml(stagedWallpaperData)}" alt="Wallpaper Preview" />
+              <div class="preview-card-bar">
+                <span>Wallpaper Image Active</span>
+                <button type="button" class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="removeCustomWallpaper()">Remove Photo</button>
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Or Banner Wallpaper Image URL</label>
-            <input type="text" id="editWallpaperUrl" value="${escapeHtml(siteSettings.wallpaperUrl || "")}" placeholder="https://... or uploaded photo" oninput="previewWallpaperLive()" />
-          </div>
+
           <div class="form-group">
             <label>Wallpaper Zoom (<span id="zoomValLabel">${siteSettings.wallpaperZoom || 100}%</span>)</label>
             <input type="range" id="editWallpaperZoom" min="100" max="200" value="${siteSettings.wallpaperZoom || 100}" oninput="document.getElementById('zoomValLabel').textContent=this.value+'%';previewWallpaperLive();" />
@@ -861,26 +988,45 @@
             <label>Wallpaper Vertical Position (<span id="posYValLabel">${siteSettings.wallpaperPosY ?? 50}%</span>)</label>
             <input type="range" id="editWallpaperPosY" min="0" max="100" value="${siteSettings.wallpaperPosY ?? 50}" oninput="document.getElementById('posYValLabel').textContent=this.value+'%';previewWallpaperLive();" />
           </div>
-          <div class="form-group">
-            <label>Upload Store Round Logo / Admin Avatar</label>
+
+          <div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-bottom:12px;">
+            <label style="font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:4px;">Optional Custom Text Over Wallpaper (Leave Blank for Photo Only)</label>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" id="editOverlayTitle" value="${escapeHtml(siteSettings.bannerOverlayTitle || "")}" placeholder="Custom Banner Headline (blank = none)" oninput="previewWallpaperLive()" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" id="editOverlaySub" value="${escapeHtml(siteSettings.bannerOverlaySub || "")}" placeholder="Custom Subtitle (blank = none)" oninput="previewWallpaperLive()" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <input type="text" id="editOverlayTagline" value="${escapeHtml(siteSettings.bannerOverlayTagline || "")}" placeholder="Custom Tagline (blank = none)" oninput="previewWallpaperLive()" />
+            </div>
+          </div>
+
+          <div class="form-group" style="border-top:1px solid #e2e8f0;padding-top:12px;">
+            <label>Round Center Store Logo</label>
             <div class="upload-btn-row">
               <label class="upload-pill-btn">
-                &#128444; Upload Logo
-                <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editLogoUrl')" />
+                &#128444; Choose Logo
+                <input type="file" accept="image/*" style="display:none;" onchange="handleCleanPhotoPick(this, 'logo')" />
               </label>
               <label class="upload-pill-btn">
                 &#128248; Take Logo Photo
-                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editLogoUrl')" />
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleCleanPhotoPick(this, 'logo')" />
               </label>
             </div>
+            <input type="url" id="editLogoUrl" value="${escapeHtml(displayLogoUrl)}" placeholder="Or paste logo image link (https://...)" style="margin-top:6px;" oninput="stagedLogoData=this.value.trim();updateLogoPreviewBox();" />
+            <div id="logoPreviewBox" class="preview-card-box" style="${stagedLogoData ? "" : "display:none;"}">
+              <img id="logoPreviewImg" src="${escapeHtml(stagedLogoData)}" alt="Logo Preview" style="width:72px;height:72px;border-radius:50%;margin:8px auto;" />
+              <div class="preview-card-bar">
+                <span>Custom Round Logo</span>
+                <button type="button" class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="removeCustomLogo()">Use Default Badge</button>
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Or Store Round Logo URL</label>
-            <input type="text" id="editLogoUrl" value="${escapeHtml(siteSettings.logoUrl || "")}" placeholder="https://... (leave blank for STACKS GOODS badge)" />
-          </div>
+
           <div style="display:flex;gap:8px;">
-            <button class="btn-secondary" style="flex:1;" onclick="resetWallpaperDefaults()">Reset Default</button>
-            <button class="btn-primary" style="flex:1;" onclick="saveWallpaperSettings()">Save Wallpaper &amp; Logo</button>
+            <button class="btn-secondary" style="flex:1;" onclick="resetWallpaperDefaults()">Reset All</button>
+            <button class="btn-primary" style="flex:1;" onclick="saveWallpaperSettings()">Save Banner &amp; Logo</button>
           </div>
         `);
         return;
@@ -890,24 +1036,24 @@
         showModal(`
           ${tabsHtml}
           <div class="form-group">
-            <label>Banner Main Title</label>
-            <input type="text" id="editHeroTitle" value="${escapeHtml(siteSettings.heroTitle)}" />
-          </div>
-          <div class="form-group">
-            <label>Banner Subtitle</label>
-            <input type="text" id="editHeroSub" value="${escapeHtml(siteSettings.heroSub)}" />
-          </div>
-          <div class="form-group">
-            <label>Banner Tagline</label>
-            <input type="text" id="editHeroTagline" value="${escapeHtml(siteSettings.heroTagline)}" />
-          </div>
-          <div class="form-group">
             <label>Store Heading Name</label>
             <input type="text" id="editStoreHeading" value="${escapeHtml(siteSettings.storeHeading)}" />
           </div>
           <div class="form-group">
             <label>Store Location</label>
             <input type="text" id="editStoreLocation" value="${escapeHtml(siteSettings.location)}" />
+          </div>
+          <div class="form-group">
+            <label>Default Fallback Banner Title (when no wallpaper photo is set)</label>
+            <input type="text" id="editHeroTitle" value="${escapeHtml(siteSettings.heroTitle)}" />
+          </div>
+          <div class="form-group">
+            <label>Default Fallback Banner Subtitle</label>
+            <input type="text" id="editHeroSub" value="${escapeHtml(siteSettings.heroSub)}" />
+          </div>
+          <div class="form-group">
+            <label>Default Fallback Banner Tagline</label>
+            <input type="text" id="editHeroTagline" value="${escapeHtml(siteSettings.heroTagline)}" />
           </div>
           <div class="form-group">
             <label>Local Pickup Rule</label>
@@ -1046,50 +1192,141 @@
       }
     }
 
-    async function handleSinglePhotoUpload(inputEl, targetInputId, previewImgId = null, liveWallpaper = false) {
+    async function handleCleanPhotoPick(inputEl, targetType) {
       if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
-      const maxDim = liveWallpaper ? 1280 : 600;
-      const dataUrl = await fileToCompressedDataUrl(inputEl.files[0], maxDim, 0.8);
+      const maxDim = (targetType === "wallpaper" || targetType === "memberBanner") ? 1280 : 600;
+      const dataUrl = await fileToCompressedDataUrl(inputEl.files[0], maxDim, 0.82);
       if (!dataUrl) return;
-      const target = document.getElementById(targetInputId);
-      if (target) target.value = dataUrl;
-      if (previewImgId) {
-        const prev = document.getElementById(previewImgId);
-        if (prev) {
-          prev.src = dataUrl;
-          prev.style.display = "inline-block";
-        }
+
+      if (targetType === "wallpaper") {
+        stagedWallpaperData = dataUrl;
+        const urlBox = document.getElementById("editWallpaperUrl");
+        if (urlBox) urlBox.value = "";
+        updateWallpaperPreviewBox();
+        previewWallpaperLive();
+      } else if (targetType === "logo") {
+        stagedLogoData = dataUrl;
+        const logoBox = document.getElementById("editLogoUrl");
+        if (logoBox) logoBox.value = "";
+        updateLogoPreviewBox();
+      } else if (targetType === "avatar") {
+        stagedAvatarData = dataUrl;
+        const avBox = document.getElementById("editAvatarUrlInput");
+        if (avBox) avBox.value = "";
+        updateAvatarPreview();
+      } else if (targetType === "memberBanner") {
+        stagedMemberBannerData = dataUrl;
+        const mbBox = document.getElementById("editMemberBannerUrl");
+        if (mbBox) mbBox.value = "";
+        updateMemberBannerPreview();
       }
-      if (liveWallpaper) previewWallpaperLive();
+    }
+
+    function updateWallpaperPreviewBox() {
+      const box = document.getElementById("wallpaperPreviewBox");
+      const img = document.getElementById("wallpaperPreviewImg");
+      if (!box || !img) return;
+      if (stagedWallpaperData) {
+        img.src = stagedWallpaperData;
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function updateLogoPreviewBox() {
+      const box = document.getElementById("logoPreviewBox");
+      const img = document.getElementById("logoPreviewImg");
+      if (!box || !img) return;
+      if (stagedLogoData) {
+        img.src = stagedLogoData;
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function removeCustomWallpaper() {
+      stagedWallpaperData = "";
+      const urlBox = document.getElementById("editWallpaperUrl");
+      if (urlBox) urlBox.value = "";
+      updateWallpaperPreviewBox();
+      previewWallpaperLive();
+    }
+
+    function removeCustomLogo() {
+      stagedLogoData = "";
+      const logoBox = document.getElementById("editLogoUrl");
+      if (logoBox) logoBox.value = "";
+      updateLogoPreviewBox();
     }
 
     function previewWallpaperLive() {
-      const url = (document.getElementById("editWallpaperUrl")?.value || "").trim();
       const zoom = Number(document.getElementById("editWallpaperZoom")?.value || 100);
       const posY = Number(document.getElementById("editWallpaperPosY")?.value || 50);
+      const customTitle = (document.getElementById("editOverlayTitle")?.value || "").trim();
+      const customSub = (document.getElementById("editOverlaySub")?.value || "").trim();
+      const customTag = (document.getElementById("editOverlayTagline")?.value || "").trim();
+
       const heroBanner = document.getElementById("heroBanner");
-      if (url) {
-        heroBanner.style.backgroundImage = `url("${url}")`;
+      const heroOverlay = document.getElementById("heroOverlayBox");
+
+      if (stagedWallpaperData) {
+        heroBanner.style.backgroundImage = `url("${stagedWallpaperData}")`;
         heroBanner.style.backgroundSize = `${zoom}%`;
         heroBanner.style.backgroundPosition = `center ${posY}%`;
         heroBanner.classList.add("has-wallpaper");
+
+        if (customTitle || customSub || customTag) {
+          heroBanner.classList.add("has-custom-text");
+          heroOverlay.classList.remove("hidden");
+          document.getElementById("heroTitleText").textContent = customTitle;
+          document.getElementById("heroSubText").textContent = customSub;
+          document.getElementById("heroTaglineText").textContent = customTag;
+          document.getElementById("heroTitleText").classList.toggle("hidden", !customTitle);
+          document.getElementById("heroSubText").classList.toggle("hidden", !customSub);
+          document.getElementById("heroTaglineText").classList.toggle("hidden", !customTag);
+        } else {
+          heroBanner.classList.remove("has-custom-text");
+          heroOverlay.classList.add("hidden");
+        }
+      } else {
+        heroBanner.style.backgroundImage = "linear-gradient(135deg, #0b162c 0%, #162b4d 60%, #1e3a66 100%)";
+        heroBanner.style.backgroundSize = "cover";
+        heroBanner.style.backgroundPosition = "center 50%";
+        heroBanner.classList.remove("has-wallpaper", "has-custom-text");
+        heroOverlay.classList.remove("hidden");
+        document.getElementById("heroTitleText").classList.remove("hidden");
+        document.getElementById("heroSubText").classList.remove("hidden");
+        document.getElementById("heroTaglineText").classList.remove("hidden");
+        document.getElementById("heroTitleText").textContent = siteSettings.heroTitle || "STACKS";
+        document.getElementById("heroSubText").textContent = siteSettings.heroSub || "COLLECTIBLES AND GOODS";
+        document.getElementById("heroTaglineText").textContent = siteSettings.heroTagline || "Where Rare Finds Meet Real Collectors";
       }
     }
 
     async function saveWallpaperSettings() {
-      siteSettings.wallpaperUrl = (document.getElementById("editWallpaperUrl")?.value || "").trim();
+      siteSettings.wallpaperUrl = stagedWallpaperData;
       siteSettings.wallpaperZoom = Number(document.getElementById("editWallpaperZoom")?.value || 100);
       siteSettings.wallpaperPosY = Number(document.getElementById("editWallpaperPosY")?.value || 50);
-      siteSettings.logoUrl = (document.getElementById("editLogoUrl")?.value || "").trim();
+      siteSettings.bannerOverlayTitle = (document.getElementById("editOverlayTitle")?.value || "").trim();
+      siteSettings.bannerOverlaySub = (document.getElementById("editOverlaySub")?.value || "").trim();
+      siteSettings.bannerOverlayTagline = (document.getElementById("editOverlayTagline")?.value || "").trim();
+      siteSettings.logoUrl = stagedLogoData;
       await persistSiteSettings();
       applySiteSettings();
       hideDetailModal();
     }
 
     async function resetWallpaperDefaults() {
+      stagedWallpaperData = "";
+      stagedLogoData = "";
       siteSettings.wallpaperUrl = "";
       siteSettings.wallpaperZoom = 100;
       siteSettings.wallpaperPosY = 50;
+      siteSettings.bannerOverlayTitle = "";
+      siteSettings.bannerOverlaySub = "";
+      siteSettings.bannerOverlayTagline = "";
       siteSettings.logoUrl = "";
       await persistSiteSettings();
       applySiteSettings();
@@ -1097,11 +1334,11 @@
     }
 
     async function savePageSettings() {
+      siteSettings.storeHeading = (document.getElementById("editStoreHeading")?.value || "Stacks Collectibles and Goods").trim();
+      siteSettings.location = (document.getElementById("editStoreLocation")?.value || "Tempe, AZ").trim();
       siteSettings.heroTitle = (document.getElementById("editHeroTitle")?.value || "STACKS").trim();
       siteSettings.heroSub = (document.getElementById("editHeroSub")?.value || "COLLECTIBLES AND GOODS").trim();
       siteSettings.heroTagline = (document.getElementById("editHeroTagline")?.value || "").trim();
-      siteSettings.storeHeading = (document.getElementById("editStoreHeading")?.value || "Stacks Collectibles and Goods").trim();
-      siteSettings.location = (document.getElementById("editStoreLocation")?.value || "Tempe, AZ").trim();
       siteSettings.rulesPickup = (document.getElementById("editRulesPickup")?.value || "").trim();
       siteSettings.rulesShipping = (document.getElementById("editRulesShipping")?.value || "").trim();
       siteSettings.rulesPayments = (document.getElementById("editRulesPayments")?.value || "").trim();
@@ -1804,6 +2041,7 @@
       if (!isOwner) return;
 
       const photos = getListingPhotos(item);
+      const displayUrl = (photos[0] && !photos[0].startsWith("data:")) ? photos[0] : "";
       showModal(`
         <h3 style="margin-bottom:10px;">&#9998; Edit Listing</h3>
         <div class="form-group">
@@ -1836,8 +2074,8 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Primary Image URL</label>
-          <input type="text" id="editItemImgUrl" value="${escapeHtml(photos[0] || "")}" placeholder="https://..." />
+          <label>Or Paste Primary Image URL</label>
+          <input type="url" id="editItemImgUrl" value="${escapeHtml(displayUrl)}" placeholder="https://..." />
         </div>
         <div class="form-group">
           <label>Description</label>
@@ -1861,7 +2099,7 @@
       const price = Number(document.getElementById("editItemPrice")?.value || 0);
       const category = document.getElementById("editItemCategory")?.value || "Collectibles";
       const description = (document.getElementById("editItemDesc")?.value || "").trim();
-      let image_url = (document.getElementById("editItemImgUrl")?.value || "").trim();
+      let image_url = (document.getElementById("editItemImgUrl")?.value || "").trim() || allListings[idx].image_url || "";
 
       const newPhotos = [];
       const f1 = document.getElementById("editItemFiles");
@@ -2248,13 +2486,17 @@
       }
 
       const st = String(currentMember.status || "pending").toUpperCase();
+      const memberBanner = currentMember.banner_url || "";
       showModal(`
         <h3 style="margin-bottom:10px;">&#128100; My 18+ Member Profile</h3>
-        <div style="text-align:center;margin-bottom:12px;">
-          <div onclick="openProfilePhotoEditor(false)" style="width:76px;height:76px;border-radius:50%;background:#141b29;color:#fbbf24;border:2px solid #fbbf24;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;overflow:hidden;cursor:pointer;">
-            ${currentMember.avatar_url ? `<img src="${escapeHtml(currentMember.avatar_url)}" style="width:100%;height:100%;object-fit:cover;" />` : escapeHtml((currentMember.display_name || "MB").slice(0, 2).toUpperCase())}
+        <div onclick="openProfilePhotoEditor(false)" style="border-radius:12px;overflow:hidden;margin-bottom:12px;border:1px solid #cbd5e1;cursor:pointer;">
+          <div style="height:95px;background:${memberBanner ? `url('${escapeHtml(memberBanner)}') center/cover no-repeat` : "linear-gradient(135deg,#0b162c,#1e3a66)"};"></div>
+          <div style="background:#ffffff;padding:0 12px 12px;text-align:center;">
+            <div style="width:68px;height:68px;border-radius:50%;background:#141b29;color:#fbbf24;border:3px solid #ffffff;margin:-34px auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.15);">
+              ${currentMember.avatar_url ? `<img src="${escapeHtml(currentMember.avatar_url)}" style="width:100%;height:100%;object-fit:cover;" />` : escapeHtml((currentMember.display_name || "MB").slice(0, 2).toUpperCase())}
+            </div>
+            <button type="button" class="btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="event.stopPropagation();openProfilePhotoEditor(false)">&#128247; Edit Profile Pic &amp; Wallpaper</button>
           </div>
-          <button class="btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="openProfilePhotoEditor(false)">&#128247; Upload / Take Profile Pic</button>
         </div>
         <p style="font-size:12px;margin-bottom:10px;"><strong>Membership Status:</strong> <span class="status-pill ${st === "APPROVED" ? "status-approved" : "status-pending"}">${st}</span></p>
         <div class="form-group">
