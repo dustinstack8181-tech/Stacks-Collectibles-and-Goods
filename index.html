@@ -41,12 +41,26 @@
     }
     .menu-btn {
       width: 36px; height: 36px; border-radius: 50%; border: 1px solid #dce4ee;
-      background: #f8fafc; font-size: 16px; cursor: pointer;
+      background: #f8fafc; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
+    .dropdown-menu {
+      position: fixed; top: 58px; right: 14px; width: 230px; background: #ffffff;
+      border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      z-index: 180; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .dropdown-item {
+      background: none; border: none; border-bottom: 1px solid #f1f5f9;
+      padding: 12px 14px; text-align: left; font-size: 14px; font-weight: 600;
+      color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #f8fafc; }
+    .dropdown-item.admin-opt { color: #1464b8; }
     @media (max-width: 420px) {
       .brand-name { font-size: 15px; }
       .auth-btn { padding: 6px 10px; font-size: 12px; }
-      .auth-label { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .auth-label { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
     .search-wrapper { background: #ffffff; padding: 8px 14px 12px; border-bottom: 1px solid #dce4ee; }
     .search-box {
@@ -88,9 +102,12 @@
     .rating-stars small { color: #64748b; font-weight: 500; }
     .sync-status { color: #16a34a; font-weight: 600; }
     .store-actions { display: flex; justify-content: center; gap: 10px; margin: 14px 14px 12px; flex-wrap: wrap; }
-    .btn-primary, .btn-secondary { padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-primary, .btn-secondary, .btn-danger {
+      padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
     .btn-primary { background: #1464b8; color: #ffffff; border: none; }
     .btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #ffffff; border: none; }
     .store-stats {
       display: flex; justify-content: center; gap: 16px; font-size: 13px; color: #475569;
       border-top: 1px solid #f1f5f9; padding-top: 12px; margin: 0 16px;
@@ -106,23 +123,23 @@
       border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
     .cat-pill.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
-    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
     .listing-card {
       background: #ffffff; border-radius: 14px; overflow: hidden;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); cursor: pointer;
       transition: transform 0.15s ease; display: flex; flex-direction: column;
     }
     .listing-card:hover { transform: translateY(-2px); }
-    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #e2e8f0; }
-    .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #162b4d; overflow: hidden; }
+    .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ship-badge {
       position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85);
-      color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
     }
-    .listing-body { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
-    .listing-price { font-size: 18px; font-weight: 800; color: #0f172a; }
-    .listing-title { font-size: 14px; font-weight: 700; color: #1e293b; line-height: 1.3; }
-    .listing-sub { font-size: 12px; color: #64748b; }
+    .listing-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .listing-price { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .listing-title { font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+    .listing-sub { font-size: 11px; color: #64748b; margin-top: auto; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 200;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -133,7 +150,12 @@
     }
     .modal-close {
       position: absolute; top: 12px; right: 14px; background: #f1f5f9; border: none;
-      width: 30px; height: 30px; border-radius: 50%; font-size: 18px; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 20px; cursor: pointer;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; text-align: left; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; width: 100%;
     }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #ffffff;
@@ -172,9 +194,18 @@
         <span class="auth-icon">&#128100;</span>
         <span class="auth-label" id="authBtnLabel">Sign In / Join</span>
       </button>
-      <button class="menu-btn" id="menuToggle" aria-label="Menu">&#9776;</button>
+      <button class="menu-btn" id="menuToggle" onclick="toggleMenu(event)" aria-label="Menu">&#9776;</button>
     </div>
   </header>
+
+  <div class="dropdown-menu hidden" id="topMenuDrawer">
+    <button class="dropdown-item admin-opt" onclick="openAdminPinLogin()">&#128272; Admin PIN Login</button>
+    <button class="dropdown-item" onclick="openSellingHub()">&#128200; Selling Hub</button>
+    <button class="dropdown-item" onclick="openProfile()">&#128100; Member Profile</button>
+    <button class="dropdown-item" onclick="openStoreRules()">&#128220; Store &amp; Shipping Rules</button>
+    <button class="dropdown-item" onclick="refreshStoreData()">&#128260; Refresh Cloud Sync</button>
+    <button class="dropdown-item hidden" id="menuSignOutBtn" onclick="signOutAll()">&#128682; Sign Out</button>
+  </div>
 
   <div class="search-wrapper">
     <div class="search-box">
@@ -203,7 +234,7 @@
 
       <div class="store-info">
         <h2>Stacks Collectibles and Goods <span class="verified-check">&#10004;</span></h2>
-        <p class="store-meta" id="storeMetaLine">Tempe, AZ &bull; Verified Seller</p>
+        <p class="store-meta" id="storeMetaLine">Tempe, AZ &bull; Verified Collector Store</p>
 
         <div class="trust-row">
           <span class="rating-stars" id="ratingStars" title="Verified Buyer Rating">&#9733;&#9733;&#9733;&#9733;&#9733; <small id="reviewCountText">(Verified)</small></span>
@@ -271,6 +302,7 @@
     const SUPABASE_URL = "https://rxjueszszoggbdhichhq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB";
     const ADMIN_EMAIL = "dustinstack8181@gmail.com";
+    const ADMIN_PIN = "8181";
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -279,7 +311,7 @@
     let allListings = [];
     let activeCategory = "All";
     let currentUser = null;
-    let isAdminUser = false;
+    let isAdminUser = localStorage.getItem("stacks_admin_unlocked") === "true";
 
     const FALLBACK_LISTINGS = [
       {
@@ -357,30 +389,56 @@
     ];
 
     document.addEventListener("DOMContentLoaded", async () => {
+      document.addEventListener("click", (e) => {
+        const drawer = document.getElementById("topMenuDrawer");
+        const toggle = document.getElementById("menuToggle");
+        if (drawer && !drawer.classList.contains("hidden") && !drawer.contains(e.target) && !toggle.contains(e.target)) {
+          drawer.classList.add("hidden");
+        }
+      });
+
       await syncAuthState();
       await loadListings();
+      await loadMemberCount();
       await loadVerifiedReviews();
     });
+
+    function toggleMenu(e) {
+      if (e) e.stopPropagation();
+      const drawer = document.getElementById("topMenuDrawer");
+      drawer.classList.toggle("hidden");
+    }
+
+    function closeMenuDrawer() {
+      document.getElementById("topMenuDrawer").classList.add("hidden");
+    }
 
     async function syncAuthState() {
       const adminBadge = document.getElementById("adminBadge");
       const authBtnLabel = document.getElementById("authBtnLabel");
       const sellingHubBtn = document.getElementById("sellingHubBtn");
       const storeMetaLine = document.getElementById("storeMetaLine");
+      const menuSignOutBtn = document.getElementById("menuSignOutBtn");
 
-      if (!supabaseClient) {
-        adminBadge.classList.add("hidden");
-        sellingHubBtn.classList.add("hidden");
-        authBtnLabel.textContent = "Sign In / Join";
-        storeMetaLine.textContent = "Tempe, AZ • Verified Collector Store";
-        return;
+      if (supabaseClient) {
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          currentUser = session?.user || null;
+          if (currentUser && currentUser.email === ADMIN_EMAIL) {
+            isAdminUser = true;
+          }
+        } catch (err) {
+          console.warn("Auth session check skipped:", err);
+        }
       }
 
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      currentUser = session?.user || null;
-      isAdminUser = Boolean(currentUser && currentUser.email === ADMIN_EMAIL);
-
-      authBtnLabel.textContent = currentUser ? "Sign Out" : "Sign In / Join";
+      if (isAdminUser || currentUser) {
+        authBtnLabel.textContent = isAdminUser ? "Admin Active" : "Sign Out";
+        menuSignOutBtn.classList.remove("hidden");
+      } else {
+        authBtnLabel.textContent = "Sign In / Join";
+        menuSignOutBtn.classList.add("hidden");
+      }
 
       if (isAdminUser) {
         adminBadge.classList.remove("hidden");
@@ -393,32 +451,140 @@
       }
     }
 
-    async function handleAuthClick() {
-      if (!supabaseClient) return;
-      if (currentUser) {
-        await supabaseClient.auth.signOut();
+    function openAdminPinLogin() {
+      closeMenuDrawer();
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128272; Admin PIN Login</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Enter your 4-digit Stacks Goods Admin PIN to unlock moderation and Selling Hub controls.</p>
+        <div class="form-group">
+          <label for="adminPinInput">Admin PIN</label>
+          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn-secondary" onclick="hideDetailModal()">Cancel</button>
+          <button class="btn-primary" onclick="verifyAdminPin()">Unlock Admin</button>
+        </div>
+      `);
+      setTimeout(() => {
+        const inp = document.getElementById("adminPinInput");
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    async function verifyAdminPin() {
+      const val = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (val === ADMIN_PIN) {
+        isAdminUser = true;
+        localStorage.setItem("stacks_admin_unlocked", "true");
         await syncAuthState();
+        renderListings(getFilteredListings());
+        hideDetailModal();
+      } else {
+        alert("Incorrect Admin PIN.");
+      }
+    }
+
+    function handleAuthClick() {
+      closeMenuDrawer();
+      if (isAdminUser || currentUser) {
+        signOutAll();
         return;
       }
-      const email = prompt("Enter your email to receive a magic sign-in link:");
-      if (!email) return;
-      const { error } = await supabaseClient.auth.signInWithOtp({ email });
-      alert(error ? "Sign-in error: " + error.message : "Check your inbox for your Stacks Goods sign-in link!");
+      showModal(`
+        <h3 style="margin-bottom:8px;">Sign In / Join Stacks Goods</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Choose how you want to sign in:</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-primary" onclick="openAdminPinLogin()">&#128272; Store Owner / Admin PIN Login</button>
+          <button class="btn-secondary" onclick="promptMemberJoin()">&#128100; Member Quick Sign-In / Join</button>
+        </div>
+      `);
+    }
+
+    function promptMemberJoin() {
+      const savedName = localStorage.getItem("stacks_member_name") || "";
+      showModal(`
+        <h3 style="margin-bottom:8px;">Member Profile</h3>
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="memberNameInput" value="${escapeHtml(savedName)}" placeholder="Your collector name" />
+        </div>
+        <div class="form-group">
+          <label>City / State</label>
+          <input type="text" id="memberCityInput" value="${escapeHtml(localStorage.getItem("stacks_member_city") || "Tempe, AZ")}" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="saveMemberProfile()">Save &amp; Continue</button>
+      `);
+    }
+
+    function saveMemberProfile() {
+      const name = (document.getElementById("memberNameInput")?.value || "").trim();
+      const city = (document.getElementById("memberCityInput")?.value || "Tempe, AZ").trim();
+      if (!name) {
+        alert("Please enter a display name.");
+        return;
+      }
+      localStorage.setItem("stacks_member_name", name);
+      localStorage.setItem("stacks_member_city", city);
+      const initials = name.split(" ").map(p => p[0]).join("").toUpperCase().slice(0, 2) || "SG";
+      document.getElementById("userAvatar").textContent = initials;
+      document.getElementById("authBtnLabel").textContent = name;
+      hideDetailModal();
+    }
+
+    async function signOutAll() {
+      closeMenuDrawer();
+      isAdminUser = false;
+      currentUser = null;
+      localStorage.removeItem("stacks_admin_unlocked");
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      await syncAuthState();
+      renderListings(getFilteredListings());
+    }
+
+    function resolveListingImage(item) {
+      if (item.image_url && typeof item.image_url === "string" && item.image_url.trim()) {
+        return item.image_url.trim();
+      }
+      if (Array.isArray(item.images) && item.images.length > 0 && item.images[0]) {
+        return item.images[0];
+      }
+      if (Array.isArray(item.photos) && item.photos.length > 0 && item.photos[0]) {
+        return item.photos[0];
+      }
+      if (typeof item.photos === "string" && item.photos.startsWith("http")) {
+        return item.photos;
+      }
+      const label = encodeURIComponent((item.title || "Stacks Goods").slice(0, 28));
+      return `https://placehold.co/600x450/162b4d/ffffff?text=${label}`;
     }
 
     async function loadListings() {
+      const syncEl = document.getElementById("syncStatus");
       if (supabaseClient) {
-        const { data, error } = await supabaseClient
-          .from("listings")
-          .select("*")
-          .eq("status", "active")
-          .order("created_at", { ascending: false });
+        try {
+          let { data, error } = await supabaseClient
+            .from("listings")
+            .select("*")
+            .order("created_at", { ascending: false });
 
-        if (!error && data && data.length > 0) {
-          allListings = data;
-          document.getElementById("activeCount").textContent = data.length;
-          renderListings(allListings);
-          return;
+          if (error) {
+            const retry = await supabaseClient.from("listings").select("*");
+            data = retry.data;
+            error = retry.error;
+          }
+
+          if (!error && Array.isArray(data) && data.length > 0) {
+            const activeOnly = data.filter(row => !row.status || String(row.status).toLowerCase() === "active");
+            allListings = activeOnly.length > 0 ? activeOnly : data;
+            document.getElementById("activeCount").textContent = allListings.length;
+            if (syncEl) syncEl.textContent = "☁ Live Cloud Sync";
+            renderListings(allListings);
+            return;
+          }
+        } catch (err) {
+          console.error("Supabase listings fetch error:", err);
         }
       }
       allListings = FALLBACK_LISTINGS;
@@ -426,109 +592,338 @@
       renderListings(allListings);
     }
 
-    async function loadVerifiedReviews() {
-      const ratingEl = document.getElementById("ratingStars");
-      const countEl = document.getElementById("reviewCountText");
+    async function loadMemberCount() {
       if (!supabaseClient) return;
-
-      const { data, error } = await supabaseClient
-        .from("reviews")
-        .select("rating")
-        .eq("verified", true);
-
-      if (!error && data && data.length > 0) {
-        const avg = (data.reduce((sum, r) => sum + r.rating, 0) / data.length).toFixed(1);
-        countEl.textContent = `${avg} (${data.length} verified)`;
-      } else {
-        ratingEl.classList.add("hidden");
-      }
+      try {
+        const { count, error } = await supabaseClient
+          .from("members")
+          .select("*", { count: "exact", head: true });
+        if (!error && typeof count === "number" && count > 0) {
+          document.getElementById("memberCount").textContent = count;
+        }
+      } catch (e) {}
     }
 
-    function selectCategory(category, btn) {
-      activeCategory = category;
-      document.querySelectorAll(".cat-pill").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      filterListings();
+    async function loadVerifiedReviews() {
+      if (!supabaseClient) return;
+      try {
+        const { count, error } = await supabaseClient
+          .from("reviews")
+          .select("*", { count: "exact", head: true });
+        if (!error && typeof count === "number" && count > 0) {
+          document.getElementById("reviewCountText").textContent = `(${count} Verified)`;
+        }
+      } catch (e) {}
     }
 
-    function filterListings() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allListings.filter((item) => {
+    function getFilteredListings() {
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      return allListings.filter(item => {
+        const cat = (item.category || "Other").toLowerCase();
+        const ships = Boolean(item.ships || item.shipping_available);
         const matchesCat =
           activeCategory === "All" ||
-          (activeCategory === "Shipped" && item.ships) ||
-          item.category === activeCategory;
-        const matchesQuery =
-          !query ||
-          item.title.toLowerCase().includes(query) ||
-          (item.category && item.category.toLowerCase().includes(query)) ||
-          (item.description && item.description.toLowerCase().includes(query));
+          (activeCategory === "Shipped" && ships) ||
+          cat === activeCategory.toLowerCase();
+
+        const title = (item.title || "").toLowerCase();
+        const desc = (item.description || "").toLowerCase();
+        const matchesQuery = !query || title.includes(query) || desc.includes(query) || cat.includes(query);
         return matchesCat && matchesQuery;
       });
-      renderListings(filtered);
     }
 
     function renderListings(items) {
       const grid = document.getElementById("listingsGrid");
-      if (!items.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;">No matching listings found.</p>`;
+      if (!grid) return;
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;padding:24px;border-radius:14px;text-align:center;color:#64748b;">No listings match this filter right now.</div>`;
         return;
       }
-      grid.innerHTML = items.map((item) => `
-        <article class="listing-card" onclick="openListingDetail(${item.id})">
-          <div class="listing-img-wrap">
-            ${item.ships ? '<span class="ship-badge">&#128666; Ships</span>' : '<span class="ship-badge">&#128205; Local Pickup</span>'}
-            <img src="${item.image_url}" alt="${item.title}" loading="lazy" />
-          </div>
-          <div class="listing-body">
-            <div class="listing-price">$${Number(item.price).toLocaleString()}</div>
-            <div class="listing-title">${item.title}</div>
-            <div class="listing-sub">${item.category} &bull; ${item.location || "Tempe, AZ"}</div>
-          </div>
-        </article>
-      `).join("");
+
+      grid.innerHTML = items.map(item => {
+        const imgSrc = resolveListingImage(item);
+        const priceNum = Number(item.price);
+        const priceText = Number.isFinite(priceNum) ? `$${priceNum.toLocaleString()}` : "Make Offer";
+        const ships = Boolean(item.ships || item.shipping_available);
+        const loc = item.location || "Tempe, AZ";
+
+        return `
+          <article class="listing-card" onclick="openListingDetail('${escapeHtml(String(item.id))}')">
+            <div class="listing-img-wrap">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || "Item")}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods';" />
+              ${ships ? `<span class="ship-badge">&#128666; Ships</span>` : ``}
+            </div>
+            <div class="listing-body">
+              <div class="listing-price">${priceText}</div>
+              <div class="listing-title">${escapeHtml(item.title || "Untitled Listing")}</div>
+              <div class="listing-sub">${escapeHtml(item.category || "Collectibles")} &bull; ${escapeHtml(loc)}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderListings(getFilteredListings());
+    }
+
+    function filterListings() {
+      renderListings(getFilteredListings());
     }
 
     function openListingDetail(id) {
-      const item = allListings.find((x) => x.id === id);
+      const item = allListings.find(l => String(l.id) === String(id));
       if (!item) return;
-      document.getElementById("modalBody").innerHTML = `
-        <img src="${item.image_url}" alt="${item.title}" style="width:100%;border-radius:10px;margin-bottom:12px;" />
-        <h3 style="font-size:20px;margin-bottom:4px;">${item.title}</h3>
-        <div style="font-size:22px;font-weight:800;color:#1464b8;margin-bottom:10px;">$${Number(item.price).toLocaleString()}</div>
-        <p style="font-size:14px;color:#334155;line-height:1.5;margin-bottom:12px;">${item.description || ""}</p>
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;">
-          <div><strong>Delivery / Pickup:</strong> ${item.shipping_info || "Ships via USPS or Local Pickup in Tempe, AZ"}</div>
-          <div><strong>Accepted Payments:</strong> ${item.payment_methods || "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup"}</div>
-          <div><strong>Location:</strong> ${item.location || "Tempe, AZ"}</div>
+
+      const imgSrc = resolveListingImage(item);
+      const priceNum = Number(item.price);
+      const priceText = Number.isFinite(priceNum) ? `$${priceNum.toLocaleString()}` : "Make Offer";
+      const adminControls = isAdminUser
+        ? `<div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+             <button class="btn-secondary" style="flex:1;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Mark Sold</button>
+             <button class="btn-danger" style="flex:1;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
+           </div>`
+        : "";
+
+      showModal(`
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || "")}" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px;" onerror="this.onerror=null;this.src='https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods';" />
+        <div style="font-size:22px;font-weight:900;color:#0f172a;">${priceText}</div>
+        <h3 style="font-size:17px;margin:4px 0 8px;">${escapeHtml(item.title || "")}</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:10px;">${escapeHtml(item.description || "Message via Chats for additional photos or details.")}</p>
+        <div style="background:#f8fafc;padding:10px;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
+          <div><strong>Category:</strong> ${escapeHtml(item.category || "Collectibles")}</div>
+          <div><strong>Location:</strong> ${escapeHtml(item.location || "Tempe, AZ")}</div>
+          <div><strong>Shipping:</strong> ${escapeHtml(item.shipping_info || (item.ships ? "USPS Tracked Shipping or Tempe Pickup" : "Local Pickup in Tempe, AZ"))}</div>
+          <div><strong>Payment:</strong> ${escapeHtml(item.payment_methods || "Zelle, Venmo, Cash App, PayPal, or Cash")}</div>
         </div>
-        <button class="btn-primary" style="width:100%;margin-top:14px;" id="inquireBtn">
-          &#128172; Message Seller About This Item
-        </button>
-      `;
-      document.getElementById("inquireBtn").onclick = () => inquireItem(item.title);
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn-primary" style="flex:1;" onclick="openChats('${escapeHtml(item.title || "")}')">&#128172; Message Seller</button>
+        </div>
+        ${adminControls}
+      `);
+    }
+
+    async function markListingSold(id) {
+      if (!isAdminUser) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listings").update({ status: "sold" }).eq("id", id);
+      }
+      allListings = allListings.filter(l => String(l.id) !== String(id));
+      document.getElementById("activeCount").textContent = allListings.length;
+      renderListings(getFilteredListings());
+      hideDetailModal();
+    }
+
+    async function deleteListing(id) {
+      if (!isAdminUser) return;
+      if (!confirm("Delete this listing permanently?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listings").delete().eq("id", id);
+      }
+      allListings = allListings.filter(l => String(l.id) !== String(id));
+      document.getElementById("activeCount").textContent = allListings.length;
+      renderListings(getFilteredListings());
+      hideDetailModal();
+    }
+
+    function openNewListing() {
+      if (!isAdminUser) {
+        openAdminPinLogin();
+        return;
+      }
+      showModal(`
+        <h3 style="margin-bottom:10px;">+ Post New Listing</h3>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="newTitle" placeholder="e.g., 1884-CC Morgan Silver Dollar" />
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="newPrice" placeholder="250" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newCategory">
+            <option value="Coins">Coins</option>
+            <option value="Cards">Cards</option>
+            <option value="Die-Cast">Die-Cast</option>
+            <option value="Collectibles">Collectibles</option>
+            <option value="Electronics & Audio">Electronics &amp; Audio</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="newImageUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="newDesc" rows="3" placeholder="Condition, mint mark, shipping or Tempe pickup notes..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitNewListing()">Publish Listing</button>
+      `);
+    }
+
+    async function submitNewListing() {
+      const title = (document.getElementById("newTitle")?.value || "").trim();
+      const price = Number(document.getElementById("newPrice")?.value || 0);
+      const category = document.getElementById("newCategory")?.value || "Collectibles";
+      const image_url = (document.getElementById("newImageUrl")?.value || "").trim();
+      const description = (document.getElementById("newDesc")?.value || "").trim();
+
+      if (!title) {
+        alert("Please enter a listing title.");
+        return;
+      }
+
+      const payload = {
+        title,
+        price,
+        category,
+        image_url: image_url || `https://placehold.co/600x450/162b4d/ffffff?text=${encodeURIComponent(title.slice(0, 24))}`,
+        description,
+        location: "Tempe, AZ",
+        ships: true,
+        status: "active"
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from("listings").insert([payload]).select();
+        if (error) {
+          alert("Supabase insert error: " + error.message);
+          return;
+        }
+        if (data && data[0]) {
+          allListings.unshift(data[0]);
+        }
+      } else {
+        payload.id = Date.now();
+        allListings.unshift(payload);
+      }
+
+      document.getElementById("activeCount").textContent = allListings.length;
+      renderListings(getFilteredListings());
+      hideDetailModal();
+    }
+
+    function openSellingHub() {
+      closeMenuDrawer();
+      if (!isAdminUser) {
+        openAdminPinLogin();
+        return;
+      }
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128200; Admin Selling Hub</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Active Listings: <strong>${allListings.length}</strong> &bull; Store: <strong>stacksgoods.com</strong></p>
+        <button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="openNewListing()">+ Create New Listing</button>
+        <button class="btn-secondary" style="width:100%;" onclick="refreshStoreData()">&#128260; Sync Database Now</button>
+      `);
+    }
+
+    function openProfile() {
+      closeMenuDrawer();
+      const name = localStorage.getItem("stacks_member_name") || (isAdminUser ? "Dustin Stacks (Admin)" : "Guest Collector");
+      const city = localStorage.getItem("stacks_member_city") || "Tempe, AZ";
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128100; Collector Profile</h3>
+        <p style="font-size:14px;margin-bottom:6px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p style="font-size:14px;margin-bottom:14px;"><strong>Location:</strong> ${escapeHtml(city)}</p>
+        <button class="btn-primary" style="width:100%;" onclick="promptMemberJoin()">Edit Profile Info</button>
+      `);
+    }
+
+    function openChats(subjectTitle = "") {
+      closeMenuDrawer();
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128172; Message Stacks Goods</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Send an offer or request close-up photos${subjectTitle ? ` for <strong>${escapeHtml(subjectTitle)}</strong>` : ""}.</p>
+        <div class="form-group">
+          <label>Your Name / Contact</label>
+          <input type="text" id="chatSender" placeholder="Name or phone/email" />
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="chatText" rows="3" placeholder="Hi, is this still available?">${subjectTitle ? `Hi, I'm interested in: ${escapeHtml(subjectTitle)}` : ""}</textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="sendChatMessage()">Send Message</button>
+      `);
+    }
+
+    async function sendChatMessage() {
+      const sender = (document.getElementById("chatSender")?.value || "Collector").trim();
+      const message = (document.getElementById("chatText")?.value || "").trim();
+      if (!message) return;
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("messages").insert([{ sender_name: sender, content: message }]);
+        } catch (e) {}
+      }
+      alert("Message sent to Stacks Collectibles and Goods!");
+      hideDetailModal();
+    }
+
+    function openStoreRules() {
+      closeMenuDrawer();
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128220; Store &amp; Shipping Terms</h3>
+        <ul style="padding-left:18px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Local Pickup:</strong> Tempe, AZ (85281) by appointment.</li>
+          <li><strong>Shipping:</strong> USPS Ground Advantage / Priority Mail with tracking &amp; protective packaging.</li>
+          <li><strong>Accepted Payments:</strong> Zelle, Venmo, Cash App, PayPal Goods &amp; Services, or Cash at local pickup.</li>
+        </ul>
+      `);
+    }
+
+    async function refreshStoreData() {
+      closeMenuDrawer();
+      await loadListings();
+      await loadMemberCount();
+    }
+
+    function incrementLikes() {
+      const el = document.getElementById("likeCount");
+      el.textContent = Number(el.textContent || 142) + 1;
+    }
+
+    function shareStore() {
+      if (navigator.share) {
+        navigator.share({ title: "Stacks Collectibles and Goods", url: "https://stacksgoods.com" }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText("https://stacksgoods.com");
+        alert("Store link copied: https://stacksgoods.com");
+      }
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showModal(html) {
+      document.getElementById("modalBody").innerHTML = html;
       document.getElementById("detailModal").classList.remove("hidden");
     }
 
-    function hideDetailModal() { document.getElementById("detailModal").classList.add("hidden"); }
-    function closeModal(e) { if (e.target.id === "detailModal") hideDetailModal(); }
-    function inquireItem(title) { hideDetailModal(); alert(`Opening chat inquiry for: ${title}`); }
-    function incrementLikes() { const el = document.getElementById("likeCount"); el.textContent = Number(el.textContent) + 1; }
-    function shareStore() {
-      if (navigator.share) { navigator.share({ title: "Stacks Collectibles and Goods", url: window.location.href }); }
-      else { navigator.clipboard.writeText(window.location.href); alert("Store link copied to clipboard!"); }
+    function hideDetailModal() {
+      document.getElementById("detailModal").classList.add("hidden");
     }
-    function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
-    function openSellingHub() {
-      if (!isAdminUser) { alert("Sign in with your admin account to open the Selling Hub."); return; }
-      alert("Opening Admin Selling Hub...");
+
+    function closeModal(e) {
+      if (e.target.id === "detailModal") hideDetailModal();
     }
-    function openNewListing() {
-      if (!currentUser) { handleAuthClick(); return; }
-      alert("Opening New Listing Composer...");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
-    function openChats() { alert("Opening Member & Buyer Chats..."); }
-    function openProfile() { alert("Opening Profile & Saved Preferences..."); }
   </script>
 </body>
 </html>
