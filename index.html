@@ -24,7 +24,7 @@
       width: 38px; height: 38px; border-radius: 50%; background: #141b29;
       color: #f4b400; border: 2px solid #f4b400; display: flex;
       align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
-      flex-shrink: 0; overflow: hidden;
+      flex-shrink: 0; overflow: hidden; cursor: pointer;
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
     .brand-stack { display: flex; flex-direction: column; min-width: 0; }
@@ -47,9 +47,10 @@
       display: flex; align-items: center; justify-content: center;
     }
     .dropdown-menu {
-      position: fixed; top: 58px; right: 14px; width: 245px; background: #ffffff;
+      position: fixed; top: 58px; right: 14px; width: 255px; background: #ffffff;
       border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
       z-index: 180; overflow: hidden; display: flex; flex-direction: column;
+      max-height: 80vh; overflow-y: auto;
     }
     .dropdown-item {
       background: none; border: none; border-bottom: 1px solid #f1f5f9;
@@ -81,10 +82,17 @@
       background-size: cover;
       background-position: center 50%;
       color: #ffffff; padding: 36px 16px 54px;
+      cursor: pointer;
     }
     .hero-banner.has-wallpaper::before {
       content: ""; position: absolute; inset: 0;
-      background: rgba(11, 22, 44, 0.52);
+      background: rgba(11, 22, 44, 0.45);
+    }
+    .hero-edit-hint {
+      position: absolute; top: 10px; right: 10px; z-index: 3;
+      background: rgba(15, 23, 42, 0.78); color: #fbbf24;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
     }
     .hero-overlay { position: relative; z-index: 1; }
     .hero-overlay h1 { font-size: 38px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 10px rgba(0,0,0,0.55); }
@@ -94,6 +102,7 @@
       position: relative; z-index: 2;
       width: 96px; height: 96px; margin: -48px auto 10px; border-radius: 50%;
       background: #ffffff; padding: 4px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      cursor: pointer;
     }
     .store-logo-inner {
       width: 100%; height: 100%; border-radius: 50%; background: #141b29; color: #ffffff;
@@ -137,14 +146,16 @@
       border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
     .cat-pill.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
+    .cat-pill.chat-pill { border-color: #1464b8; color: #1464b8; background: #eff6ff; }
+    .cat-pill.chat-pill.active { background: #1464b8; color: #ffffff; }
     .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
     .listing-card {
       background: #ffffff; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); cursor: pointer;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       transition: transform 0.15s ease; display: flex; flex-direction: column;
     }
     .listing-card:hover { transform: translateY(-2px); }
-    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #162b4d; overflow: hidden; }
+    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #162b4d; overflow: hidden; cursor: pointer; }
     .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ship-badge {
       position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85);
@@ -154,17 +165,44 @@
       position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.8);
       color: #ffffff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
     }
-    .listing-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .listing-body { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 4px; flex: 1; cursor: pointer; }
     .listing-price { font-size: 17px; font-weight: 800; color: #0f172a; }
     .listing-title { font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.3; }
     .listing-sub { font-size: 11px; color: #64748b; margin-top: auto; }
+    .listing-card-footer {
+      display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
+    }
+    .card-foot-btn {
+      background: none; border: none; padding: 8px 4px; font-size: 11px; font-weight: 700;
+      color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .card-foot-btn:first-child { border-right: 1px solid #e2e8f0; }
+    .card-foot-btn:hover { background: #eff6ff; color: #1464b8; }
+    .inline-chat-panel {
+      background: #ffffff; border-radius: 16px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .chat-feed {
+      max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      margin: 12px 0; padding-right: 4px;
+    }
+    .chat-bubble {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px;
+    }
+    .chat-bubble.offer-bubble { background: #eff6ff; border-color: #bfdbfe; }
+    .chat-meta {
+      display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+      color: #64748b; margin-bottom: 4px; gap: 6px;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 200;
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-card {
       background: #ffffff; border-radius: 16px; max-width: 500px; width: 100%;
-      padding: 20px; position: relative; max-height: 86vh; overflow-y: auto;
+      padding: 20px; position: relative; max-height: 88vh; overflow-y: auto;
     }
     .modal-close {
       position: absolute; top: 12px; right: 14px; background: #f1f5f9; border: none;
@@ -193,10 +231,26 @@
     .form-group input, .form-group select, .form-group textarea {
       padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; width: 100%;
     }
+    .upload-btn-row { display: flex; gap: 8px; margin-top: 4px; }
+    .upload-pill-btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed #1464b8;
+      background: #eff6ff; color: #1464b8; font-size: 12px; font-weight: 700;
+      text-align: center; cursor: pointer;
+    }
     .member-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px;
       font-size: 13px;
+    }
+    .status-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-banned { background: #fee2e2; color: #991b1b; }
+    .comment-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px;
+      margin-bottom: 8px; font-size: 12px;
     }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #ffffff;
@@ -221,7 +275,7 @@
 <body>
   <header class="top-header">
     <div class="header-left">
-      <div class="avatar-circle" id="userAvatar">DU</div>
+      <div class="avatar-circle" id="userAvatar" onclick="handleAvatarTap()" title="Tap to edit profile picture">DU</div>
       <div class="brand-stack">
         <div class="brand-row">
           <span class="brand-name" id="headerBrandName">Stacks Collectibles</span>
@@ -244,9 +298,10 @@
     <button class="dropdown-item admin-opt hidden" id="menuAdminControlBtn" onclick="openAdminControlCenter('wallpaper')">&#128736; Admin Control Center</button>
     <button class="dropdown-item admin-opt hidden" id="menuEditWallpaperBtn" onclick="openAdminControlCenter('wallpaper')">&#127912; Edit Wallpaper &amp; Logo</button>
     <button class="dropdown-item admin-opt hidden" id="menuEditPageBtn" onclick="openAdminControlCenter('page')">&#128221; Edit Site Page &amp; Rules</button>
-    <button class="dropdown-item admin-opt hidden" id="menuMembersBtn" onclick="openAdminControlCenter('members')">&#128101; Member Controls</button>
+    <button class="dropdown-item admin-opt hidden" id="menuMembersBtn" onclick="openAdminControlCenter('members')">&#128101; Members &amp; Approvals</button>
+    <button class="dropdown-item admin-opt hidden" id="menuModerationBtn" onclick="openAdminControlCenter('moderation')">&#128172; Moderate Comments &amp; Chats</button>
     <button class="dropdown-item" onclick="openSellingHub()">&#128200; Selling Hub</button>
-    <button class="dropdown-item" onclick="openProfile()">&#128100; Member Profile</button>
+    <button class="dropdown-item" onclick="openProfile()">&#128100; My Profile &amp; PIN</button>
     <button class="dropdown-item" onclick="openStoreRules()">&#128220; Store &amp; Shipping Rules</button>
     <button class="dropdown-item" onclick="refreshStoreData()">&#128260; Refresh Cloud Sync</button>
     <button class="dropdown-item hidden" id="menuSignOutBtn" onclick="signOutAll()">&#128682; Sign Out</button>
@@ -261,7 +316,8 @@
 
   <main class="main-container">
     <section class="store-card">
-      <div class="hero-banner" id="heroBanner">
+      <div class="hero-banner" id="heroBanner" onclick="handleWallpaperTap()">
+        <span class="hero-edit-hint hidden" id="heroEditHint">&#128247; Tap to Edit Wallpaper</span>
         <div class="hero-overlay">
           <h1 id="heroTitleText">STACKS</h1>
           <p class="hero-sub" id="heroSubText">COLLECTIBLES AND GOODS</p>
@@ -269,7 +325,7 @@
         </div>
       </div>
 
-      <div class="store-logo-ring">
+      <div class="store-logo-ring" onclick="handleLogoTap()" title="Tap to edit store logo">
         <div class="store-logo-inner" id="storeLogoInner">
           <span class="logo-top">STACKS</span>
           <span class="logo-box">&#128230;</span>
@@ -279,7 +335,7 @@
 
       <div class="store-info">
         <h2 id="storeHeadingText">Stacks Collectibles and Goods <span class="verified-check">&#10004;</span></h2>
-        <p class="store-meta" id="storeMetaLine">Tempe, AZ &bull; Verified Collector Store</p>
+        <p class="store-meta" id="storeMetaLine">Tempe, AZ &bull; 18+ Verified Collector Store</p>
 
         <div class="trust-row">
           <span class="rating-stars" id="ratingStars" title="Verified Buyer Rating">&#9733;&#9733;&#9733;&#9733;&#9733; <small id="reviewCountText">(Verified)</small></span>
@@ -303,6 +359,7 @@
 
     <nav class="category-bar" id="categoryBar">
       <button class="cat-pill active" data-cat="All" onclick="selectCategory('All', this)">For You</button>
+      <button class="cat-pill chat-pill" data-cat="Chats" onclick="selectCategory('Chats', this)">&#128172; Chats &amp; Offers</button>
       <button class="cat-pill" data-cat="Shipped" onclick="selectCategory('Shipped', this)">&#128666; Shipped</button>
       <button class="cat-pill" data-cat="Coins" onclick="selectCategory('Coins', this)">Coins</button>
       <button class="cat-pill" data-cat="Cards" onclick="selectCategory('Cards', this)">Cards</button>
@@ -313,6 +370,7 @@
     </nav>
 
     <section class="listings-grid" id="listingsGrid"></section>
+    <section class="inline-chat-panel hidden" id="homeChatsSection"></section>
   </main>
 
   <div class="modal-backdrop hidden" id="detailModal" onclick="closeModal(event)">
@@ -323,22 +381,22 @@
   </div>
 
   <footer class="bottom-nav">
-    <button class="nav-item active" onclick="scrollToTop()">
+    <button class="nav-item active" id="navHomeBtn" onclick="goHomeTab()">
       <span class="nav-icon">&#127968;</span>
       <span>Home</span>
     </button>
-    <button class="nav-item" onclick="openSellingHub()">
+    <button class="nav-item" id="navSellingBtn" onclick="openSellingHub()">
       <span class="nav-icon">&#127991;</span>
       <span>Selling</span>
     </button>
     <div class="fab-slot">
       <button class="fab-add" id="fabAddBtn" onclick="openNewListing()" title="Post Listing">+</button>
     </div>
-    <button class="nav-item" onclick="openChats()">
+    <button class="nav-item" id="navChatsBtn" onclick="openChatsTab()">
       <span class="nav-icon">&#128172;</span>
       <span>Chats</span>
     </button>
-    <button class="nav-item" onclick="openProfile()">
+    <button class="nav-item" id="navProfileBtn" onclick="openProfile()">
       <span class="nav-icon">&#128100;</span>
       <span>Profile</span>
     </button>
@@ -348,16 +406,61 @@
     const SUPABASE_URL = "https://rxjueszszoggbdhichhq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB";
     const ADMIN_EMAIL = "dustinstack8181@gmail.com";
-    const ADMIN_PIN = "8181";
+    const DEFAULT_ADMIN_PIN = "8181";
+    const COMMENT_TTL_MS = 24 * 60 * 60 * 1000;
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
     let allListings = [];
+    let allChats = [];
+    let allMembers = [];
     let activeCategory = "All";
     let currentUser = null;
     let isAdminUser = localStorage.getItem("stacks_admin_unlocked") === "true";
+    let currentMember = loadCurrentMember();
+    let modalOpenFlag = false;
+
+    function getAdminPin() {
+      return localStorage.getItem("stacks_admin_pin") || DEFAULT_ADMIN_PIN;
+    }
+
+    function loadCurrentMember() {
+      try {
+        const raw = localStorage.getItem("stacks_current_member");
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCurrentMember(memberObj) {
+      currentMember = memberObj;
+      if (memberObj) {
+        localStorage.setItem("stacks_current_member", JSON.stringify(memberObj));
+      } else {
+        localStorage.removeItem("stacks_current_member");
+      }
+      renderHeaderIdentity();
+    }
+
+    function isApprovedMember() {
+      if (isAdminUser) return true;
+      return Boolean(currentMember && String(currentMember.status || "").toLowerCase() === "approved");
+    }
+
+    function getCurrentActorName() {
+      if (isAdminUser) return "Dustin Stacks (Admin)";
+      if (currentMember && currentMember.display_name) return currentMember.display_name;
+      return "Guest";
+    }
+
+    function getCurrentActorId() {
+      if (isAdminUser) return "admin_ds";
+      if (currentMember && currentMember.id) return String(currentMember.id);
+      return "";
+    }
 
     const DEFAULT_SITE_SETTINGS = {
       heroTitle: "STACKS",
@@ -411,40 +514,91 @@
 
       const logoInner = document.getElementById("storeLogoInner");
       if (siteSettings.logoUrl && siteSettings.logoUrl.trim()) {
-        logoInner.innerHTML = `<img src="${escapeHtml(siteSettings.logoUrl.trim())}" alt="Store Logo" onerror="this.parentElement.innerHTML='<span class='logo-top'>STACKS</span><span class='logo-box'>&#128230;</span><span class='logo-bottom'>GOODS<br/><small>.COM</small></span>';" />`;
+        logoInner.innerHTML = `<img src="${escapeHtml(siteSettings.logoUrl.trim())}" alt="Store Logo" onerror="this.parentElement.innerHTML='<span class=\'logo-top\'>STACKS</span><span class=\'logo-box\'>&#128230;</span><span class=\'logo-bottom\'>GOODS<br/><small>.COM</small></span>';" />`;
       } else {
         logoInner.innerHTML = `<span class="logo-top">STACKS</span><span class="logo-box">&#128230;</span><span class="logo-bottom">GOODS<br /><small>.COM</small></span>`;
       }
     }
 
-    const FALLBACK_LISTINGS = [
-      {
-        id: 1,
-        title: "Build-A-Bear Workshop Pokémon Snorlax Promo (Non-Holo)",
-        price: 250,
-        category: "Cards",
-        location: "Tempe, AZ",
-        ships: true,
-        shipping_info: "USPS Ground Advantage / Priority Insured ($6.50 flat rate) or Local Pickup in Tempe, AZ",
-        payment_methods: "Zelle, Venmo, Cash App, PayPal Goods & Services, or Cash at Pickup",
-        description: "Rare Build-A-Bear Workshop exclusive Pokémon promotional card (Non-Holo). Stored in protective sleeve and top loader.",
-        image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Build-A-Bear+Pokemon+Promo"
-      },
-      {
-        id: 2,
-        title: "Vintage U.S. Coins Lot — Silver & Collector Selection",
-        price: 100,
-        category: "Coins",
-        location: "Tempe, AZ",
-        ships: true,
-        shipping_info: "USPS Tracked Bubble Mailer ($5.50) or Local Pickup in Tempe, AZ",
-        payment_methods: "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup",
-        description: "Curated lot of vintage U.S. coins. Message via Chats for close-up obverse/reverse photos, dates, and mint marks.",
-        image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Vintage+U.S.+Coins"
+    function renderHeaderIdentity() {
+      const avatarEl = document.getElementById("userAvatar");
+      const authBtnLabel = document.getElementById("authBtnLabel");
+      const menuSignOutBtn = document.getElementById("menuSignOutBtn");
+
+      if (isAdminUser) {
+        const adminAvatar = localStorage.getItem("stacks_admin_avatar") || "";
+        if (adminAvatar) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(adminAvatar)}" alt="Admin" />`;
+        } else {
+          avatarEl.textContent = "DS";
+        }
+        authBtnLabel.textContent = "Admin Active";
+        menuSignOutBtn.classList.remove("hidden");
+        return;
       }
-    ];
+
+      if (currentMember) {
+        if (currentMember.avatar_url) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(currentMember.avatar_url)}" alt="Avatar" />`;
+        } else {
+          const initials = (currentMember.display_name || "MB")
+            .split(" ")
+            .map(p => p[0])
+            .join("")
+            .toUpperCase()
+            .slice(0, 2) || "MB";
+          avatarEl.textContent = initials;
+        }
+        const statusTag = isApprovedMember() ? "" : " (Pending)";
+        authBtnLabel.textContent = (currentMember.display_name || "Member") + statusTag;
+        menuSignOutBtn.classList.remove("hidden");
+      } else {
+        avatarEl.textContent = "DU";
+        authBtnLabel.textContent = "Sign In / Join";
+        menuSignOutBtn.classList.add("hidden");
+      }
+    }
+
+    function setupMobileBackNavigation() {
+      try {
+        history.replaceState({ view: "home", cat: "All" }, "", "#home");
+      } catch (e) {}
+
+      window.addEventListener("popstate", (event) => {
+        const drawer = document.getElementById("topMenuDrawer");
+        if (drawer && !drawer.classList.contains("hidden")) {
+          drawer.classList.add("hidden");
+          pushNavState({ view: activeCategory === "Chats" ? "chats" : "home", cat: activeCategory });
+          return;
+        }
+
+        if (modalOpenFlag) {
+          modalOpenFlag = false;
+          document.getElementById("detailModal").classList.add("hidden");
+          return;
+        }
+
+        const state = event.state;
+        if (state && state.cat) {
+          applyCategoryView(state.cat, false);
+        } else if (activeCategory !== "All") {
+          applyCategoryView("All", false);
+          pushNavState({ view: "home", cat: "All" });
+        } else {
+          pushNavState({ view: "home", cat: "All" });
+        }
+      });
+    }
+
+    function pushNavState(stateObj) {
+      try {
+        history.pushState(stateObj, "", `#${(stateObj.cat || "home").toLowerCase().replace(/\s+/g, "-")}`);
+      } catch (e) {}
+    }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      setupMobileBackNavigation();
+
       document.addEventListener("click", (e) => {
         const drawer = document.getElementById("topMenuDrawer");
         const toggle = document.getElementById("menuToggle");
@@ -456,8 +610,11 @@
       applySiteSettings();
       await syncAuthState();
       await loadCloudSettings();
+      await syncCurrentMemberRecord();
+      await purgeExpiredComments();
       await loadListings();
-      await loadMemberCount();
+      await loadMembersList();
+      await loadChats();
       await loadVerifiedReviews();
     });
 
@@ -473,6 +630,25 @@
       } catch (e) {}
     }
 
+    async function syncCurrentMemberRecord() {
+      if (!currentMember || !supabaseClient) return;
+      try {
+        const { data } = await supabaseClient
+          .from("members")
+          .select("*")
+          .eq("id", currentMember.id)
+          .limit(1);
+        if (data && data[0]) {
+          if (String(data[0].status || "").toLowerCase() === "banned") {
+            alert("Your membership was removed by the store administrator.");
+            saveCurrentMember(null);
+            return;
+          }
+          saveCurrentMember({ ...currentMember, ...data[0] });
+        }
+      } catch (e) {}
+    }
+
     function toggleMenu(e) {
       if (e) e.stopPropagation();
       document.getElementById("topMenuDrawer").classList.toggle("hidden");
@@ -484,15 +660,15 @@
 
     async function syncAuthState() {
       const adminBadge = document.getElementById("adminBadge");
-      const authBtnLabel = document.getElementById("authBtnLabel");
       const sellingHubBtn = document.getElementById("sellingHubBtn");
       const adminControlBtn = document.getElementById("adminControlBtn");
       const storeMetaLine = document.getElementById("storeMetaLine");
-      const menuSignOutBtn = document.getElementById("menuSignOutBtn");
+      const heroEditHint = document.getElementById("heroEditHint");
       const menuAdminControlBtn = document.getElementById("menuAdminControlBtn");
       const menuEditWallpaperBtn = document.getElementById("menuEditWallpaperBtn");
       const menuEditPageBtn = document.getElementById("menuEditPageBtn");
       const menuMembersBtn = document.getElementById("menuMembersBtn");
+      const menuModerationBtn = document.getElementById("menuModerationBtn");
 
       if (supabaseClient) {
         try {
@@ -504,40 +680,111 @@
         } catch (err) {}
       }
 
-      if (isAdminUser || currentUser) {
-        authBtnLabel.textContent = isAdminUser ? "Admin Active" : "Sign Out";
-        menuSignOutBtn.classList.remove("hidden");
-      } else {
-        authBtnLabel.textContent = "Sign In / Join";
-        menuSignOutBtn.classList.add("hidden");
-      }
+      renderHeaderIdentity();
 
       if (isAdminUser) {
         adminBadge.classList.remove("hidden");
         sellingHubBtn.classList.remove("hidden");
         adminControlBtn.classList.remove("hidden");
+        heroEditHint.classList.remove("hidden");
         menuAdminControlBtn.classList.remove("hidden");
         menuEditWallpaperBtn.classList.remove("hidden");
         menuEditPageBtn.classList.remove("hidden");
         menuMembersBtn.classList.remove("hidden");
+        menuModerationBtn.classList.remove("hidden");
         storeMetaLine.textContent = `Admin: DS • ${siteSettings.location || "Tempe, AZ"}`;
       } else {
         adminBadge.classList.add("hidden");
         sellingHubBtn.classList.add("hidden");
         adminControlBtn.classList.add("hidden");
+        heroEditHint.classList.add("hidden");
         menuAdminControlBtn.classList.add("hidden");
         menuEditWallpaperBtn.classList.add("hidden");
         menuEditPageBtn.classList.add("hidden");
         menuMembersBtn.classList.add("hidden");
-        storeMetaLine.textContent = `${siteSettings.location || "Tempe, AZ"} • Verified Collector Store`;
+        menuModerationBtn.classList.add("hidden");
+        storeMetaLine.textContent = `${siteSettings.location || "Tempe, AZ"} • 18+ Verified Collector Store`;
       }
+    }
+
+    function handleAvatarTap() {
+      if (isAdminUser) {
+        openProfilePhotoEditor(true);
+        return;
+      }
+      if (!currentMember) {
+        openAuthModal();
+        return;
+      }
+      openProfilePhotoEditor(false);
+    }
+
+    function handleWallpaperTap() {
+      if (isAdminUser) {
+        openAdminControlCenter("wallpaper");
+      }
+    }
+
+    function handleLogoTap() {
+      if (isAdminUser) {
+        openAdminControlCenter("wallpaper");
+      }
+    }
+
+    function openProfilePhotoEditor(forAdmin = false) {
+      const currentPic = forAdmin
+        ? (localStorage.getItem("stacks_admin_avatar") || "")
+        : (currentMember?.avatar_url || "");
+
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128247; ${forAdmin ? "Admin Profile Photo" : "Edit My Profile Photo"}</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Upload from your photo library, snap a live camera photo, or paste an image link.</p>
+        <div class="form-group">
+          <label>Upload or Take Photo</label>
+          <div class="upload-btn-row">
+            <label class="upload-pill-btn">
+              &#128444; Choose Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editAvatarUrlInput', 'avatarPreviewImg')" />
+            </label>
+            <label class="upload-pill-btn">
+              &#128248; Take Photo
+              <input type="file" accept="image/*" capture="user" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editAvatarUrlInput', 'avatarPreviewImg')" />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Or Photo URL</label>
+          <input type="text" id="editAvatarUrlInput" value="${escapeHtml(currentPic)}" placeholder="https://... or uploaded photo" />
+        </div>
+        <div style="text-align:center;margin-bottom:12px;">
+          <img id="avatarPreviewImg" src="${escapeHtml(currentPic)}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #cbd5e1;${currentPic ? "" : "display:none;"}" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="saveProfilePhoto(${forAdmin})">Save Profile Photo</button>
+      `);
+    }
+
+    async function saveProfilePhoto(forAdmin) {
+      const url = (document.getElementById("editAvatarUrlInput")?.value || "").trim();
+      if (forAdmin) {
+        localStorage.setItem("stacks_admin_avatar", url);
+      } else if (currentMember) {
+        const updated = { ...currentMember, avatar_url: url };
+        saveCurrentMember(updated);
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from("members").update({ avatar_url: url }).eq("id", currentMember.id);
+          } catch (e) {}
+        }
+      }
+      renderHeaderIdentity();
+      hideDetailModal();
     }
 
     function openAdminPinLogin() {
       closeMenuDrawer();
       showModal(`
         <h3 style="margin-bottom:8px;">&#128272; Admin PIN Login</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Enter your 4-digit Stacks Goods Admin PIN to unlock Wallpaper, Page Editor, Member Controls, and Selling Hub.</p>
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Enter your Admin PIN to unlock full page, wallpaper, member approval, comment, and chat controls.</p>
         <div class="form-group">
           <label for="adminPinInput">Admin PIN</label>
           <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
@@ -555,7 +802,7 @@
 
     async function verifyAdminPin() {
       const val = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (val === ADMIN_PIN) {
+      if (val === getAdminPin()) {
         isAdminUser = true;
         localStorage.setItem("stacks_admin_unlocked", "true");
         await syncAuthState();
@@ -573,12 +820,15 @@
         return;
       }
 
+      const pendingCount = allMembers.filter(m => String(m.status || "").toLowerCase() === "pending").length;
+
       const tabsHtml = `
         <h3 style="margin-bottom:10px;">&#128736; Admin Control Center</h3>
         <div class="admin-tabs">
           <button class="admin-tab ${activeTab === "wallpaper" ? "active" : ""}" onclick="openAdminControlCenter('wallpaper')">&#127912; Wallpaper &amp; Logo</button>
-          <button class="admin-tab ${activeTab === "page" ? "active" : ""}" onclick="openAdminControlCenter('page')">&#128221; Site Page &amp; Rules</button>
-          <button class="admin-tab ${activeTab === "members" ? "active" : ""}" onclick="openAdminControlCenter('members')">&#128101; Member Controls</button>
+          <button class="admin-tab ${activeTab === "page" ? "active" : ""}" onclick="openAdminControlCenter('page')">&#128221; Site Page &amp; PIN</button>
+          <button class="admin-tab ${activeTab === "members" ? "active" : ""}" onclick="openAdminControlCenter('members')">&#128101; Members${pendingCount ? ` (${pendingCount} Pending)` : ""}</button>
+          <button class="admin-tab ${activeTab === "moderation" ? "active" : ""}" onclick="openAdminControlCenter('moderation')">&#128172; Comments &amp; Chats</button>
           <button class="admin-tab ${activeTab === "listings" ? "active" : ""}" onclick="openAdminControlCenter('listings')">&#127991; Listings (${allListings.length})</button>
         </div>
       `;
@@ -587,8 +837,21 @@
         showModal(`
           ${tabsHtml}
           <div class="form-group">
-            <label>Banner Wallpaper Image URL</label>
-            <input type="url" id="editWallpaperUrl" value="${escapeHtml(siteSettings.wallpaperUrl || "")}" placeholder="https://... (leave blank for default navy gradient)" />
+            <label>Upload Banner Wallpaper (Gallery or Camera)</label>
+            <div class="upload-btn-row">
+              <label class="upload-pill-btn">
+                &#128444; Upload Photo
+                <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editWallpaperUrl', null, true)" />
+              </label>
+              <label class="upload-pill-btn">
+                &#128248; Take Photo
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editWallpaperUrl', null, true)" />
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Or Banner Wallpaper Image URL</label>
+            <input type="text" id="editWallpaperUrl" value="${escapeHtml(siteSettings.wallpaperUrl || "")}" placeholder="https://... or uploaded photo" oninput="previewWallpaperLive()" />
           </div>
           <div class="form-group">
             <label>Wallpaper Zoom (<span id="zoomValLabel">${siteSettings.wallpaperZoom || 100}%</span>)</label>
@@ -599,12 +862,25 @@
             <input type="range" id="editWallpaperPosY" min="0" max="100" value="${siteSettings.wallpaperPosY ?? 50}" oninput="document.getElementById('posYValLabel').textContent=this.value+'%';previewWallpaperLive();" />
           </div>
           <div class="form-group">
-            <label>Store Round Logo URL (Optional)</label>
-            <input type="url" id="editLogoUrl" value="${escapeHtml(siteSettings.logoUrl || "")}" placeholder="https://... (leave blank for STACKS GOODS badge)" />
+            <label>Upload Store Round Logo / Admin Avatar</label>
+            <div class="upload-btn-row">
+              <label class="upload-pill-btn">
+                &#128444; Upload Logo
+                <input type="file" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editLogoUrl')" />
+              </label>
+              <label class="upload-pill-btn">
+                &#128248; Take Logo Photo
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleSinglePhotoUpload(this, 'editLogoUrl')" />
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Or Store Round Logo URL</label>
+            <input type="text" id="editLogoUrl" value="${escapeHtml(siteSettings.logoUrl || "")}" placeholder="https://... (leave blank for STACKS GOODS badge)" />
           </div>
           <div style="display:flex;gap:8px;">
             <button class="btn-secondary" style="flex:1;" onclick="resetWallpaperDefaults()">Reset Default</button>
-            <button class="btn-primary" style="flex:1;" onclick="saveWallpaperSettings()">Save Wallpaper</button>
+            <button class="btn-primary" style="flex:1;" onclick="saveWallpaperSettings()">Save Wallpaper &amp; Logo</button>
           </div>
         `);
         return;
@@ -645,52 +921,104 @@
             <label>Accepted Payments Rule</label>
             <input type="text" id="editRulesPayments" value="${escapeHtml(siteSettings.rulesPayments)}" />
           </div>
-          <button class="btn-primary" style="width:100%;" onclick="savePageSettings()">Save Page &amp; Rules</button>
+          <div class="form-group">
+            <label>Change Admin PIN Code</label>
+            <input type="text" id="editAdminPinCode" inputmode="numeric" maxlength="8" value="${escapeHtml(getAdminPin())}" />
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="savePageSettings()">Save Page, Rules &amp; PIN</button>
         `);
         return;
       }
 
       if (activeTab === "members") {
-        showModal(`${tabsHtml}<p style="font-size:13px;color:#64748b;">Loading members...</p>`);
-        let membersList = [];
-        if (supabaseClient) {
-          try {
-            const { data } = await supabaseClient.from("members").select("*").order("created_at", { ascending: false });
-            if (Array.isArray(data)) membersList = data;
-          } catch (e) {}
-        }
-
-        const rowsHtml = membersList.length > 0
-          ? membersList.map(m => {
-              const mName = m.display_name || m.name || m.username || m.email || "Member";
-              const mRole = m.role || "Member";
+        await loadMembersList();
+        const rowsHtml = allMembers.length > 0
+          ? allMembers.map(m => {
+              const mName = m.display_name || m.name || m.email || "Member";
+              const st = String(m.status || "approved").toLowerCase();
+              const badgeCls = st === "approved" ? "status-approved" : (st === "banned" ? "status-banned" : "status-pending");
               const mId = m.id;
               return `
-                <div class="member-row">
-                  <div>
-                    <strong>${escapeHtml(mName)}</strong><br/>
-                    <span style="font-size:11px;color:#64748b;">${escapeHtml(m.email || m.city || "")} &bull; ${escapeHtml(mRole)}</span>
+                <div class="member-row" style="flex-direction:column;align-items:stretch;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                      <strong>${escapeHtml(mName)}</strong>
+                      <span class="status-pill ${badgeCls}">${escapeHtml(st.toUpperCase())}</span>
+                      <div style="font-size:11px;color:#64748b;">${escapeHtml(m.city || "Tempe, AZ")} &bull; 18+ Verified: ${m.is_adult ? "Yes" : "Checked"} &bull; PIN: ${escapeHtml(m.pin_code || "----")}</div>
+                    </div>
                   </div>
-                  <div style="display:flex;gap:6px;">
-                    <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="toggleMemberRole('${escapeHtml(String(mId))}', '${escapeHtml(mRole)}')">Role</button>
-                    <button class="btn-danger" style="padding:5px 8px;font-size:11px;" onclick="removeMember('${escapeHtml(String(mId))}')">Remove</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                    ${st !== "approved" ? `<button class="btn-primary" style="padding:5px 9px;font-size:11px;" onclick="adminApproveMember('${escapeHtml(String(mId))}')">&#10004; Approve</button>` : ``}
+                    <button class="btn-secondary" style="padding:5px 9px;font-size:11px;" onclick="adminEditMemberPrompt('${escapeHtml(String(mId))}')">Edit Member</button>
+                    <button class="btn-danger" style="padding:5px 9px;font-size:11px;" onclick="adminRemoveMember('${escapeHtml(String(mId))}')">Remove / Ban</button>
                   </div>
                 </div>
               `;
             }).join("")
-          : `<p style="font-size:13px;color:#64748b;margin-bottom:12px;">No member rows returned yet. Add a member below:</p>`;
+          : `<p style="font-size:13px;color:#64748b;margin-bottom:12px;">No member records yet.</p>`;
 
         showModal(`
           ${tabsHtml}
+          <p style="font-size:12px;color:#475569;margin-bottom:10px;">Only you (Admin) can approve new 18+ member joins, edit any member profile/PIN, or remove rule-breakers.</p>
           <div style="margin-bottom:12px;">${rowsHtml}</div>
           <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
-            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Add / Register Member</label>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Add Approved 18+ Member</label>
             <div style="display:flex;gap:6px;margin-bottom:8px;">
               <input type="text" id="newMemberName" placeholder="Member Name" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
-              <input type="text" id="newMemberCity" placeholder="City, ST" value="Tempe, AZ" style="width:110px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
+              <input type="text" id="newMemberPin" placeholder="4-digit PIN" maxlength="6" style="width:95px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
             </div>
-            <button class="btn-primary" style="width:100%;" onclick="adminAddMember()">+ Add Member</button>
+            <button class="btn-primary" style="width:100%;" onclick="adminAddMember()">+ Add &amp; Approve Member</button>
           </div>
+        `);
+        return;
+      }
+
+      if (activeTab === "moderation") {
+        await loadChats();
+        let commentsList = [];
+        if (supabaseClient) {
+          try {
+            const { data } = await supabaseClient.from("listing_comments").select("*").order("created_at", { ascending: false }).limit(40);
+            if (Array.isArray(data)) commentsList = data;
+          } catch (e) {}
+        }
+
+        const commentsHtml = commentsList.length > 0
+          ? commentsList.map(c => `
+              <div class="comment-box">
+                <div class="chat-meta">
+                  <strong>${escapeHtml(c.author_name || "Member")} (Listing #${escapeHtml(String(c.listing_id))})</strong>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn-secondary" style="padding:2px 6px;font-size:10px;" onclick="adminEditComment('${escapeHtml(String(c.id))}', '${escapeHtml(c.content || "")}')">Edit</button>
+                    <button class="btn-danger" style="padding:2px 6px;font-size:10px;" onclick="adminDeleteComment('${escapeHtml(String(c.id))}')">Delete</button>
+                  </div>
+                </div>
+                <div>${escapeHtml(c.content || "")}</div>
+              </div>
+            `).join("")
+          : `<p style="font-size:12px;color:#64748b;margin-bottom:10px;">No active listing comments (comments auto-delete after 24 hours).</p>`;
+
+        const chatsHtml = allChats.length > 0
+          ? allChats.slice(0, 25).map(ch => `
+              <div class="comment-box">
+                <div class="chat-meta">
+                  <strong>${escapeHtml(ch.sender_name || "Member")}</strong>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn-secondary" style="padding:2px 6px;font-size:10px;" onclick="editChatMessage('${escapeHtml(String(ch.id))}', '${escapeHtml(ch.content || "")}', true)">Edit</button>
+                    <button class="btn-danger" style="padding:2px 6px;font-size:10px;" onclick="deleteChatMessage('${escapeHtml(String(ch.id))}', true)">Delete</button>
+                  </div>
+                </div>
+                <div>${escapeHtml(ch.content || "")}</div>
+              </div>
+            `).join("")
+          : `<p style="font-size:12px;color:#64748b;">No chat messages yet.</p>`;
+
+        showModal(`
+          ${tabsHtml}
+          <h4 style="font-size:13px;margin-bottom:6px;">Listing Comments (24h Auto-Expire)</h4>
+          ${commentsHtml}
+          <h4 style="font-size:13px;margin:12px 0 6px;">Chats &amp; Offers Messages</h4>
+          ${chatsHtml}
         `);
         return;
       }
@@ -703,6 +1031,7 @@
               <div style="font-size:11px;color:#64748b;">$${Number(item.price || 0)} &bull; ${escapeHtml(item.category || "Other")}</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">Edit</button>
               <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Sold</button>
               <button class="btn-danger" style="padding:5px 8px;font-size:11px;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
             </div>
@@ -715,6 +1044,23 @@
           ${listRows || "<p style='font-size:13px;color:#64748b;'>No active listings.</p>"}
         `);
       }
+    }
+
+    async function handleSinglePhotoUpload(inputEl, targetInputId, previewImgId = null, liveWallpaper = false) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      const maxDim = liveWallpaper ? 1280 : 600;
+      const dataUrl = await fileToCompressedDataUrl(inputEl.files[0], maxDim, 0.8);
+      if (!dataUrl) return;
+      const target = document.getElementById(targetInputId);
+      if (target) target.value = dataUrl;
+      if (previewImgId) {
+        const prev = document.getElementById(previewImgId);
+        if (prev) {
+          prev.src = dataUrl;
+          prev.style.display = "inline-block";
+        }
+      }
+      if (liveWallpaper) previewWallpaperLive();
     }
 
     function previewWallpaperLive() {
@@ -759,6 +1105,12 @@
       siteSettings.rulesPickup = (document.getElementById("editRulesPickup")?.value || "").trim();
       siteSettings.rulesShipping = (document.getElementById("editRulesShipping")?.value || "").trim();
       siteSettings.rulesPayments = (document.getElementById("editRulesPayments")?.value || "").trim();
+
+      const newPin = (document.getElementById("editAdminPinCode")?.value || "").trim();
+      if (newPin && newPin.length >= 4) {
+        localStorage.setItem("stacks_admin_pin", newPin);
+      }
+
       await persistSiteSettings();
       applySiteSettings();
       await syncAuthState();
@@ -774,86 +1126,236 @@
       }
     }
 
+    async function loadMembersList() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from("members").select("*").order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          allMembers = data;
+          const approvedCount = data.filter(m => String(m.status || "approved").toLowerCase() === "approved").length;
+          document.getElementById("memberCount").textContent = Math.max(approvedCount, data.length);
+        }
+      } catch (e) {}
+    }
+
+    async function adminApproveMember(id) {
+      if (!isAdminUser) return;
+      if (supabaseClient) {
+        await supabaseClient.from("members").update({ status: "approved" }).eq("id", id);
+      }
+      await loadMembersList();
+      openAdminControlCenter("members");
+    }
+
+    function adminEditMemberPrompt(id) {
+      if (!isAdminUser) return;
+      const m = allMembers.find(x => String(x.id) === String(id));
+      if (!m) return;
+      showModal(`
+        <h3 style="margin-bottom:10px;">Edit Member: ${escapeHtml(m.display_name || m.name || "")}</h3>
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="adminEditMName" value="${escapeHtml(m.display_name || m.name || "")}" />
+        </div>
+        <div class="form-group">
+          <label>City / State</label>
+          <input type="text" id="adminEditMCity" value="${escapeHtml(m.city || "Tempe, AZ")}" />
+        </div>
+        <div class="form-group">
+          <label>Member PIN Code</label>
+          <input type="text" id="adminEditMPin" value="${escapeHtml(m.pin_code || "")}" maxlength="8" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="adminEditMStatus">
+            <option value="approved" ${m.status === "approved" ? "selected" : ""}>Approved</option>
+            <option value="pending" ${m.status === "pending" ? "selected" : ""}>Pending Approval</option>
+            <option value="banned" ${m.status === "banned" ? "selected" : ""}>Removed / Banned</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" style="flex:1;" onclick="openAdminControlCenter('members')">Back</button>
+          <button class="btn-primary" style="flex:1;" onclick="saveAdminMemberEdit('${escapeHtml(String(id))}')">Save Changes</button>
+        </div>
+      `);
+    }
+
+    async function saveAdminMemberEdit(id) {
+      if (!isAdminUser) return;
+      const display_name = (document.getElementById("adminEditMName")?.value || "").trim();
+      const city = (document.getElementById("adminEditMCity")?.value || "Tempe, AZ").trim();
+      const pin_code = (document.getElementById("adminEditMPin")?.value || "").trim();
+      const status = document.getElementById("adminEditMStatus")?.value || "approved";
+
+      if (supabaseClient) {
+        await supabaseClient.from("members").update({ display_name, city, pin_code, status }).eq("id", id);
+      }
+      await loadMembersList();
+      openAdminControlCenter("members");
+    }
+
     async function adminAddMember() {
+      if (!isAdminUser) return;
       const name = (document.getElementById("newMemberName")?.value || "").trim();
-      const city = (document.getElementById("newMemberCity")?.value || "Tempe, AZ").trim();
+      const pin = (document.getElementById("newMemberPin")?.value || "1234").trim();
       if (!name) return;
       if (supabaseClient) {
-        const { error } = await supabaseClient.from("members").insert([{ display_name: name, city, role: "Member" }]);
-        if (error) {
-          alert("Member insert note: " + error.message);
-        }
+        await supabaseClient.from("members").insert([{
+          display_name: name,
+          city: siteSettings.location || "Tempe, AZ",
+          pin_code: pin,
+          status: "approved",
+          is_adult: true,
+          role: "Member"
+        }]);
       }
-      await loadMemberCount();
+      await loadMembersList();
       openAdminControlCenter("members");
     }
 
-    async function toggleMemberRole(id, currentRole) {
-      if (!supabaseClient) return;
-      const nextRole = currentRole === "Verified" ? "Member" : "Verified";
-      await supabaseClient.from("members").update({ role: nextRole }).eq("id", id);
-      openAdminControlCenter("members");
-    }
-
-    async function removeMember(id) {
-      if (!confirm("Remove this member?")) return;
+    async function adminRemoveMember(id) {
+      if (!isAdminUser) return;
+      if (!confirm("Remove this member for security/rules violation?")) return;
       if (supabaseClient) {
         await supabaseClient.from("members").delete().eq("id", id);
       }
-      await loadMemberCount();
+      await loadMembersList();
       openAdminControlCenter("members");
     }
 
     function handleAuthClick() {
       closeMenuDrawer();
-      if (isAdminUser || currentUser) {
-        signOutAll();
+      if (isAdminUser || currentMember || currentUser) {
+        openProfile();
         return;
       }
+      openAuthModal();
+    }
+
+    function openAuthModal() {
       showModal(`
-        <h3 style="margin-bottom:8px;">Sign In / Join Stacks Goods</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Choose how you want to sign in:</p>
+        <h3 style="margin-bottom:8px;">Sign In / Join (18+ Adults Only)</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Public visitors can browse all listings. Join as an 18+ member (Admin-approved) to comment, chat, and make offers.</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
-          <button class="btn-primary" onclick="openAdminPinLogin()">&#128272; Store Owner / Admin PIN Login</button>
-          <button class="btn-secondary" onclick="promptMemberJoin()">&#128100; Member Quick Sign-In / Join</button>
+          <button class="btn-primary" onclick="openMemberLoginForm()">&#128273; Member PIN Sign-In</button>
+          <button class="btn-secondary" onclick="openMemberJoinForm()">&#128221; Request 18+ Membership</button>
+          <button class="btn-admin" onclick="openAdminPinLogin()">&#128272; Admin PIN Login</button>
         </div>
       `);
     }
 
-    function promptMemberJoin() {
-      const savedName = localStorage.getItem("stacks_member_name") || "";
+    function openMemberLoginForm() {
       showModal(`
-        <h3 style="margin-bottom:8px;">Member Profile</h3>
+        <h3 style="margin-bottom:8px;">&#128273; Member Sign-In</h3>
         <div class="form-group">
           <label>Display Name</label>
-          <input type="text" id="memberNameInput" value="${escapeHtml(savedName)}" placeholder="Your collector name" />
+          <input type="text" id="loginMemberName" placeholder="Your registered name" />
+        </div>
+        <div class="form-group">
+          <label>Personal PIN Code</label>
+          <input type="password" id="loginMemberPin" inputmode="numeric" maxlength="8" placeholder="Your PIN" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitMemberLogin()">Sign In</button>
+      `);
+    }
+
+    async function submitMemberLogin() {
+      const name = (document.getElementById("loginMemberName")?.value || "").trim();
+      const pin = (document.getElementById("loginMemberPin")?.value || "").trim();
+      if (!name || !pin) {
+        alert("Enter both your name and PIN.");
+        return;
+      }
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("members")
+          .select("*")
+          .ilike("display_name", name)
+          .eq("pin_code", pin)
+          .limit(1);
+
+        if (error || !data || !data[0]) {
+          alert("Member name or PIN not found.");
+          return;
+        }
+        if (String(data[0].status || "").toLowerCase() === "banned") {
+          alert("This account has been removed by the administrator.");
+          return;
+        }
+        saveCurrentMember(data[0]);
+        if (String(data[0].status || "").toLowerCase() !== "approved") {
+          alert("Signed in! Your 18+ membership is still awaiting Admin approval before you can comment or chat.");
+        }
+        hideDetailModal();
+        renderListings(getFilteredListings());
+      }
+    }
+
+    function openMemberJoinForm() {
+      showModal(`
+        <h3 style="margin-bottom:8px;">&#128221; Join Stacks Goods (18+ Only)</h3>
+        <p style="font-size:12px;color:#475569;margin-bottom:12px;">Membership is strictly for adults 18 and older and requires Admin approval.</p>
+        <div class="form-group">
+          <label>Display Name *</label>
+          <input type="text" id="joinNameInput" placeholder="Collector Name" />
         </div>
         <div class="form-group">
           <label>City / State</label>
-          <input type="text" id="memberCityInput" value="${escapeHtml(localStorage.getItem("stacks_member_city") || "Tempe, AZ")}" />
+          <input type="text" id="joinCityInput" value="Tempe, AZ" />
         </div>
-        <button class="btn-primary" style="width:100%;" onclick="saveMemberProfile()">Save &amp; Continue</button>
+        <div class="form-group">
+          <label>Create Your 4-Digit PIN Code *</label>
+          <input type="password" id="joinPinInput" inputmode="numeric" maxlength="8" placeholder="Choose a PIN you'll remember" />
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="joinAdultCheck" style="width:18px;height:18px;" />
+            I confirm I am 18 years of age or older and agree to follow store rules.
+          </label>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitMemberJoinRequest()">Submit 18+ Join Request</button>
       `);
     }
 
-    async function saveMemberProfile() {
-      const name = (document.getElementById("memberNameInput")?.value || "").trim();
-      const city = (document.getElementById("memberCityInput")?.value || "Tempe, AZ").trim();
-      if (!name) {
-        alert("Please enter a display name.");
+    async function submitMemberJoinRequest() {
+      const display_name = (document.getElementById("joinNameInput")?.value || "").trim();
+      const city = (document.getElementById("joinCityInput")?.value || "Tempe, AZ").trim();
+      const pin_code = (document.getElementById("joinPinInput")?.value || "").trim();
+      const isAdult = Boolean(document.getElementById("joinAdultCheck")?.checked);
+
+      if (!display_name || !pin_code) {
+        alert("Please enter your name and a PIN code.");
         return;
       }
-      localStorage.setItem("stacks_member_name", name);
-      localStorage.setItem("stacks_member_city", city);
-      const initials = name.split(" ").map(p => p[0]).join("").toUpperCase().slice(0, 2) || "SG";
-      document.getElementById("userAvatar").textContent = initials;
-      document.getElementById("authBtnLabel").textContent = name;
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("members").insert([{ display_name: name, city, role: "Member" }]);
-          await loadMemberCount();
-        } catch (e) {}
+      if (!isAdult) {
+        alert("Sorry — Stacks Collectibles and Goods is strictly 18+ adults only.");
+        return;
       }
+
+      const newRec = {
+        display_name,
+        city,
+        pin_code,
+        is_adult: true,
+        status: "pending",
+        role: "Member"
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from("members").insert([newRec]).select();
+        if (error) {
+          alert("Could not submit join request: " + error.message);
+          return;
+        }
+        if (data && data[0]) {
+          saveCurrentMember(data[0]);
+        }
+      } else {
+        newRec.id = Date.now();
+        saveCurrentMember(newRec);
+      }
+
+      alert("Join request submitted! You can browse all listings now; commenting and chat will unlock as soon as the Admin approves your 18+ membership.");
       hideDetailModal();
     }
 
@@ -862,6 +1364,7 @@
       isAdminUser = false;
       currentUser = null;
       localStorage.removeItem("stacks_admin_unlocked");
+      saveCurrentMember(null);
       if (supabaseClient) {
         try { await supabaseClient.auth.signOut(); } catch (e) {}
       }
@@ -958,15 +1461,6 @@
       return found;
     }
 
-    function resolveListingImage(item) {
-      const photos = getListingPhotos(item);
-      if (photos.length > 0) {
-        return photos[0];
-      }
-      const label = encodeURIComponent((item.title || "Stacks Goods").slice(0, 28));
-      return `https://placehold.co/600x450/162b4d/ffffff?text=${label}`;
-    }
-
     async function loadListings() {
       const syncEl = document.getElementById("syncStatus");
       if (supabaseClient) {
@@ -982,9 +1476,9 @@
             error = retry.error;
           }
 
-          if (!error && Array.isArray(data) && data.length > 0) {
+          if (!error && Array.isArray(data)) {
             const activeOnly = data.filter(row => !row.status || String(row.status).toLowerCase() === "active");
-            allListings = activeOnly.length > 0 ? activeOnly : data;
+            allListings = activeOnly;
             document.getElementById("activeCount").textContent = allListings.length;
             if (syncEl) syncEl.textContent = "☁ Live Cloud Sync";
             renderListings(allListings);
@@ -994,21 +1488,7 @@
           console.error("Supabase listings fetch error:", err);
         }
       }
-      allListings = FALLBACK_LISTINGS;
-      document.getElementById("activeCount").textContent = allListings.length;
       renderListings(allListings);
-    }
-
-    async function loadMemberCount() {
-      if (!supabaseClient) return;
-      try {
-        const { count, error } = await supabaseClient
-          .from("members")
-          .select("*", { count: "exact", head: true });
-        if (!error && typeof count === "number" && count > 0) {
-          document.getElementById("memberCount").textContent = count;
-        }
-      } catch (e) {}
     }
 
     async function loadVerifiedReviews() {
@@ -1058,16 +1538,20 @@
         const loc = item.location || "Tempe, AZ";
 
         return `
-          <article class="listing-card" onclick="openListingDetail('${escapeHtml(String(item.id))}')">
-            <div class="listing-img-wrap">
+          <article class="listing-card">
+            <div class="listing-img-wrap" onclick="openListingDetail('${escapeHtml(String(item.id))}', false)">
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || "Item")}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods';" />
               ${ships ? `<span class="ship-badge">&#128666; Ships</span>` : ``}
               ${photos.length > 1 ? `<span class="photo-count-badge">&#128247; ${photos.length}</span>` : ``}
             </div>
-            <div class="listing-body">
+            <div class="listing-body" onclick="openListingDetail('${escapeHtml(String(item.id))}', false)">
               <div class="listing-price">${priceText}</div>
               <div class="listing-title">${escapeHtml(item.title || "Untitled Listing")}</div>
               <div class="listing-sub">${escapeHtml(item.category || "Collectibles")} &bull; ${escapeHtml(loc)}</div>
+            </div>
+            <div class="listing-card-footer">
+              <button class="card-foot-btn" onclick="openListingDetail('${escapeHtml(String(item.id))}', true)">&#128172; Comment</button>
+              <button class="card-foot-btn" onclick="shareListing('${escapeHtml(String(item.id))}')">&#128279; Share</button>
             </div>
           </article>
         `;
@@ -1075,14 +1559,75 @@
     }
 
     function selectCategory(cat, btn) {
+      applyCategoryView(cat, true, btn);
+    }
+
+    function applyCategoryView(cat, shouldPush = true, btn = null) {
       activeCategory = cat;
-      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".cat-pill").forEach(p => {
+        p.classList.toggle("active", p.getAttribute("data-cat") === cat);
+      });
       if (btn) btn.classList.add("active");
-      renderListings(getFilteredListings());
+
+      const grid = document.getElementById("listingsGrid");
+      const chatSec = document.getElementById("homeChatsSection");
+
+      if (cat === "Chats") {
+        grid.classList.add("hidden");
+        chatSec.classList.remove("hidden");
+        renderHomeChatsSection();
+      } else {
+        chatSec.classList.add("hidden");
+        grid.classList.remove("hidden");
+        renderListings(getFilteredListings());
+      }
+
+      if (shouldPush) {
+        pushNavState({ view: cat === "Chats" ? "chats" : "home", cat });
+      }
+    }
+
+    function goHomeTab() {
+      applyCategoryView("All", true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openChatsTab() {
+      closeMenuDrawer();
+      applyCategoryView("Chats", true);
+      document.getElementById("categoryBar")?.scrollIntoView({ behavior: "smooth" });
     }
 
     function filterListings() {
+      if (activeCategory === "Chats") {
+        applyCategoryView("All", false);
+      }
       renderListings(getFilteredListings());
+    }
+
+    async function purgeExpiredComments() {
+      if (!supabaseClient) return;
+      try {
+        const cutoffIso = new Date(Date.now() - COMMENT_TTL_MS).toISOString();
+        await supabaseClient.from("listing_comments").delete().lt("created_at", cutoffIso);
+      } catch (e) {}
+    }
+
+    async function fetchListingComments(listingId) {
+      await purgeExpiredComments();
+      if (!supabaseClient) return [];
+      try {
+        const cutoffIso = new Date(Date.now() - COMMENT_TTL_MS).toISOString();
+        const { data, error } = await supabaseClient
+          .from("listing_comments")
+          .select("*")
+          .eq("listing_id", listingId)
+          .gte("created_at", cutoffIso)
+          .order("created_at", { ascending: true });
+        return (!error && Array.isArray(data)) ? data : [];
+      } catch (e) {
+        return [];
+      }
     }
 
     function switchDetailPhoto(url, thumbEl) {
@@ -1092,7 +1637,7 @@
       if (thumbEl) thumbEl.classList.add("active-thumb");
     }
 
-    function openListingDetail(id) {
+    async function openListingDetail(id, focusComment = false) {
       const item = allListings.find(l => String(l.id) === String(id));
       if (!item) return;
 
@@ -1104,17 +1649,60 @@
 
       const priceNum = Number(item.price);
       const priceText = Number.isFinite(priceNum) ? `$${priceNum.toLocaleString()}` : "Make Offer";
-      const adminControls = isAdminUser
-        ? `<div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+
+      const isOwner = Boolean(
+        isAdminUser ||
+        (currentMember && item.owner_id && String(item.owner_id) === String(currentMember.id))
+      );
+
+      const ownerControls = isOwner
+        ? `<div style="display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;flex-wrap:wrap;">
+             <button class="btn-secondary" style="flex:1;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">&#9998; Edit Listing &amp; Photos</button>
              <button class="btn-secondary" style="flex:1;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Mark Sold</button>
              <button class="btn-danger" style="flex:1;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
            </div>`
         : "";
 
+      const comments = await fetchListingComments(item.id);
+      const actorId = getCurrentActorId();
+      const commentsHtml = comments.length > 0
+        ? comments.map(c => {
+            const canEditThis = isAdminUser || (actorId && String(c.author_id) === actorId);
+            const minsLeft = Math.max(1, Math.round((new Date(c.created_at).getTime() + COMMENT_TTL_MS - Date.now()) / 3600000));
+            return `
+              <div class="comment-box">
+                <div class="chat-meta">
+                  <strong>${escapeHtml(c.author_name || "Member")} <span style="font-weight:400;">(${minsLeft}h left)</span></strong>
+                  ${canEditThis ? `
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn-secondary" style="padding:2px 6px;font-size:10px;" onclick="editListingComment('${escapeHtml(String(c.id))}', '${escapeHtml(String(item.id))}', '${escapeHtml(c.content || "")}')">Edit</button>
+                      <button class="btn-danger" style="padding:2px 6px;font-size:10px;" onclick="deleteListingComment('${escapeHtml(String(c.id))}', '${escapeHtml(String(item.id))}')">Delete</button>
+                    </div>
+                  ` : ``}
+                </div>
+                <div>${escapeHtml(c.content || "")}</div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:12px;color:#64748b;margin-bottom:8px;">No comments yet. Comments automatically clear after 24 hours.</p>`;
+
+      const commentInputArea = isApprovedMember()
+        ? `<div style="display:flex;gap:6px;margin-top:8px;">
+             <input type="text" id="newCommentInput" placeholder="Ask a question or comment..." style="flex:1;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" onkeydown="if(event.key==='Enter') postListingComment('${escapeHtml(String(item.id))}')" />
+             <button class="btn-primary" onclick="postListingComment('${escapeHtml(String(item.id))}')">Post</button>
+           </div>`
+        : `<div style="background:#fef3c7;color:#92400e;padding:9px 11px;border-radius:10px;font-size:12px;margin-top:8px;">
+             <strong>18+ Members Only:</strong> ${currentMember ? "Your membership is awaiting Admin approval before you can comment or chat." : "Join as an approved 18+ member to comment, chat, or send offers."}
+             ${!currentMember ? `<button class="btn-primary" style="margin-top:6px;width:100%;" onclick="openAuthModal()">Sign In / Join (18+)</button>` : ``}
+           </div>`;
+
       showModal(`
         <img id="detailMainPhoto" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || "")}" style="width:100%;max-height:280px;object-fit:contain;background:#0f172a;border-radius:12px;margin-bottom:10px;" onerror="this.onerror=null;this.src='https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods';" />
         ${thumbsHtml}
-        <div style="font-size:22px;font-weight:900;color:#0f172a;">${priceText}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-size:22px;font-weight:900;color:#0f172a;">${priceText}</div>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="shareListing('${escapeHtml(String(item.id))}')">&#128279; Share</button>
+        </div>
         <h3 style="font-size:17px;margin:4px 0 8px;">${escapeHtml(item.title || "")}</h3>
         <p style="font-size:13px;color:#475569;margin-bottom:10px;">${escapeHtml(item.description || "Message via Chats for additional photos or details.")}</p>
         <div style="background:#f8fafc;padding:10px;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
@@ -1123,15 +1711,191 @@
           <div><strong>Shipping:</strong> ${escapeHtml(item.shipping_info || (item.ships ? siteSettings.rulesShipping : siteSettings.rulesPickup))}</div>
           <div><strong>Payment:</strong> ${escapeHtml(item.payment_methods || siteSettings.rulesPayments)}</div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:14px;">
-          <button class="btn-primary" style="flex:1;" onclick="openChats('${escapeHtml(item.title || "")}')">&#128172; Message Seller</button>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-primary" style="flex:1;" onclick="startOfferChat('${escapeHtml(item.title || "")}', '${escapeHtml(String(item.price || ""))}')">&#128172; Make Offer / Chat</button>
         </div>
-        ${adminControls}
+        ${ownerControls}
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
+          <h4 style="font-size:13px;margin-bottom:8px;">&#128172; Listing Comments (Auto-deletes in 24h)</h4>
+          ${commentsHtml}
+          ${commentInputArea}
+        </div>
+      `);
+
+      if (focusComment && isApprovedMember()) {
+        setTimeout(() => document.getElementById("newCommentInput")?.focus(), 80);
+      }
+    }
+
+    async function postListingComment(listingId) {
+      if (!isApprovedMember()) {
+        alert("Only approved 18+ members can post comments.");
+        return;
+      }
+      const inp = document.getElementById("newCommentInput");
+      const content = (inp?.value || "").trim();
+      if (!content) return;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("listing_comments").insert([{
+          listing_id: listingId,
+          author_id: getCurrentActorId(),
+          author_name: getCurrentActorName(),
+          content
+        }]);
+        if (error) {
+          alert("Comment error: " + error.message);
+          return;
+        }
+      }
+      openListingDetail(listingId, true);
+    }
+
+    async function editListingComment(commentId, listingId, oldText) {
+      const updated = prompt("Edit your comment:", oldText);
+      if (updated === null || !updated.trim()) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").update({ content: updated.trim() }).eq("id", commentId);
+      }
+      openListingDetail(listingId, false);
+    }
+
+    async function deleteListingComment(commentId, listingId) {
+      if (!confirm("Delete this comment?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").delete().eq("id", commentId);
+      }
+      openListingDetail(listingId, false);
+    }
+
+    async function adminEditComment(commentId, oldText) {
+      const updated = prompt("Admin edit comment:", oldText);
+      if (updated === null || !updated.trim()) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").update({ content: updated.trim() }).eq("id", commentId);
+      }
+      openAdminControlCenter("moderation");
+    }
+
+    async function adminDeleteComment(commentId) {
+      if (!confirm("Delete this comment?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").delete().eq("id", commentId);
+      }
+      openAdminControlCenter("moderation");
+    }
+
+    function shareListing(id) {
+      const item = allListings.find(l => String(l.id) === String(id));
+      const shareTitle = item ? `${item.title} ($${item.price}) — Stacks Goods` : "Stacks Collectibles and Goods";
+      const shareUrl = `https://stacksgoods.com/#item-${id}`;
+      if (navigator.share) {
+        navigator.share({ title: shareTitle, url: shareUrl }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(shareUrl);
+        alert("Listing link copied: " + shareUrl);
+      }
+    }
+
+    function openEditListingModal(id) {
+      const item = allListings.find(l => String(l.id) === String(id));
+      if (!item) return;
+      const isOwner = Boolean(isAdminUser || (currentMember && String(item.owner_id) === String(currentMember.id)));
+      if (!isOwner) return;
+
+      const photos = getListingPhotos(item);
+      showModal(`
+        <h3 style="margin-bottom:10px;">&#9998; Edit Listing</h3>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="editItemTitle" value="${escapeHtml(item.title || "")}" />
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="editItemPrice" value="${Number(item.price || 0)}" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="editItemCategory">
+            ${["Coins", "Cards", "Die-Cast", "Collectibles", "Electronics & Audio", "Other"].map(c =>
+              `<option value="${c}" ${item.category === c ? "selected" : ""}>${c}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Replace / Upload Photos (Gallery or Camera, up to 5)</label>
+          <div class="upload-btn-row">
+            <label class="upload-pill-btn">
+              &#128444; Choose Photos
+              <input type="file" id="editItemFiles" accept="image/*" multiple style="display:none;" />
+            </label>
+            <label class="upload-pill-btn">
+              &#128248; Take Photo
+              <input type="file" id="editItemCamera" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Primary Image URL</label>
+          <input type="text" id="editItemImgUrl" value="${escapeHtml(photos[0] || "")}" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="editItemDesc" rows="3">${escapeHtml(item.description || "")}</textarea>
+        </div>
+        <button class="btn-primary" id="saveEditItemBtn" style="width:100%;" onclick="submitListingEdit('${escapeHtml(String(item.id))}')">Save Listing Changes</button>
       `);
     }
 
+    async function submitListingEdit(id) {
+      const idx = allListings.findIndex(l => String(l.id) === String(id));
+      if (idx === -1) return;
+
+      const btn = document.getElementById("saveEditItemBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+      }
+
+      const title = (document.getElementById("editItemTitle")?.value || "").trim();
+      const price = Number(document.getElementById("editItemPrice")?.value || 0);
+      const category = document.getElementById("editItemCategory")?.value || "Collectibles";
+      const description = (document.getElementById("editItemDesc")?.value || "").trim();
+      let image_url = (document.getElementById("editItemImgUrl")?.value || "").trim();
+
+      const newPhotos = [];
+      const f1 = document.getElementById("editItemFiles");
+      const f2 = document.getElementById("editItemCamera");
+      const combinedFiles = [
+        ...(f1 && f1.files ? Array.from(f1.files) : []),
+        ...(f2 && f2.files ? Array.from(f2.files) : [])
+      ].slice(0, 5);
+
+      for (const f of combinedFiles) {
+        const d = await fileToCompressedDataUrl(f);
+        if (d) newPhotos.push(d);
+      }
+
+      if (newPhotos.length > 0) {
+        image_url = newPhotos[0];
+      }
+
+      const updates = { title, price, category, description, image_url };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("listings").update(updates).eq("id", id);
+        if (error) {
+          alert("Update error: " + error.message);
+          return;
+        }
+      }
+
+      allListings[idx] = { ...allListings[idx], ...updates };
+      if (newPhotos.length > 1) allListings[idx].images = newPhotos;
+      renderListings(getFilteredListings());
+      hideDetailModal();
+    }
+
     async function markListingSold(id) {
-      if (!isAdminUser) return;
       if (supabaseClient) {
         await supabaseClient.from("listings").update({ status: "sold" }).eq("id", id);
       }
@@ -1142,7 +1906,6 @@
     }
 
     async function deleteListing(id) {
-      if (!isAdminUser) return;
       if (!confirm("Delete this listing permanently?")) return;
       if (supabaseClient) {
         await supabaseClient.from("listings").delete().eq("id", id);
@@ -1154,8 +1917,8 @@
     }
 
     function openNewListing() {
-      if (!isAdminUser) {
-        openAdminPinLogin();
+      if (!isApprovedMember()) {
+        openAuthModal();
         return;
       }
       showModal(`
@@ -1180,8 +1943,17 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Photo Upload (Up to 5 Photos from Device)</label>
-          <input type="file" id="newPhotoFiles" accept="image/*" multiple />
+          <label>Photos (Upload from Gallery or Take Photo, up to 5)</label>
+          <div class="upload-btn-row">
+            <label class="upload-pill-btn">
+              &#128444; Choose Photos
+              <input type="file" id="newPhotoFiles" accept="image/*" multiple style="display:none;" />
+            </label>
+            <label class="upload-pill-btn">
+              &#128248; Take Photo
+              <input type="file" id="newCameraFile" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+          </div>
         </div>
         <div class="form-group">
           <label>Or Paste Image URL</label>
@@ -1233,6 +2005,7 @@
       const imageUrlInput = (document.getElementById("newImageUrl")?.value || "").trim();
       const description = (document.getElementById("newDesc")?.value || "").trim();
       const fileInput = document.getElementById("newPhotoFiles");
+      const cameraInput = document.getElementById("newCameraFile");
 
       if (!title) {
         alert("Please enter a listing title.");
@@ -1246,12 +2019,14 @@
       }
 
       const uploadedUrls = [];
-      if (fileInput && fileInput.files && fileInput.files.length > 0) {
-        const files = Array.from(fileInput.files).slice(0, 5);
-        for (const file of files) {
-          const dataUrl = await fileToCompressedDataUrl(file);
-          if (dataUrl) uploadedUrls.push(dataUrl);
-        }
+      const files = [
+        ...(fileInput && fileInput.files ? Array.from(fileInput.files) : []),
+        ...(cameraInput && cameraInput.files ? Array.from(cameraInput.files) : [])
+      ].slice(0, 5);
+
+      for (const file of files) {
+        const dataUrl = await fileToCompressedDataUrl(file);
+        if (dataUrl) uploadedUrls.push(dataUrl);
       }
       if (imageUrlInput) {
         uploadedUrls.push(imageUrlInput);
@@ -1267,7 +2042,8 @@
         description,
         location: siteSettings.location || "Tempe, AZ",
         ships: true,
-        status: "active"
+        status: "active",
+        owner_id: getCurrentActorId()
       };
 
       if (supabaseClient) {
@@ -1291,72 +2067,246 @@
       }
 
       document.getElementById("activeCount").textContent = allListings.length;
-      renderListings(getFilteredListings());
+      applyCategoryView("All", false);
       hideDetailModal();
+    }
+
+    async function loadChats() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from("messages")
+          .select("*")
+          .order("created_at", { ascending: true })
+          .limit(60);
+        if (!error && Array.isArray(data)) {
+          allChats = data;
+        }
+      } catch (e) {}
+    }
+
+    async function renderHomeChatsSection(prefillOffer = "") {
+      await loadChats();
+      const sec = document.getElementById("homeChatsSection");
+      if (!sec) return;
+
+      const actorId = getCurrentActorId();
+      const feedHtml = allChats.length > 0
+        ? allChats.map(ch => {
+            const isOffer = String(ch.content || "").startsWith("[OFFER]");
+            const canModify = isAdminUser || (actorId && String(ch.sender_id) === actorId);
+            return `
+              <div class="chat-bubble ${isOffer ? "offer-bubble" : ""}">
+                <div class="chat-meta">
+                  <strong>${escapeHtml(ch.sender_name || "Member")}</strong>
+                  ${canModify ? `
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn-secondary" style="padding:2px 6px;font-size:10px;" onclick="editChatMessage('${escapeHtml(String(ch.id))}', '${escapeHtml(ch.content || "")}', false)">Edit</button>
+                      <button class="btn-danger" style="padding:2px 6px;font-size:10px;" onclick="deleteChatMessage('${escapeHtml(String(ch.id))}', false)">Delete</button>
+                    </div>
+                  ` : ``}
+                </div>
+                <div>${escapeHtml(ch.content || "")}</div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:13px;color:#64748b;text-align:center;padding:16px 0;">No messages yet. Start a conversation or send an offer below!</p>`;
+
+      const composerHtml = isApprovedMember()
+        ? `<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #e2e8f0;padding-top:12px;">
+             <div style="display:flex;gap:6px;">
+               <select id="chatMsgType" style="padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#f8fafc;">
+                 <option value="chat">&#128172; Chat</option>
+                 <option value="offer" ${prefillOffer ? "selected" : ""}>&#128176; Offer</option>
+               </select>
+               <input type="text" id="homeChatInput" value="${escapeHtml(prefillOffer)}" placeholder="Write a message or offer to members..." style="flex:1;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" onkeydown="if(event.key==='Enter') postHomeChat()" />
+               <button class="btn-primary" onclick="postHomeChat()">Send</button>
+             </div>
+           </div>`
+        : `<div style="background:#fef3c7;color:#92400e;padding:12px;border-radius:12px;font-size:13px;text-align:center;">
+             <strong>18+ Approved Members Only:</strong> ${currentMember ? "Your join request is awaiting Admin approval before you can send messages or offers." : "Sign in or request 18+ membership to chat with members and send offers."}
+             ${!currentMember ? `<div style="margin-top:8px;"><button class="btn-primary" onclick="openAuthModal()">Sign In / Join (18+)</button></div>` : ``}
+           </div>`;
+
+      sec.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:16px;">&#128172; Member Chats &amp; Offers</h3>
+          <button class="btn-secondary" style="padding:5px 10px;font-size:11px;" onclick="renderHomeChatsSection()">&#128260; Refresh</button>
+        </div>
+        <div class="chat-feed" id="homeChatFeed">${feedHtml}</div>
+        ${composerHtml}
+      `;
+
+      const feed = document.getElementById("homeChatFeed");
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function postHomeChat() {
+      if (!isApprovedMember()) {
+        alert("Only approved 18+ members can post in Chats.");
+        return;
+      }
+      const inp = document.getElementById("homeChatInput");
+      const type = document.getElementById("chatMsgType")?.value || "chat";
+      let text = (inp?.value || "").trim();
+      if (!text) return;
+      if (type === "offer" && !text.startsWith("[OFFER]")) {
+        text = `[OFFER] ${text}`;
+      }
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("messages").insert([{
+          sender_id: getCurrentActorId(),
+          sender_name: getCurrentActorName(),
+          content: text
+        }]);
+        if (error) {
+          alert("Chat send error: " + error.message);
+          return;
+        }
+      }
+      await renderHomeChatsSection();
+    }
+
+    async function editChatMessage(id, oldText, fromAdminModal = false) {
+      const updated = prompt("Edit message:", oldText);
+      if (updated === null || !updated.trim()) return;
+      if (supabaseClient) {
+        await supabaseClient.from("messages").update({ content: updated.trim() }).eq("id", id);
+      }
+      if (fromAdminModal) {
+        openAdminControlCenter("moderation");
+      } else {
+        await renderHomeChatsSection();
+      }
+    }
+
+    async function deleteChatMessage(id, fromAdminModal = false) {
+      if (!confirm("Delete this message?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("messages").delete().eq("id", id);
+      }
+      if (fromAdminModal) {
+        openAdminControlCenter("moderation");
+      } else {
+        await renderHomeChatsSection();
+      }
+    }
+
+    function startOfferChat(title, price) {
+      hideDetailModal();
+      const offerPrompt = price ? `Offer on "${title}" (Listed at $${price}): $` : `Offer on "${title}": `;
+      applyCategoryView("Chats", true);
+      setTimeout(() => {
+        renderHomeChatsSection(offerPrompt);
+        setTimeout(() => document.getElementById("homeChatInput")?.focus(), 80);
+      }, 60);
     }
 
     function openSellingHub() {
       closeMenuDrawer();
-      if (!isAdminUser) {
-        openAdminPinLogin();
+      if (!isApprovedMember()) {
+        openAuthModal();
         return;
       }
+      const myCount = isAdminUser
+        ? allListings.length
+        : allListings.filter(l => String(l.owner_id) === getCurrentActorId()).length;
+
       showModal(`
-        <h3 style="margin-bottom:8px;">&#128200; Admin Selling Hub</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Active Listings: <strong>${allListings.length}</strong> &bull; Store: <strong>stacksgoods.com</strong></p>
+        <h3 style="margin-bottom:8px;">&#128200; ${isAdminUser ? "Admin Selling Hub" : "My Selling Hub"}</h3>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Your Active Listings: <strong>${myCount}</strong> &bull; Store: <strong>stacksgoods.com</strong></p>
         <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openNewListing()">+ Create New Listing</button>
-        <button class="btn-admin" style="width:100%;margin-bottom:8px;" onclick="openAdminControlCenter('wallpaper')">&#128736; Open Admin Control Center</button>
+        ${isAdminUser ? `<button class="btn-admin" style="width:100%;margin-bottom:8px;" onclick="openAdminControlCenter('wallpaper')">&#128736; Open Admin Control Center</button>` : ``}
         <button class="btn-secondary" style="width:100%;" onclick="refreshStoreData()">&#128260; Sync Database Now</button>
       `);
     }
 
     function openProfile() {
       closeMenuDrawer();
-      const name = localStorage.getItem("stacks_member_name") || (isAdminUser ? "Dustin Stacks (Admin)" : "Guest Collector");
-      const city = localStorage.getItem("stacks_member_city") || siteSettings.location || "Tempe, AZ";
-      showModal(`
-        <h3 style="margin-bottom:8px;">&#128100; Collector Profile</h3>
-        <p style="font-size:14px;margin-bottom:6px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p style="font-size:14px;margin-bottom:14px;"><strong>Location:</strong> ${escapeHtml(city)}</p>
-        <button class="btn-primary" style="width:100%;" onclick="promptMemberJoin()">Edit Profile Info</button>
-      `);
-    }
-
-    function openChats(subjectTitle = "") {
-      closeMenuDrawer();
-      showModal(`
-        <h3 style="margin-bottom:8px;">&#128172; Message Stacks Goods</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Send an offer or request close-up photos${subjectTitle ? ` for <strong>${escapeHtml(subjectTitle)}</strong>` : ""}.</p>
-        <div class="form-group">
-          <label>Your Name / Contact</label>
-          <input type="text" id="chatSender" placeholder="Name or phone/email" />
-        </div>
-        <div class="form-group">
-          <label>Message</label>
-          <textarea id="chatText" rows="3" placeholder="Hi, is this still available?">${subjectTitle ? `Hi, I'm interested in: ${escapeHtml(subjectTitle)}` : ""}</textarea>
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="sendChatMessage()">Send Message</button>
-      `);
-    }
-
-    async function sendChatMessage() {
-      const sender = (document.getElementById("chatSender")?.value || "Collector").trim();
-      const message = (document.getElementById("chatText")?.value || "").trim();
-      if (!message) return;
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("messages").insert([{ sender_name: sender, content: message }]);
-        } catch (e) {}
+      if (isAdminUser) {
+        const adminAvatar = localStorage.getItem("stacks_admin_avatar") || "";
+        showModal(`
+          <h3 style="margin-bottom:10px;">&#128100; Admin Profile</h3>
+          <div style="text-align:center;margin-bottom:12px;">
+            <div onclick="openProfilePhotoEditor(true)" style="width:76px;height:76px;border-radius:50%;background:#141b29;color:#fbbf24;border:2px solid #fbbf24;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;overflow:hidden;cursor:pointer;">
+              ${adminAvatar ? `<img src="${escapeHtml(adminAvatar)}" style="width:100%;height:100%;object-fit:cover;" />` : "DS"}
+            </div>
+            <button class="btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="openProfilePhotoEditor(true)">&#128247; Change Profile Photo</button>
+          </div>
+          <p style="font-size:14px;margin-bottom:6px;"><strong>Role:</strong> Store Owner &amp; Admin</p>
+          <p style="font-size:14px;margin-bottom:14px;"><strong>Current Admin PIN:</strong> ${escapeHtml(getAdminPin())}</p>
+          <button class="btn-admin" style="width:100%;margin-bottom:8px;" onclick="openAdminControlCenter('page')">Change Admin PIN &amp; Page Settings</button>
+          <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out Admin</button>
+        `);
+        return;
       }
-      alert("Message sent to Stacks Collectibles and Goods!");
+
+      if (!currentMember) {
+        openAuthModal();
+        return;
+      }
+
+      const st = String(currentMember.status || "pending").toUpperCase();
+      showModal(`
+        <h3 style="margin-bottom:10px;">&#128100; My 18+ Member Profile</h3>
+        <div style="text-align:center;margin-bottom:12px;">
+          <div onclick="openProfilePhotoEditor(false)" style="width:76px;height:76px;border-radius:50%;background:#141b29;color:#fbbf24;border:2px solid #fbbf24;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;overflow:hidden;cursor:pointer;">
+            ${currentMember.avatar_url ? `<img src="${escapeHtml(currentMember.avatar_url)}" style="width:100%;height:100%;object-fit:cover;" />` : escapeHtml((currentMember.display_name || "MB").slice(0, 2).toUpperCase())}
+          </div>
+          <button class="btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="openProfilePhotoEditor(false)">&#128247; Upload / Take Profile Pic</button>
+        </div>
+        <p style="font-size:12px;margin-bottom:10px;"><strong>Membership Status:</strong> <span class="status-pill ${st === "APPROVED" ? "status-approved" : "status-pending"}">${st}</span></p>
+        <div class="form-group">
+          <label>My Display Name</label>
+          <input type="text" id="selfEditName" value="${escapeHtml(currentMember.display_name || "")}" />
+        </div>
+        <div class="form-group">
+          <label>My City / State</label>
+          <input type="text" id="selfEditCity" value="${escapeHtml(currentMember.city || "Tempe, AZ")}" />
+        </div>
+        <div class="form-group">
+          <label>Change My PIN Code</label>
+          <input type="text" id="selfEditPin" inputmode="numeric" maxlength="8" value="${escapeHtml(currentMember.pin_code || "")}" />
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="saveSelfProfileChanges()">Save My Profile &amp; PIN</button>
+        <button class="btn-secondary" style="width:100%;" onclick="signOutAll()">Sign Out</button>
+      `);
+    }
+
+    async function saveSelfProfileChanges() {
+      if (!currentMember) return;
+      const display_name = (document.getElementById("selfEditName")?.value || "").trim();
+      const city = (document.getElementById("selfEditCity")?.value || "Tempe, AZ").trim();
+      const pin_code = (document.getElementById("selfEditPin")?.value || "").trim();
+
+      if (!display_name || !pin_code) {
+        alert("Name and PIN code cannot be empty.");
+        return;
+      }
+
+      const updated = { ...currentMember, display_name, city, pin_code };
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from("members")
+          .update({ display_name, city, pin_code })
+          .eq("id", currentMember.id);
+        if (error) {
+          alert("Profile save error: " + error.message);
+          return;
+        }
+      }
+      saveCurrentMember(updated);
+      alert("Your profile and PIN have been updated!");
       hideDetailModal();
     }
 
     function openStoreRules() {
       closeMenuDrawer();
       showModal(`
-        <h3 style="margin-bottom:8px;">&#128220; Store &amp; Shipping Terms</h3>
+        <h3 style="margin-bottom:8px;">&#128220; Store &amp; Shipping Terms (18+ Adults Only)</h3>
         <ul style="padding-left:18px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Age Requirement:</strong> Must be 18 years or older to join, comment, chat, or purchase.</li>
           <li><strong>Local Pickup:</strong> ${escapeHtml(siteSettings.rulesPickup)}</li>
           <li><strong>Shipping:</strong> ${escapeHtml(siteSettings.rulesShipping)}</li>
           <li><strong>Accepted Payments:</strong> ${escapeHtml(siteSettings.rulesPayments)}</li>
@@ -1367,8 +2317,10 @@
     async function refreshStoreData() {
       closeMenuDrawer();
       await loadCloudSettings();
+      await purgeExpiredComments();
       await loadListings();
-      await loadMemberCount();
+      await loadMembersList();
+      await loadChats();
     }
 
     function incrementLikes() {
@@ -1385,17 +2337,23 @@
       }
     }
 
-    function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
     function showModal(html) {
       document.getElementById("modalBody").innerHTML = html;
       document.getElementById("detailModal").classList.remove("hidden");
+      if (!modalOpenFlag) {
+        modalOpenFlag = true;
+        pushNavState({ view: "modal", cat: activeCategory });
+      }
     }
 
     function hideDetailModal() {
       document.getElementById("detailModal").classList.add("hidden");
+      if (modalOpenFlag) {
+        modalOpenFlag = false;
+        try {
+          history.back();
+        } catch (e) {}
+      }
     }
 
     function closeModal(e) {
