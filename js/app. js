@@ -1,0 +1,319 @@
+let allListings = [];
+let activeCategory = "All";
+let currentUser = null;
+let isAdminUser = false;
+
+const FALLBACK_LISTINGS = [
+  {
+    id: 1,
+    title: "Build-A-Bear Workshop Pokémon Snorlax Promo (Non-Holo)",
+    price: 250,
+    category: "Cards",
+    location: "Tempe, AZ",
+    ships: true,
+    shipping_info: "USPS Ground Advantage / Priority Insured ($6.50 flat rate) or Local Pickup in Tempe, AZ",
+    payment_methods: "Zelle, Venmo, Cash App, PayPal Goods & Services, or Cash at Pickup",
+    description: "Rare Build-A-Bear Workshop exclusive Pokémon promotional card (Non-Holo). Stored in protective sleeve and top loader.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Build-A-Bear+Pokemon+Promo"
+  },
+  {
+    id: 2,
+    title: "Vintage U.S. Coins Lot — Silver & Collector Selection",
+    price: 100,
+    category: "Coins",
+    location: "Tempe, AZ",
+    ships: true,
+    shipping_info: "USPS Tracked Bubble Mailer ($5.50) or Local Pickup in Tempe, AZ",
+    payment_methods: "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup",
+    description: "Curated lot of vintage U.S. coins. Message via Chats for close-up obverse/reverse photos, dates, and mint marks.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Vintage+U.S.+Coins"
+  },
+  {
+    id: 3,
+    title: "Lincoln Wheat & Collector Pennies Lot",
+    price: 50,
+    category: "Coins",
+    location: "Tempe, AZ",
+    ships: true,
+    shipping_info: "USPS Tracked Mailer ($5.00) or Local Pickup in Tempe, AZ",
+    payment_methods: "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup",
+    description: "Collector lot of vintage Lincoln cents. Includes early dates; message for full date breakdown.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Collector+Pennies"
+  },
+  {
+    id: 4,
+    title: "Panasonic 65-Inch Class Plasma HDTV (TC-P65VT60)",
+    price: 300,
+    category: "Electronics & Audio",
+    location: "Tempe, AZ",
+    ships: false,
+    shipping_info: "Local Pickup Only in Tempe, AZ (85281) — Demo available on pickup",
+    payment_methods: "Cash, Zelle, or Venmo at Pickup",
+    description: "Reference-grade Panasonic 65-inch plasma television with deep black levels and rich color accuracy. Local pickup in Tempe.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=65-Inch+Plasma+TV"
+  },
+  {
+    id: 5,
+    title: "Pokémon TCG Collector Card Lot",
+    price: 50,
+    category: "Cards",
+    location: "Tempe, AZ",
+    ships: true,
+    shipping_info: "USPS Ground Advantage ($5.00) or Local Pickup in Tempe, AZ",
+    payment_methods: "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup",
+    description: "Assorted Pokémon TCG singles from classic and modern sets. Sleeved and ready for collectors.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=Pokemon+Card+Lot"
+  },
+  {
+    id: 6,
+    title: "NFL First Round Draft Pick Rookie Card",
+    price: 150,
+    category: "Cards",
+    location: "Tempe, AZ",
+    ships: true,
+    shipping_info: "USPS Ground Advantage Insured ($5.50) or Local Pickup in Tempe, AZ",
+    payment_methods: "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup",
+    description: "Vintage NFL First Round Draft Pick collector card in protective holder.",
+    image_url: "https://placehold.co/600x450/162b4d/ffffff?text=First+Round+Draft+Pick"
+  }
+];
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await syncAuthState();
+  await loadListings();
+  await loadVerifiedReviews();
+});
+
+async function syncAuthState() {
+  const adminBadge = document.getElementById("adminBadge");
+  const authBtnLabel = document.getElementById("authBtnLabel");
+  const sellingHubBtn = document.getElementById("sellingHubBtn");
+  const storeMetaLine = document.getElementById("storeMetaLine");
+
+  if (!supabaseClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY") {
+    adminBadge.classList.add("hidden");
+    sellingHubBtn.classList.add("hidden");
+    authBtnLabel.textContent = "Sign In / Join";
+    storeMetaLine.textContent = "Tempe, AZ • Verified Collector Store";
+    return;
+  }
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  currentUser = session?.user || null;
+  isAdminUser = Boolean(currentUser && currentUser.email === ADMIN_EMAIL);
+
+  if (currentUser) {
+    authBtnLabel.textContent = "Sign Out";
+  } else {
+    authBtnLabel.textContent = "Sign In / Join";
+  }
+
+  if (isAdminUser) {
+    adminBadge.classList.remove("hidden");
+    sellingHubBtn.classList.remove("hidden");
+    storeMetaLine.textContent = "Admin: DS • Tempe, AZ";
+  } else {
+    adminBadge.classList.add("hidden");
+    sellingHubBtn.classList.add("hidden");
+    storeMetaLine.textContent = "Tempe, AZ • Verified Collector Store";
+  }
+}
+
+async function handleAuthClick() {
+  if (!supabaseClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY") {
+    alert("Add your Supabase Anon Key in js/config.js to enable live Sign In / Sign Out.");
+    return;
+  }
+
+  if (currentUser) {
+    await supabaseClient.auth.signOut();
+    await syncAuthState();
+    return;
+  }
+
+  const email = prompt("Enter your email to receive a magic sign-in link:");
+  if (!email) return;
+  const { error } = await supabaseClient.auth.signInWithOtp({ email });
+  if (error) {
+    alert("Sign-in error: " + error.message);
+  } else {
+    alert("Check your inbox for your Stacks Goods sign-in link!");
+  }
+}
+
+async function loadListings() {
+  if (supabaseClient && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
+    const { data, error } = await supabaseClient
+      .from("listings")
+      .select("*")
+      .eq("status", "active")
+      .order("created_at", { ascending: false });
+
+    if (!error && data && data.length > 0) {
+      allListings = data;
+      document.getElementById("activeCount").textContent = data.length;
+      renderListings(allListings);
+      return;
+    }
+  }
+
+  allListings = FALLBACK_LISTINGS;
+  document.getElementById("activeCount").textContent = allListings.length;
+  renderListings(allListings);
+}
+
+async function loadVerifiedReviews() {
+  const ratingEl = document.getElementById("ratingStars");
+  const countEl = document.getElementById("reviewCountText");
+
+  if (!supabaseClient || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY") {
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("reviews")
+    .select("rating")
+    .eq("verified", true);
+
+  if (!error && data && data.length > 0) {
+    const avg = (data.reduce((sum, r) => sum + r.rating, 0) / data.length).toFixed(1);
+    countEl.textContent = `${avg} (${data.length} verified)`;
+  } else {
+    ratingEl.classList.add("hidden");
+  }
+}
+
+function selectCategory(category, btn) {
+  activeCategory = category;
+  document.querySelectorAll(".cat-pill").forEach((el) => el.classList.remove("active"));
+  btn.classList.add("active");
+  filterListings();
+}
+
+function filterListings() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered = allListings.filter((item) => {
+    const matchesCat =
+      activeCategory === "All" ||
+      (activeCategory === "Shipped" && item.ships) ||
+      item.category === activeCategory;
+
+    const matchesQuery =
+      !query ||
+      item.title.toLowerCase().includes(query) ||
+      (item.category && item.category.toLowerCase().includes(query)) ||
+      (item.description && item.description.toLowerCase().includes(query));
+
+    return matchesCat && matchesQuery;
+  });
+
+  renderListings(filtered);
+}
+
+function renderListings(items) {
+  const grid = document.getElementById("listingsGrid");
+  if (!items.length) {
+    grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;">No matching listings found.</p>`;
+    return;
+  }
+
+  grid.innerHTML = items
+    .map(
+      (item) => `
+      <article class="listing-card" onclick="openListingDetail(${item.id})">
+        <div class="listing-img-wrap">
+          ${item.ships ? '<span class="ship-badge">&#128666; Ships</span>' : '<span class="ship-badge">&#128205; Local Pickup</span>'}
+          <img src="${item.image_url}" alt="${item.title}" loading="lazy" />
+        </div>
+        <div class="listing-body">
+          <div class="listing-price">$${Number(item.price).toLocaleString()}</div>
+          <div class="listing-title">${item.title}</div>
+          <div class="listing-sub">${item.category} &bull; ${item.location || "Tempe, AZ"}</div>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+}
+
+function openListingDetail(id) {
+  const item = allListings.find((x) => x.id === id);
+  if (!item) return;
+
+  const modalBody = document.getElementById("modalBody");
+  modalBody.innerHTML = `
+    <img src="${item.image_url}" alt="${item.title}" style="width:100%;border-radius:10px;margin-bottom:12px;" />
+    <h3 style="font-size:20px;margin-bottom:4px;">${item.title}</h3>
+    <div style="font-size:22px;font-weight:800;color:#1464b8;margin-bottom:10px;">$${Number(item.price).toLocaleString()}</div>
+    <p style="font-size:14px;color:#334155;line-height:1.5;margin-bottom:12px;">${item.description || ""}</p>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;">
+      <div><strong>Delivery / Pickup:</strong> ${item.shipping_info || "Ships via USPS or Local Pickup in Tempe, AZ"}</div>
+      <div><strong>Accepted Payments:</strong> ${item.payment_methods || "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup"}</div>
+      <div><strong>Location:</strong> ${item.location || "Tempe, AZ"}</div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:14px;" onclick="inquireItem('${item.title.replace(/'/g, "\\'")}')">
+      &#128172; Message Seller About This Item
+    </button>
+  `;
+
+  document.getElementById("detailModal").classList.remove("hidden");
+}
+
+function hideDetailModal() {
+  document.getElementById("detailModal").classList.add("hidden");
+}
+
+function closeModal(e) {
+  if (e.target.id === "detailModal") hideDetailModal();
+}
+
+function inquireItem(title) {
+  hideDetailModal();
+  alert(`Opening chat inquiry for: ${title}`);
+}
+
+function incrementLikes() {
+  const el = document.getElementById("likeCount");
+  el.textContent = Number(el.textContent) + 1;
+}
+
+function shareStore() {
+  if (navigator.share) {
+    navigator.share({
+      title: "Stacks Collectibles and Goods",
+      url: window.location.href
+    });
+  } else {
+    navigator.clipboard.writeText(window.location.href);
+    alert("Store link copied to clipboard!");
+  }
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSellingHub() {
+  if (!isAdminUser) {
+    alert("Sign in with your admin account to open the Selling Hub.");
+    return;
+  }
+  alert("Opening Admin Selling Hub...");
+}
+
+function openNewListing() {
+  if (!currentUser) {
+    handleAuthClick();
+    return;
+  }
+  alert("Opening New Listing Composer...");
+}
+
+function openChats() {
+  alert("Opening Member & Buyer Chats...");
+}
+
+function openProfile() {
+  alert("Opening Profile & Saved Preferences...");
+}
