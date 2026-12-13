@@ -130,16 +130,17 @@
     .rating-stars small { color: #64748b; font-weight: 500; }
     .sync-status { color: #16a34a; font-weight: 600; }
     .store-actions { display: flex; justify-content: center; gap: 8px; margin: 14px 14px 12px; flex-wrap: wrap; }
-    .btn-primary, .btn-secondary, .btn-danger, .btn-admin {
+    .btn-primary, .btn-secondary, .btn-danger, .btn-admin, .btn-renew {
       padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .btn-primary { background: #1464b8; color: #ffffff; border: none; }
     .btn-admin { background: #0f172a; color: #fbbf24; border: 1px solid #fbbf24; }
     .btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
     .btn-danger { background: #dc2626; color: #ffffff; border: none; }
+    .btn-renew { background: #16a34a; color: #ffffff; border: none; }
     .store-stats {
-      display: flex; justify-content: center; gap: 16px; font-size: 13px; color: #475569;
-      border-top: 1px solid #f1f5f9; padding-top: 12px; margin: 0 16px;
+      display: flex; justify-content: center; gap: 14px; font-size: 13px; color: #475569;
+      border-top: 1px solid #f1f5f9; padding-top: 12px; margin: 0 16px; flex-wrap: wrap;
     }
     .like-pill {
       background: #fee2e2; color: #dc2626; border: none; border-radius: 999px;
@@ -166,6 +167,13 @@
     .ship-badge {
       position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85);
       color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+    }
+    .ttl-badge {
+      position: absolute; top: 8px; right: 8px; background: rgba(234, 88, 12, 0.92);
+      color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 6px;
+    }
+    .ttl-badge.exempt {
+      background: rgba(20, 100, 184, 0.9);
     }
     .photo-count-badge {
       position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.8);
@@ -368,7 +376,8 @@
 
         <div class="store-stats">
           <span>&#10084; <strong id="likeCount">142</strong> Likes <button class="like-pill" onclick="incrementLikes()">+1</button></span>
-          <span>&#127991; <strong id="activeCount">6</strong> Active</span>
+          <span>&#127991; <strong id="activeCount">0</strong> Active</span>
+          <span>&#9989; <strong id="soldCount">0</strong> Sold</span>
           <span>&#128101; <strong id="memberCount">4</strong> Members</span>
         </div>
       </div>
@@ -423,14 +432,19 @@
     const SUPABASE_URL = "https://rxjueszszoggbdhichhq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB";
     const ADMIN_EMAIL = "dustinstack8181@gmail.com";
-    const DEFAULT_ADMIN_PIN = "8181";
+    const DEFAULT_ADMIN_PIN = "1309";
     const COMMENT_TTL_MS = 24 * 60 * 60 * 1000;
+    const LISTING_TTL_DAYS = 14;
+    const LISTING_TTL_MS = LISTING_TTL_DAYS * 24 * 60 * 60 * 1000;
+    const IMAGE_PURGE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
     let allListings = [];
+    let memberExpiredListings = [];
+    let totalSoldListingsCount = 0;
     let allChats = [];
     let allMembers = [];
     let activeCategory = "All";
@@ -439,14 +453,18 @@
     let currentMember = loadCurrentMember();
     let modalOpenFlag = false;
 
-    // Temporary in-memory buffers for photo uploads so raw base64 code is never displayed in inputs
     let stagedWallpaperData = "";
     let stagedLogoData = "";
     let stagedAvatarData = "";
     let stagedMemberBannerData = "";
 
     function getAdminPin() {
-      return localStorage.getItem("stacks_admin_pin") || DEFAULT_ADMIN_PIN;
+      const saved = localStorage.getItem("stacks_admin_pin");
+      if (!saved || saved === "8181") {
+        localStorage.setItem("stacks_admin_pin", DEFAULT_ADMIN_PIN);
+        return DEFAULT_ADMIN_PIN;
+      }
+      return saved;
     }
 
     function loadCurrentMember() {
@@ -474,7 +492,7 @@
     }
 
     function getCurrentActorName() {
-      if (isAdminUser) return "Dustin Stacks (Admin)";
+      if (isAdminUser) return "ADMIN DS";
       if (currentMember && currentMember.display_name) return currentMember.display_name;
       return "Guest";
     }
@@ -483,6 +501,21 @@
       if (isAdminUser) return "admin_ds";
       if (currentMember && currentMember.id) return String(currentMember.id);
       return "";
+    }
+
+    function isListingAdminExempt(item) {
+      if (!item) return false;
+      if (item.is_admin_exempt === true) return true;
+      const oid = String(item.owner_id || "").trim();
+      return !oid || oid === "admin_ds";
+    }
+
+    function getDaysRemaining(item) {
+      if (isListingAdminExempt(item)) return null;
+      const baseTs = item.renewed_at || item.created_at;
+      if (!baseTs) return LISTING_TTL_DAYS;
+      const expiresAt = new Date(baseTs).getTime() + LISTING_TTL_MS;
+      return Math.ceil((expiresAt - Date.now()) / (24 * 60 * 60 * 1000));
     }
 
     const DEFAULT_SITE_SETTINGS = {
@@ -539,7 +572,6 @@
           document.getElementById("heroSubText").classList.toggle("hidden", !customSub);
           document.getElementById("heroTaglineText").classList.toggle("hidden", !customTag);
         } else {
-          // Pure wallpaper image only — remove all default overlay text and dark tint
           heroBanner.classList.remove("has-custom-text");
           heroOverlay.classList.add("hidden");
         }
@@ -664,6 +696,7 @@
       await loadCloudSettings();
       await syncCurrentMemberRecord();
       await purgeExpiredComments();
+      await runListingLifecycleCleanup();
       await loadListings();
       await loadMembersList();
       await loadChats();
@@ -1170,23 +1203,29 @@
       }
 
       if (activeTab === "listings") {
-        const listRows = allListings.map(item => `
-          <div class="member-row">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || "Untitled")}</div>
-              <div style="font-size:11px;color:#64748b;">$${Number(item.price || 0)} &bull; ${escapeHtml(item.category || "Other")}</div>
+        const listRows = allListings.map(item => {
+          const exempt = isListingAdminExempt(item);
+          const daysLeft = getDaysRemaining(item);
+          const ttlLabel = exempt ? "Admin Exempt (No Expiry)" : `${Math.max(0, daysLeft)}d left`;
+          return `
+            <div class="member-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || "Untitled")}</div>
+                <div style="font-size:11px;color:#64748b;">$${Number(item.price || 0)} &bull; ${escapeHtml(item.category || "Other")} &bull; <strong>${ttlLabel}</strong></div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;">
+                ${!exempt ? `<button class="btn-renew" style="padding:5px 7px;font-size:11px;" onclick="renewListing('${escapeHtml(String(item.id))}', true)">Renew</button>` : ``}
+                <button class="btn-secondary" style="padding:5px 7px;font-size:11px;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">Edit</button>
+                <button class="btn-secondary" style="padding:5px 7px;font-size:11px;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Sold</button>
+                <button class="btn-danger" style="padding:5px 7px;font-size:11px;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">Edit</button>
-              <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Sold</button>
-              <button class="btn-danger" style="padding:5px 8px;font-size:11px;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         showModal(`
           ${tabsHtml}
-          <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openNewListing()">+ Post New Listing</button>
+          <button class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="openNewListing()">+ Post New Listing (Admin Exempt)</button>
           ${listRows || "<p style='font-size:13px;color:#64748b;'>No active listings.</p>"}
         `);
       }
@@ -1698,6 +1737,45 @@
       return found;
     }
 
+    // Lifecycle cleanup:
+    // 1. Expire unsold non-exempt member listings after 14 days
+    // 2. Strip heavy base64 images from Sold/Expired listings after 3-day grace period to save DB storage
+    async function runListingLifecycleCleanup() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from("listings").select("*");
+        if (error || !Array.isArray(data)) return;
+
+        const now = Date.now();
+        for (const row of data) {
+          const st = String(row.status || "active").toLowerCase();
+          const exempt = isListingAdminExempt(row);
+
+          if (st === "active" && !exempt) {
+            const baseTs = row.renewed_at || row.created_at;
+            if (baseTs && (now - new Date(baseTs).getTime()) > LISTING_TTL_MS) {
+              await supabaseClient
+                .from("listings")
+                .update({ status: "expired", expired_at: new Date().toISOString() })
+                .eq("id", row.id);
+              row.status = "expired";
+            }
+          }
+
+          const finalSt = String(row.status || "active").toLowerCase();
+          if ((finalSt === "sold" || finalSt === "expired") && row.image_url) {
+            const closedTs = row.sold_at || row.expired_at || row.created_at;
+            if (closedTs && (now - new Date(closedTs).getTime()) > IMAGE_PURGE_GRACE_MS) {
+              await supabaseClient
+                .from("listings")
+                .update({ image_url: null })
+                .eq("id", row.id);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     async function loadListings() {
       const syncEl = document.getElementById("syncStatus");
       if (supabaseClient) {
@@ -1714,9 +1792,40 @@
           }
 
           if (!error && Array.isArray(data)) {
-            const activeOnly = data.filter(row => !row.status || String(row.status).toLowerCase() === "active");
-            allListings = activeOnly;
+            const now = Date.now();
+            const activeValid = [];
+            const expiredMine = [];
+            let soldCount = 0;
+
+            for (const row of data) {
+              const st = String(row.status || "active").toLowerCase();
+              if (st === "sold") {
+                soldCount++;
+                continue;
+              }
+              const exempt = isListingAdminExempt(row);
+              const baseTs = row.renewed_at || row.created_at;
+              const isOver14d = !exempt && baseTs && (now - new Date(baseTs).getTime()) > LISTING_TTL_MS;
+
+              if (st === "expired" || isOver14d) {
+                if (currentMember && String(row.owner_id) === String(currentMember.id)) {
+                  expiredMine.push(row);
+                }
+                continue;
+              }
+
+              if (st === "active") {
+                activeValid.push(row);
+              }
+            }
+
+            allListings = activeValid;
+            memberExpiredListings = expiredMine;
+            totalSoldListingsCount = soldCount;
+
             document.getElementById("activeCount").textContent = allListings.length;
+            const soldEl = document.getElementById("soldCount");
+            if (soldEl) soldEl.textContent = totalSoldListingsCount;
             if (syncEl) syncEl.textContent = "☁ Live Cloud Sync";
             renderListings(allListings);
             return;
@@ -1774,11 +1883,16 @@
         const ships = Boolean(item.ships || item.shipping_available);
         const loc = item.location || "Tempe, AZ";
 
+        const exempt = isListingAdminExempt(item);
+        const daysLeft = getDaysRemaining(item);
+        const showExpiringSoon = !exempt && typeof daysLeft === "number" && daysLeft <= 3;
+
         return `
           <article class="listing-card">
             <div class="listing-img-wrap" onclick="openListingDetail('${escapeHtml(String(item.id))}', false)">
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title || "Item")}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods';" />
               ${ships ? `<span class="ship-badge">&#128666; Ships</span>` : ``}
+              ${showExpiringSoon ? `<span class="ttl-badge">${Math.max(1, daysLeft)}d left</span>` : ``}
               ${photos.length > 1 ? `<span class="photo-count-badge">&#128247; ${photos.length}</span>` : ``}
             </div>
             <div class="listing-body" onclick="openListingDetail('${escapeHtml(String(item.id))}', false)">
@@ -1892,10 +2006,17 @@
         (currentMember && item.owner_id && String(item.owner_id) === String(currentMember.id))
       );
 
+      const exempt = isListingAdminExempt(item);
+      const daysLeft = getDaysRemaining(item);
+      const ttlNote = exempt
+        ? "Admin Store Listing (No 14-day expiration)"
+        : `${Math.max(1, daysLeft)} day(s) remaining in 14-day listing window`;
+
       const ownerControls = isOwner
         ? `<div style="display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;flex-wrap:wrap;">
-             <button class="btn-secondary" style="flex:1;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">&#9998; Edit Listing &amp; Photos</button>
-             <button class="btn-secondary" style="flex:1;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Mark Sold</button>
+             ${!exempt ? `<button class="btn-renew" style="flex:1;" onclick="renewListing('${escapeHtml(String(item.id))}', false)">&#128260; Renew (14d)</button>` : ``}
+             <button class="btn-secondary" style="flex:1;" onclick="openEditListingModal('${escapeHtml(String(item.id))}')">&#9998; Edit &amp; Photos</button>
+             <button class="btn-secondary" style="flex:1;" onclick="markListingSold('${escapeHtml(String(item.id))}')">&#9989; Mark Sold</button>
              <button class="btn-danger" style="flex:1;" onclick="deleteListing('${escapeHtml(String(item.id))}')">Delete</button>
            </div>`
         : "";
@@ -1945,6 +2066,7 @@
         <div style="background:#f8fafc;padding:10px;border-radius:10px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
           <div><strong>Category:</strong> ${escapeHtml(item.category || "Collectibles")}</div>
           <div><strong>Location:</strong> ${escapeHtml(item.location || "Tempe, AZ")}</div>
+          <div><strong>Listing Window:</strong> ${escapeHtml(ttlNote)}</div>
           <div><strong>Shipping:</strong> ${escapeHtml(item.shipping_info || (item.ships ? siteSettings.rulesShipping : siteSettings.rulesPickup))}</div>
           <div><strong>Payment:</strong> ${escapeHtml(item.payment_methods || siteSettings.rulesPayments)}</div>
         </div>
@@ -1961,6 +2083,27 @@
 
       if (focusComment && isApprovedMember()) {
         setTimeout(() => document.getElementById("newCommentInput")?.focus(), 80);
+      }
+    }
+
+    async function renewListing(id, reopenAdminList = false) {
+      const nowIso = new Date().toISOString();
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from("listings")
+          .update({ status: "active", created_at: nowIso, renewed_at: nowIso })
+          .eq("id", id);
+        if (error) {
+          alert("Renew note: " + error.message);
+          return;
+        }
+      }
+      await loadListings();
+      alert("Listing renewed for another 14 days!");
+      if (reopenAdminList) {
+        openAdminControlCenter("listings");
+      } else {
+        hideDetailModal();
       }
     }
 
@@ -2135,10 +2278,16 @@
 
     async function markListingSold(id) {
       if (supabaseClient) {
-        await supabaseClient.from("listings").update({ status: "sold" }).eq("id", id);
+        await supabaseClient
+          .from("listings")
+          .update({ status: "sold", sold_at: new Date().toISOString() })
+          .eq("id", id);
       }
       allListings = allListings.filter(l => String(l.id) !== String(id));
+      totalSoldListingsCount++;
       document.getElementById("activeCount").textContent = allListings.length;
+      const soldEl = document.getElementById("soldCount");
+      if (soldEl) soldEl.textContent = totalSoldListingsCount;
       renderListings(getFilteredListings());
       hideDetailModal();
     }
@@ -2159,8 +2308,13 @@
         openAuthModal();
         return;
       }
+      const durationNotice = isAdminUser
+        ? "Admin Listing: Exempt from 14-day expiration (stays active until you mark Sold or Delete)."
+        : "Member Listing: Active for 14 days with 1-tap free renewal in your Selling Hub.";
+
       showModal(`
-        <h3 style="margin-bottom:10px;">+ Post New Listing</h3>
+        <h3 style="margin-bottom:6px;">+ Post New Listing</h3>
+        <p style="font-size:12px;color:#475569;margin-bottom:10px;">${durationNotice}</p>
         <div class="form-group">
           <label>Title</label>
           <input type="text" id="newTitle" placeholder="e.g., 1884-CC Morgan Silver Dollar" />
@@ -2281,7 +2435,8 @@
         location: siteSettings.location || "Tempe, AZ",
         ships: true,
         status: "active",
-        owner_id: getCurrentActorId()
+        owner_id: getCurrentActorId(),
+        is_admin_exempt: isAdminUser
       };
 
       if (supabaseClient) {
@@ -2447,16 +2602,52 @@
         openAuthModal();
         return;
       }
-      const myCount = isAdminUser
-        ? allListings.length
-        : allListings.filter(l => String(l.owner_id) === getCurrentActorId()).length;
+
+      const myActive = isAdminUser
+        ? allListings
+        : allListings.filter(l => String(l.owner_id) === getCurrentActorId());
+
+      const myActiveRows = myActive.map(item => {
+        const exempt = isListingAdminExempt(item);
+        const daysLeft = getDaysRemaining(item);
+        const statusStr = exempt ? "Admin Exempt (No Expiry)" : `${Math.max(1, daysLeft)}d left`;
+        return `
+          <div class="member-row">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || "")}</div>
+              <div style="font-size:11px;color:#64748b;">$${Number(item.price || 0)} &bull; ${statusStr}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              ${!exempt ? `<button class="btn-renew" style="padding:5px 8px;font-size:11px;" onclick="renewListing('${escapeHtml(String(item.id))}', false)">Renew</button>` : ``}
+              <button class="btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="markListingSold('${escapeHtml(String(item.id))}')">Sold</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const expiredSection = (!isAdminUser && memberExpiredListings.length > 0)
+        ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
+             <h4 style="font-size:13px;color:#92400e;margin-bottom:6px;">Expired Listings (1-Tap Renew for 14 Days)</h4>
+             ${memberExpiredListings.map(item => `
+               <div class="member-row" style="background:#fffbeb;">
+                 <div style="min-width:0;flex:1;">
+                   <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title || "")}</div>
+                   <div style="font-size:11px;color:#92400e;">$${Number(item.price || 0)} &bull; Expired</div>
+                 </div>
+                 <button class="btn-renew" style="padding:6px 10px;font-size:11px;" onclick="renewListing('${escapeHtml(String(item.id))}', false)">&#128260; Renew 14d</button>
+               </div>
+             `).join("")}
+           </div>`
+        : "";
 
       showModal(`
         <h3 style="margin-bottom:8px;">&#128200; ${isAdminUser ? "Admin Selling Hub" : "My Selling Hub"}</h3>
-        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Your Active Listings: <strong>${myCount}</strong> &bull; Store: <strong>stacksgoods.com</strong></p>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px;">Your Active Listings: <strong>${myActive.length}</strong> &bull; Total Store Sold: <strong>${totalSoldListingsCount}</strong></p>
         <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openNewListing()">+ Create New Listing</button>
-        ${isAdminUser ? `<button class="btn-admin" style="width:100%;margin-bottom:8px;" onclick="openAdminControlCenter('wallpaper')">&#128736; Open Admin Control Center</button>` : ``}
-        <button class="btn-secondary" style="width:100%;" onclick="refreshStoreData()">&#128260; Sync Database Now</button>
+        ${isAdminUser ? `<button class="btn-admin" style="width:100%;margin-bottom:10px;" onclick="openAdminControlCenter('wallpaper')">&#128736; Open Admin Control Center</button>` : ``}
+        ${myActiveRows}
+        ${expiredSection}
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="refreshStoreData()">&#128260; Sync Database Now</button>
       `);
     }
 
@@ -2465,14 +2656,14 @@
       if (isAdminUser) {
         const adminAvatar = localStorage.getItem("stacks_admin_avatar") || "";
         showModal(`
-          <h3 style="margin-bottom:10px;">&#128100; Admin Profile</h3>
+          <h3 style="margin-bottom:10px;">&#128100; <span class="admin-pill" style="font-size:12px;vertical-align:middle;">ADMIN</span> DS</h3>
           <div style="text-align:center;margin-bottom:12px;">
             <div onclick="openProfilePhotoEditor(true)" style="width:76px;height:76px;border-radius:50%;background:#141b29;color:#fbbf24;border:2px solid #fbbf24;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;overflow:hidden;cursor:pointer;">
               ${adminAvatar ? `<img src="${escapeHtml(adminAvatar)}" style="width:100%;height:100%;object-fit:cover;" />` : "DS"}
             </div>
             <button class="btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="openProfilePhotoEditor(true)">&#128247; Change Profile Photo</button>
           </div>
-          <p style="font-size:14px;margin-bottom:6px;"><strong>Role:</strong> Store Owner &amp; Admin</p>
+          <p style="font-size:14px;margin-bottom:6px;"><strong>Profile:</strong> <span class="admin-pill">ADMIN</span> <strong>DS</strong> (Listings Exempt from 14d Expiry)</p>
           <p style="font-size:14px;margin-bottom:14px;"><strong>Current Admin PIN:</strong> ${escapeHtml(getAdminPin())}</p>
           <button class="btn-admin" style="width:100%;margin-bottom:8px;" onclick="openAdminControlCenter('page')">Change Admin PIN &amp; Page Settings</button>
           <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out Admin</button>
@@ -2549,6 +2740,7 @@
         <h3 style="margin-bottom:8px;">&#128220; Store &amp; Shipping Terms (18+ Adults Only)</h3>
         <ul style="padding-left:18px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:8px;">
           <li><strong>Age Requirement:</strong> Must be 18 years or older to join, comment, chat, or purchase.</li>
+          <li><strong>Listing Duration:</strong> Member listings run for 14 days with 1-tap free renewal in Selling Hub.</li>
           <li><strong>Local Pickup:</strong> ${escapeHtml(siteSettings.rulesPickup)}</li>
           <li><strong>Shipping:</strong> ${escapeHtml(siteSettings.rulesShipping)}</li>
           <li><strong>Accepted Payments:</strong> ${escapeHtml(siteSettings.rulesPayments)}</li>
@@ -2560,6 +2752,7 @@
       closeMenuDrawer();
       await loadCloudSettings();
       await purgeExpiredComments();
+      await runListingLifecycleCleanup();
       await loadListings();
       await loadMembersList();
       await loadChats();
