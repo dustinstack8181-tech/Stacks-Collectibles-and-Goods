@@ -354,7 +354,6 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       getDeviceId();
-      // Public visitors AND members load public wallpaper, logo, and listings immediately without logging in
       await loadSiteSettings();
       await loadListings();
       await loadMemberCount();
@@ -376,9 +375,7 @@
           siteSettings = { ...siteSettings, ...data };
           try {
             localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
-          } catch (e) {
-            // Ignore localStorage quota if base64 image is large; live DB data still renders
-          }
+          } catch (e) {}
           applySiteSettings();
         }
       }
@@ -417,7 +414,6 @@
 
       let activeSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
-      // Check database for updated member record or new-device takeover
       if (activeSession && supabaseClient && activeSession.id) {
         const { data: dbMem } = await supabaseClient
           .from("members")
@@ -436,7 +432,6 @@
         }
       }
 
-      // If returning from a Supabase magic link email, automatically sign in
       if (!activeSession && currentUser && currentUser.email) {
         const isEmailAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL;
         activeSession = {
@@ -550,7 +545,6 @@
         return;
       }
 
-      // Check if this device was previously used by a member/admin
       const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
       let trustedHtml = "";
       if (trusted) {
@@ -713,7 +707,6 @@
         return;
       }
 
-      // Direct Admin PIN (1309)
       if (pin === ADMIN_DEFAULT_PIN && (!identifier || identifier === "admin" || identifier === ADMIN_EMAIL || identifier === "ds")) {
         const adminProfile = {
           username: "admin",
@@ -732,7 +725,6 @@
         const { data: members } = await supabaseClient.from("members").select("*");
         const cleanDigits = normalizePhone(identifier);
 
-        // First check if an existing member matches identifier WITHOUT a PIN set yet
         if (identifier) {
           const noPinMatch = (members || []).find(
             (m) =>
@@ -747,7 +739,6 @@
           }
         }
 
-        // Match PIN (+ optional email/phone on a new device)
         const matches = (members || []).filter((m) => {
           if (m.pin !== pin) return false;
           if (!identifier) return true;
@@ -789,7 +780,6 @@
       const phone = !isEmail ? contact : null;
       const cleanDigits = normalizePhone(contact);
 
-      // Check if Admin already pre-added this member without a PIN
       let existingRecord = null;
       if (supabaseClient) {
         const { data: members } = await supabaseClient.from("members").select("*");
@@ -986,7 +976,6 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          // Resize cleanly so it saves fast to Supabase and displays reliably for all visitors
           const maxW = targetInputId === "adminWallpaperUrl" ? 1400 : 400;
           const scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement("canvas");
