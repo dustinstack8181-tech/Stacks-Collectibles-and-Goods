@@ -11,7 +11,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #eef3f8;
       color: #1a2433;
-      padding-bottom: 104px;
+      padding-bottom: 108px;
     }
     .hidden { display: none !important; }
     .top-header {
@@ -67,7 +67,7 @@
       position: relative;
       background: linear-gradient(135deg, #0b162c 0%, #162b4d 60%, #1e3a66 100%);
       background-size: cover; background-position: center;
-      color: #ffffff; padding: 40px 16px 56px; min-height: 170px;
+      color: #ffffff; padding: 40px 16px 56px; min-height: 175px;
       display: flex; align-items: center; justify-content: center;
     }
     .hero-banner.has-custom-wallpaper .hero-overlay { display: none; }
@@ -99,14 +99,15 @@
     .rating-stars { color: #f59e0b; font-weight: 700; }
     .rating-stars small { color: #64748b; font-weight: 500; }
     .sync-status { color: #16a34a; font-weight: 600; }
-    .store-actions { display: flex; justify-content: center; gap: 10px; margin: 14px 14px 12px; flex-wrap: wrap; }
-    .btn-primary, .btn-secondary, .btn-dark, .btn-danger {
-      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    .store-actions { display: flex; justify-content: center; gap: 8px; margin: 14px 12px 12px; flex-wrap: wrap; }
+    .btn-primary, .btn-secondary, .btn-dark, .btn-danger, .btn-success {
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .btn-primary { background: #1464b8; color: #ffffff; border: none; }
     .btn-dark { background: #0f172a; color: #fbbf24; border: 1.5px solid #fbbf24; }
     .btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .store-stats {
       display: flex; justify-content: center; gap: 14px; font-size: 13px; color: #475569;
       border-top: 1px solid #f1f5f9; padding-top: 12px; margin: 0 16px; flex-wrap: wrap;
@@ -142,15 +143,15 @@
     .listing-sub { font-size: 11px; color: #64748b; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200;
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-card {
-      background: #ffffff; border-radius: 16px; max-width: 480px; width: 100%;
-      padding: 20px; position: relative; max-height: 88vh; overflow-y: auto;
+      background: #ffffff; border-radius: 16px; max-width: 520px; width: 100%;
+      padding: 18px; position: relative; max-height: 88vh; overflow-y: auto;
     }
     .modal-close {
       position: absolute; top: 12px; right: 14px; background: #f1f5f9; border: none;
-      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; z-index: 5;
     }
     .form-group { margin-bottom: 12px; text-align: left; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
@@ -158,10 +159,10 @@
       width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
       font-size: 14px; color: #0f172a; background: #f8fafc;
     }
-    .tab-row { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .tab-row { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; overflow-x: auto; }
     .tab-btn {
-      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer;
+      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
     .trusted-banner {
@@ -174,10 +175,27 @@
     }
     .admin-section h4 { font-size: 14px; color: #0f172a; margin-bottom: 8px; }
     .member-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;
     }
     .member-row:last-child { border-bottom: none; }
+    .photo-preview-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-preview-thumb {
+      width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1;
+    }
+    .comment-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 12px; margin-top: 14px; text-align: left;
+    }
+    .comment-item {
+      padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px;
+    }
+    .comment-item:last-child { border-bottom: none; }
+    .chat-bubble {
+      padding: 9px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.4;
+    }
+    .chat-mine { background: #dbeafe; color: #1e3a8a; margin-left: 22px; }
+    .chat-theirs { background: #f1f5f9; color: #0f172a; margin-right: 22px; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #ffffff;
       border-top: 1px solid #dce4ee; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -322,6 +340,8 @@
     const DEVICE_ID_KEY = "stacks_device_id";
     const SESSION_KEY = "stacks_active_session";
     const TRUSTED_KEY = "stacks_trusted_profile";
+    const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
+    const COMMENT_TTL_MS = 24 * 60 * 60 * 1000;
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -332,9 +352,12 @@
     let currentUser = null;
     let currentMember = null;
     let isAdminUser = false;
+    let draftListingImages = [];
+    let modalHistoryDepth = 0;
     let siteSettings = {
       store_title: "Stacks Collectibles and Goods",
       store_location: "Tempe, AZ",
+      policy_note: "Open to all ages • Under 18 welcome with parent or guardian consent",
       wallpaper_url: "",
       logo_url: ""
     };
@@ -351,6 +374,40 @@
     function normalizePhone(raw) {
       return (raw || "").replace(/\D/g, "");
     }
+
+    function openModalWithHtml(html) {
+      document.getElementById("modalBody").innerHTML = html;
+      const modal = document.getElementById("detailModal");
+      if (modal.classList.contains("hidden")) {
+        modal.classList.remove("hidden");
+        try {
+          window.history.pushState({ stacksModal: true }, "");
+          modalHistoryDepth++;
+        } catch (e) {}
+      }
+    }
+
+    function hideDetailModal(fromPopState = false) {
+      const modal = document.getElementById("detailModal");
+      if (!modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+        if (!fromPopState && modalHistoryDepth > 0) {
+          modalHistoryDepth--;
+          try { window.history.back(); } catch (e) {}
+        }
+      }
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "detailModal") hideDetailModal();
+    }
+
+    window.addEventListener("popstate", () => {
+      if (modalHistoryDepth > 0) {
+        modalHistoryDepth--;
+        hideDetailModal(true);
+      }
+    });
 
     document.addEventListener("DOMContentLoaded", async () => {
       getDeviceId();
@@ -384,6 +441,9 @@
     function applySiteSettings() {
       document.getElementById("mainStoreTitle").innerHTML = `${siteSettings.store_title} <span class="verified-check">&#10004;</span>`;
       document.getElementById("headerLocation").textContent = siteSettings.store_location;
+      if (siteSettings.policy_note) {
+        document.getElementById("policyNote").textContent = siteSettings.policy_note;
+      }
 
       const hero = document.getElementById("heroBanner");
       if (siteSettings.wallpaper_url) {
@@ -529,19 +589,10 @@
       }
     }
 
+    // ==================== AUTH & PROFILE MODAL ====================
     function openAuthModal(defaultTab = "pin", promptReason = "") {
       if (isAdminUser || currentMember) {
-        const who = isAdminUser ? "Dustin Stacks (Admin)" : (currentMember.legal_name || currentMember.username);
-        document.getElementById("modalBody").innerHTML = `
-          <h3 style="margin-bottom:8px;">Signed In</h3>
-          <p style="font-size:14px;color:#334155;margin-bottom:14px;">
-            Active account: <strong>${who}</strong><br/>
-            <span style="font-size:12px;color:#16a34a;">Device remembered. You stay signed in until you tap Sign Out or log in on a new device.</span>
-          </p>
-          ${isAdminUser ? `<button class="btn-dark" style="width:100%;margin-bottom:8px;" onclick="hideDetailModal();openAdminControls();">Open Admin Controls</button>` : ""}
-          <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out</button>
-        `;
-        document.getElementById("detailModal").classList.remove("hidden");
+        openMyProfileModal();
         return;
       }
 
@@ -578,7 +629,7 @@
         </div>
       ` : "";
 
-      document.getElementById("modalBody").innerHTML = `
+      openModalWithHtml(`
         <h3 style="margin-bottom:4px;">Stacks Goods Access</h3>
         <p style="font-size:12px;color:#475569;margin-bottom:10px;">
           Browse freely anytime. Join or sign in to list items or message sellers.
@@ -595,7 +646,7 @@
 
         <div id="panePin" class="${defaultTab === "pin" ? "" : "hidden"}">
           <div class="form-group">
-            <label>4-Digit PIN (New device? Enter PIN + your Email or Cell below)</label>
+            <label>4-Digit PIN</label>
             <input type="password" id="quickPinInput" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" />
           </div>
           <div class="form-group">
@@ -659,8 +710,7 @@
           </div>
           <button class="btn-primary" style="width:100%;" onclick="submitGuestQuestion()">Send Question to Admin</button>
         </div>
-      `;
-      document.getElementById("detailModal").classList.remove("hidden");
+      `);
     }
 
     function switchAuthTab(tab) {
@@ -878,95 +928,642 @@
       hideDetailModal();
     }
 
+    // ==================== MY PROFILE & PRIVATE CHATS TAB ====================
+    function openMyProfileModal() {
+      const who = isAdminUser ? "Dustin Stacks (Admin)" : (currentMember.legal_name || currentMember.username || "Member");
+      openModalWithHtml(`
+        <h3 style="margin-bottom:4px;">${who}</h3>
+        <p style="font-size:12px;color:#16a34a;margin-bottom:12px;">&#9989; Device remembered &bull; Signed in</p>
+
+        <div class="tab-row">
+          <button class="tab-btn active" id="profTabInfo" onclick="switchProfileTab('info')">My Info &amp; PIN</button>
+          <button class="tab-btn" id="profTabChats" onclick="switchProfileTab('chats')">&#128172; Private Chats</button>
+          <button class="tab-btn" id="profTabListings" onclick="switchProfileTab('listings')">My Listings</button>
+        </div>
+
+        <div id="profPaneInfo">
+          <div class="form-group">
+            <label>First and Last Name</label>
+            <input type="text" id="profEditName" value="${currentMember?.legal_name || ""}" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="profEditEmail" value="${currentMember?.email || ""}" />
+          </div>
+          <div class="form-group">
+            <label>Cell Phone Number</label>
+            <input type="text" id="profEditPhone" value="${currentMember?.phone || ""}" />
+          </div>
+          <div class="form-group">
+            <label>Your 4-Digit PIN</label>
+            <input type="text" id="profEditPin" maxlength="6" inputmode="numeric" value="${currentMember?.pin || ""}" />
+          </div>
+          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="saveMyProfile()">Save My Profile &amp; PIN</button>
+          ${isAdminUser ? `<button class="btn-dark" style="width:100%;margin-bottom:8px;" onclick="openAdminControls()">&#128736; Open Full Admin Controls</button>` : ""}
+          <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out</button>
+        </div>
+
+        <div id="profPaneChats" class="hidden">
+          <div id="profileChatsContainer">Loading private chats...</div>
+        </div>
+
+        <div id="profPaneListings" class="hidden">
+          <div id="profileListingsContainer">Loading your listings...</div>
+        </div>
+      `);
+    }
+
+    async function switchProfileTab(tab) {
+      ["info", "chats", "listings"].forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("profTab" + cap).classList.toggle("active", t === tab);
+        document.getElementById("profPane" + cap).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "chats") await renderPrivateChatsInto("profileChatsContainer");
+      if (tab === "listings") renderMyListingsInto("profileListingsContainer");
+    }
+
+    async function saveMyProfile() {
+      const newName = document.getElementById("profEditName").value.trim();
+      const newEmail = document.getElementById("profEditEmail").value.trim().toLowerCase();
+      const newPhone = document.getElementById("profEditPhone").value.trim();
+      const newPin = document.getElementById("profEditPin").value.trim();
+      if (!newName || !newPin) {
+        alert("Name and 4-digit PIN are required.");
+        return;
+      }
+      const updated = {
+        ...currentMember,
+        legal_name: newName,
+        username: newName,
+        email: newEmail || null,
+        phone: newPhone || null,
+        pin: newPin
+      };
+      await persistLoginSession(updated);
+      await syncAuthState();
+      alert("Profile and PIN updated!");
+    }
+
+    // ==================== NEW LISTING COMPOSER & SELLING HUB ====================
+    function openNewListing() {
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Members only: Create your 4-digit PIN to post a listing on Stacks Goods.");
+        return;
+      }
+      draftListingImages = [];
+      openModalWithHtml(`
+        <h3 style="margin-bottom:4px;">Post New Listing</h3>
+        <p style="font-size:12px;color:#475569;margin-bottom:12px;">
+          Add up to 5 photos. ${isAdminUser ? "Admin listings stay active until you mark them sold." : "Member listings stay active for 14 days."}
+        </p>
+        <div class="form-group">
+          <label>Photos (Up to 5)</label>
+          <input type="file" accept="image/*" multiple onchange="handleListingPhotoSelect(event)" />
+          <div class="photo-preview-strip" id="listingPhotoPreview"></div>
+        </div>
+        <div class="form-group">
+          <label>Item Title</label>
+          <input type="text" id="newItemTitle" placeholder="e.g. 1921 Morgan Silver Dollar or JBL Sub" />
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="newItemPrice" placeholder="e.g. 75" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newItemCategory">
+            <option value="Coins">Coins</option>
+            <option value="Cards">Cards</option>
+            <option value="Die-Cast">Die-Cast</option>
+            <option value="Collectibles">Collectibles</option>
+            <option value="Electronics & Audio">Electronics &amp; Audio</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="newItemDesc" rows="3" placeholder="Condition, details, or bundle info..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Delivery / Shipping Option</label>
+          <select id="newItemShips">
+            <option value="true">Ships via USPS + Local Pickup (Tempe, AZ)</option>
+            <option value="false">Local Pickup Only (Tempe, AZ)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Accepted Payments</label>
+          <input type="text" id="newItemPayments" value="Zelle, Venmo, Cash App, PayPal, or Cash at Pickup" />
+        </div>
+        <button class="btn-primary" style="width:100%;" id="publishListingBtn" onclick="submitNewListing()">Publish Listing Live</button>
+      `);
+    }
+
+    function handleListingPhotoSelect(event) {
+      const files = Array.from(event.target.files || []).slice(0, 5);
+      draftListingImages = [];
+      const preview = document.getElementById("listingPhotoPreview");
+      preview.innerHTML = "";
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            draftListingImages.push(dataUrl);
+            const thumb = document.createElement("img");
+            thumb.src = dataUrl;
+            thumb.className = "photo-preview-thumb";
+            preview.appendChild(thumb);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitNewListing() {
+      const title = document.getElementById("newItemTitle").value.trim();
+      const price = Number(document.getElementById("newItemPrice").value || 0);
+      const category = document.getElementById("newItemCategory").value;
+      const description = document.getElementById("newItemDesc").value.trim();
+      const ships = document.getElementById("newItemShips").value === "true";
+      const payment_methods = document.getElementById("newItemPayments").value.trim();
+
+      if (!title || !price) {
+        alert("Please enter an item title and price.");
+        return;
+      }
+
+      const btn = document.getElementById("publishListingBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+
+      const sellerName = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "Member");
+      const sellerContact = isAdminUser ? ADMIN_EMAIL : (currentMember?.email || currentMember?.phone || "");
+
+      const payload = {
+        title,
+        price,
+        category,
+        description,
+        ships,
+        shipping_info: ships ? "Ships via USPS or Local Pickup in Tempe, AZ" : "Local Pickup Only in Tempe, AZ",
+        payment_methods,
+        location: siteSettings.store_location,
+        images: draftListingImages,
+        image_url: draftListingImages[0] || "",
+        seller_name: sellerName,
+        seller_contact: sellerContact,
+        is_admin_listing: isAdminUser,
+        status: "active"
+      };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("listings").insert(payload);
+        if (error) {
+          btn.disabled = false;
+          btn.textContent = "Publish Listing Live";
+          alert("Could not publish listing: " + error.message);
+          return;
+        }
+      }
+
+      await loadListings();
+      hideDetailModal();
+      alert("Listing published live!");
+    }
+
+    function openSellingHub() {
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Members only: Join with your name, email/cell, and a 4-digit PIN to list and manage items.");
+        return;
+      }
+      openModalWithHtml(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-right:34px;">
+          <h3>&#128200; Selling Hub</h3>
+          <button class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="openNewListing()">+ New Listing</button>
+        </div>
+        <div id="sellingHubList"></div>
+      `);
+      renderMyListingsInto("sellingHubList");
+    }
+
+    function renderMyListingsInto(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const myContact = isAdminUser ? ADMIN_EMAIL : (currentMember?.email || currentMember?.phone || "");
+      const mine = isAdminUser
+        ? allListings
+        : allListings.filter((l) => l.seller_contact && l.seller_contact === myContact);
+
+      if (!mine.length) {
+        container.innerHTML = `<p style="font-size:13px;color:#64748b;padding:12px 0;">No listings yet. Tap <strong>+ New Listing</strong> to post your first item.</p>`;
+        return;
+      }
+
+      container.innerHTML = mine.map((item) => `
+        <div class="member-row">
+          <div style="flex:1;">
+            <strong>${item.title}</strong> — $${Number(item.price || 0).toLocaleString()}<br/>
+            <span style="color:#64748b;">${item.category} &bull; Status: <strong>${item.status || "active"}</strong></span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="openEditListingModal('${item.id}')">Edit</button>
+            ${item.status !== "sold"
+              ? `<button class="btn-success" style="padding:4px 8px;font-size:11px;" onclick="markListingSold('${item.id}')">Mark Sold</button>`
+              : ""}
+            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteListing('${item.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openEditListingModal(id) {
+      const item = allListings.find((x) => String(x.id) === String(id));
+      if (!item) return;
+      openModalWithHtml(`
+        <h3 style="margin-bottom:10px;">Edit Listing</h3>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="editItemTitle" value="${item.title || ""}" />
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="editItemPrice" value="${item.price || 0}" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input type="text" id="editItemCategory" value="${item.category || "Collectibles"}" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="editItemDesc" rows="3">${item.description || ""}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="editItemStatus">
+            <option value="active" ${item.status !== "sold" ? "selected" : ""}>Active</option>
+            <option value="sold" ${item.status === "sold" ? "selected" : ""}>Sold</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="saveEditedListing('${item.id}')">Save Changes</button>
+      `);
+    }
+
+    async function saveEditedListing(id) {
+      const updates = {
+        title: document.getElementById("editItemTitle").value.trim(),
+        price: Number(document.getElementById("editItemPrice").value || 0),
+        category: document.getElementById("editItemCategory").value.trim(),
+        description: document.getElementById("editItemDesc").value.trim(),
+        status: document.getElementById("editItemStatus").value
+      };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("listings").update(updates).eq("id", id);
+        if (error) { alert("Error saving edit: " + error.message); return; }
+      }
+      await loadListings();
+      hideDetailModal();
+      alert("Listing updated!");
+    }
+
+    async function markListingSold(id) {
+      if (supabaseClient) {
+        await supabaseClient.from("listings").update({ status: "sold" }).eq("id", id);
+      }
+      await loadListings();
+      hideDetailModal();
+      alert("Marked as Sold!");
+    }
+
+    async function deleteListing(id) {
+      if (!confirm("Delete this listing permanently?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("listings").delete().eq("id", id);
+      }
+      await loadListings();
+      hideDetailModal();
+    }
+
+    // ==================== PRIVATE CHATS & MESSAGING ====================
+    function openChats() {
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Join or sign in to chat with members and sellers — or tap 'Ask Admin' to message Admin DS directly.");
+        return;
+      }
+      openModalWithHtml(`
+        <h3 style="margin-bottom:4px;">&#128172; Private Chats</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">
+          Message any member or seller directly. ${isAdminUser ? "Admin view shows all member conversations." : ""}
+        </p>
+        <div id="mainChatsContainer">Loading messages...</div>
+      `);
+      renderPrivateChatsInto("mainChatsContainer");
+    }
+
+    async function renderPrivateChatsInto(containerId, presetRecipient = "", presetSubject = "") {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const myName = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "Member");
+      const myKey = isAdminUser ? ADMIN_EMAIL : (currentMember?.email || currentMember?.phone || myName);
+
+      let membersList = [];
+      let messages = [];
+
+      if (supabaseClient) {
+        const { data: mData } = await supabaseClient.from("members").select("id, legal_name, username, email, phone");
+        membersList = mData || [];
+
+        const { data: cData } = await supabaseClient
+          .from("private_messages")
+          .select("*")
+          .order("created_at", { ascending: true })
+          .limit(60);
+        messages = (cData || []).filter((msg) =>
+          isAdminUser ||
+          msg.sender_key === myKey ||
+          msg.recipient_key === myKey ||
+          msg.recipient_key === "all"
+        );
+      }
+
+      const recipientOptions = [
+        `<option value="${ADMIN_EMAIL}">Admin DS (Store Owner)</option>`,
+        ...membersList
+          .filter((m) => (m.email || m.phone) && (m.email !== myKey && m.phone !== myKey))
+          .map((m) => {
+            const val = m.email || m.phone;
+            const label = m.legal_name || m.username || val;
+            return `<option value="${val}" ${presetRecipient === val ? "selected" : ""}>${label}</option>`;
+          })
+      ].join("");
+
+      const threadHtml = messages.length
+        ? messages.map((m) => {
+            const isMine = m.sender_key === myKey;
+            return `
+              <div class="chat-bubble ${isMine ? "chat-mine" : "chat-theirs"}">
+                <div style="font-size:11px;font-weight:700;margin-bottom:2px;">
+                  ${m.sender_name} &rarr; ${m.recipient_name || m.recipient_key}
+                  ${m.listing_title ? `(${m.listing_title})` : ""}
+                  ${m.edited ? `<span style="color:#d97706;">(edited)</span>` : ""}
+                </div>
+                <div>${m.message}</div>
+                ${(isMine || isAdminUser) ? `
+                  <div style="margin-top:4px;font-size:11px;">
+                    <a href="javascript:void(0)" onclick="editPrivateMessage('${m.id}', '${containerId}')">Edit</a> &bull;
+                    <a href="javascript:void(0)" style="color:#dc2626;" onclick="deletePrivateMessage('${m.id}', '${containerId}')">Delete</a>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:12px;color:#64748b;margin-bottom:10px;">No private messages yet. Start a conversation below!</p>`;
+
+      container.innerHTML = `
+        <div style="max-height:220px;overflow-y:auto;margin-bottom:10px;padding-right:4px;">
+          ${threadHtml}
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Message To</label>
+          <select id="chatRecipientSelect_${containerId}">
+            ${recipientOptions}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="chatInput_${containerId}" value="${presetSubject}" placeholder="Write a private message or offer..." />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="sendPrivateMessage('${containerId}')">Send Private Message</button>
+      `;
+    }
+
+    async function sendPrivateMessage(containerId) {
+      const sel = document.getElementById("chatRecipientSelect_" + containerId);
+      const input = document.getElementById("chatInput_" + containerId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const myName = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "Member");
+      const myKey = isAdminUser ? ADMIN_EMAIL : (currentMember?.email || currentMember?.phone || myName);
+      const recipient_key = sel.value;
+      const recipient_name = sel.options[sel.selectedIndex]?.text || recipient_key;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("private_messages").insert({
+          sender_key: myKey,
+          sender_name: myName,
+          recipient_key,
+          recipient_name,
+          message: text
+        });
+        if (error) { alert("Error sending message: " + error.message); return; }
+      }
+      input.value = "";
+      await renderPrivateChatsInto(containerId);
+    }
+
+    async function editPrivateMessage(msgId, containerId) {
+      const updatedText = prompt("Edit message:");
+      if (!updatedText) return;
+      if (supabaseClient) {
+        await supabaseClient.from("private_messages").update({ message: updatedText.trim(), edited: true }).eq("id", msgId);
+      }
+      await renderPrivateChatsInto(containerId);
+    }
+
+    async function deletePrivateMessage(msgId, containerId) {
+      if (!confirm("Delete this message?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("private_messages").delete().eq("id", msgId);
+      }
+      await renderPrivateChatsInto(containerId);
+    }
+
+    // ==================== FULL ADMIN CONTROLS ====================
     async function openAdminControls() {
       if (!isAdminUser) {
         alert("Admin access required.");
         return;
       }
 
-      let membersHtml = "<p style='font-size:12px;color:#64748b;'>Loading members...</p>";
-      let inquiriesHtml = "";
+      openModalWithHtml(`
+        <h3 style="margin-bottom:8px;">&#128736; Admin Controls</h3>
+        <div class="tab-row">
+          <button class="tab-btn active" id="admTabSite" onclick="switchAdminTab('site')">Site &amp; Theme</button>
+          <button class="tab-btn" id="admTabMembers" onclick="switchAdminTab('members')">Members &amp; PINs</button>
+          <button class="tab-btn" id="admTabListings" onclick="switchAdminTab('listings')">Listings</button>
+          <button class="tab-btn" id="admTabChats" onclick="switchAdminTab('chats')">Chats &amp; Qs</button>
+        </div>
 
-      if (supabaseClient) {
-        const { data: members } = await supabaseClient
-          .from("members")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (members && members.length > 0) {
-          membersHtml = members.map((m) => `
-            <div class="member-row">
-              <div>
-                <strong>${m.legal_name || m.username || "Member"}</strong><br/>
-                <span style="color:#64748b;">${m.email || ""} ${m.phone ? "• " + m.phone : ""}</span><br/>
-                <span style="color:#1464b8;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
-              </div>
-              <button class="btn-secondary" style="padding:5px 9px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}')">
-                Set / Reset PIN
-              </button>
+        <div id="admPaneSite">
+          <div class="admin-section">
+            <h4>Storefront Branding, Wallpaper &amp; Rules</h4>
+            <div class="form-group">
+              <label>Store Title</label>
+              <input type="text" id="adminStoreTitle" value="${siteSettings.store_title}" />
             </div>
-          `).join("");
-        } else {
-          membersHtml = "<p style='font-size:12px;color:#64748b;'>No registered members found yet.</p>";
-        }
-
-        const { data: inquiries } = await supabaseClient
-          .from("admin_inquiries")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(10);
-
-        if (inquiries && inquiries.length > 0) {
-          inquiriesHtml = `
-            <div class="admin-section">
-              <h4>Visitor Questions to Admin</h4>
-              ${inquiries.map((q) => `
-                <div class="member-row">
-                  <div>
-                    <strong>${q.sender_contact}</strong><br/>
-                    <span style="color:#334155;">${q.question}</span>
-                  </div>
-                </div>
-              `).join("")}
+            <div class="form-group">
+              <label>Location Label</label>
+              <input type="text" id="adminStoreLocation" value="${siteSettings.store_location}" />
             </div>
-          `;
-        }
+            <div class="form-group">
+              <label>Storefront Rules / Policy Note</label>
+              <input type="text" id="adminPolicyNote" value="${siteSettings.policy_note || ""}" />
+            </div>
+            <div class="form-group">
+              <label>Wallpaper Image URL or Upload from Device</label>
+              <input type="text" id="adminWallpaperUrl" value="${siteSettings.wallpaper_url || ""}" placeholder="Paste image URL or choose file below" />
+              <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminWallpaperUrl')" />
+            </div>
+            <div class="form-group">
+              <label>Center Profile Logo URL or Upload from Device</label>
+              <input type="text" id="adminLogoUrl" value="${siteSettings.logo_url || ""}" placeholder="Paste logo URL or choose file below" />
+              <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminLogoUrl')" />
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="saveAdminStorefront()">Save &amp; Publish to Live Site</button>
+          </div>
+        </div>
+
+        <div id="admPaneMembers" class="hidden">
+          <div class="admin-section">
+            <h4>Add Member Directly</h4>
+            <div class="form-group" style="margin-bottom:6px;">
+              <input type="text" id="admNewMemName" placeholder="First and Last Name" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <input type="text" id="admNewMemContact" placeholder="Email or Cell Phone" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="text" id="admNewMemPin" maxlength="6" placeholder="4-Digit PIN (leave blank if member will create)" />
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="adminAddMember()">Add Member</button>
+          </div>
+          <div class="admin-section">
+            <h4>Member Directory, Edit &amp; PIN Override</h4>
+            <div id="adminMembersList">Loading members...</div>
+          </div>
+        </div>
+
+        <div id="admPaneListings" class="hidden">
+          <div class="admin-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h4>All Store Listings (${allListings.length})</h4>
+              <button class="btn-primary" style="padding:5px 10px;font-size:11px;" onclick="openNewListing()">+ Post Item</button>
+            </div>
+            <div id="adminListingsList"></div>
+          </div>
+        </div>
+
+        <div id="admPaneChats" class="hidden">
+          <div class="admin-section">
+            <h4>Visitor Questions to Admin</h4>
+            <div id="adminInquiriesList">Loading questions...</div>
+          </div>
+          <div class="admin-section">
+            <h4>All Private Chats (Admin Moderation)</h4>
+            <div id="adminChatsList"></div>
+          </div>
+        </div>
+      `);
+    }
+
+    async function switchAdminTab(tab) {
+      ["site", "members", "listings", "chats"].forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("admTab" + cap).classList.toggle("active", t === tab);
+        document.getElementById("admPane" + cap).classList.toggle("hidden", t !== tab);
+      });
+
+      if (tab === "members") await loadAdminMembersTab();
+      if (tab === "listings") renderMyListingsInto("adminListingsList");
+      if (tab === "chats") {
+        await loadAdminInquiriesTab();
+        await renderPrivateChatsInto("adminChatsList");
       }
+    }
 
-      document.getElementById("modalBody").innerHTML = `
-        <h3 style="margin-bottom:10px;">&#128736; Admin Controls</h3>
-
-        <div class="admin-section">
-          <h4>Storefront Wallpaper &amp; Profile Logo (Public for All Visitors)</h4>
-          <div class="form-group">
-            <label>Store Title</label>
-            <input type="text" id="adminStoreTitle" value="${siteSettings.store_title}" />
+    async function loadAdminMembersTab() {
+      const el = document.getElementById("adminMembersList");
+      if (!supabaseClient) return;
+      const { data: members } = await supabaseClient.from("members").select("*").order("created_at", { ascending: false });
+      if (!members || !members.length) {
+        el.innerHTML = "<p style='font-size:12px;color:#64748b;'>No members yet.</p>";
+        return;
+      }
+      el.innerHTML = members.map((m) => `
+        <div class="member-row">
+          <div style="flex:1;">
+            <strong>${m.legal_name || m.username || "Member"}</strong><br/>
+            <span style="color:#64748b;">${m.email || ""} ${m.phone ? "• " + m.phone : ""}</span><br/>
+            <span style="color:#1464b8;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
           </div>
-          <div class="form-group">
-            <label>Location Label</label>
-            <input type="text" id="adminStoreLocation" value="${siteSettings.store_location}" />
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}')">Set PIN</button>
+            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMember('${m.id}')">Remove</button>
           </div>
-          <div class="form-group">
-            <label>Wallpaper Image URL or Upload from Device</label>
-            <input type="text" id="adminWallpaperUrl" value="${siteSettings.wallpaper_url || ""}" placeholder="Paste image URL or choose file below" />
-            <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminWallpaperUrl')" />
-          </div>
-          <div class="form-group">
-            <label>Center Profile Logo URL or Upload from Device</label>
-            <input type="text" id="adminLogoUrl" value="${siteSettings.logo_url || ""}" placeholder="Paste logo URL or choose file below" />
-            <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminLogoUrl')" />
-          </div>
-          <button class="btn-primary" style="width:100%;" onclick="saveAdminStorefront()">Save &amp; Publish to Live Site</button>
         </div>
+      `).join("");
+    }
 
-        ${inquiriesHtml}
+    async function adminAddMember() {
+      const legal_name = document.getElementById("admNewMemName").value.trim();
+      const contact = document.getElementById("admNewMemContact").value.trim();
+      const pin = document.getElementById("admNewMemPin").value.trim();
+      if (!legal_name || !contact) { alert("Enter name and email or cell phone."); return; }
+      const isEmail = contact.includes("@");
+      if (supabaseClient) {
+        await supabaseClient.from("members").insert({
+          username: legal_name,
+          legal_name,
+          email: isEmail ? contact.toLowerCase() : null,
+          phone: !isEmail ? contact : null,
+          pin: pin || "",
+          status: "approved",
+          rules_agreed: true
+        });
+      }
+      document.getElementById("admNewMemName").value = "";
+      document.getElementById("admNewMemContact").value = "";
+      document.getElementById("admNewMemPin").value = "";
+      await loadMemberCount();
+      await loadAdminMembersTab();
+    }
 
-        <div class="admin-section">
-          <h4>Member Directory &amp; PIN Override</h4>
-          <div id="adminMembersList">${membersHtml}</div>
+    async function adminDeleteMember(memberId) {
+      if (!confirm("Remove this member from the directory?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("members").delete().eq("id", memberId);
+      }
+      await loadMemberCount();
+      await loadAdminMembersTab();
+    }
+
+    async function loadAdminInquiriesTab() {
+      const el = document.getElementById("adminInquiriesList");
+      if (!supabaseClient) return;
+      const { data: inquiries } = await supabaseClient.from("admin_inquiries").select("*").order("created_at", { ascending: false }).limit(20);
+      if (!inquiries || !inquiries.length) {
+        el.innerHTML = "<p style='font-size:12px;color:#64748b;'>No visitor questions yet.</p>";
+        return;
+      }
+      el.innerHTML = inquiries.map((q) => `
+        <div class="member-row">
+          <div>
+            <strong>${q.sender_contact}</strong><br/>
+            <span style="color:#334155;">${q.question}</span>
+          </div>
         </div>
-      `;
-      document.getElementById("detailModal").classList.remove("hidden");
+      `).join("");
     }
 
     function handleAdminImageUpload(event, targetInputId) {
@@ -981,8 +1578,7 @@
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           document.getElementById(targetInputId).value = canvas.toDataURL("image/jpeg", 0.85);
         };
         img.src = e.target.result;
@@ -993,6 +1589,7 @@
     async function saveAdminStorefront() {
       siteSettings.store_title = document.getElementById("adminStoreTitle").value.trim() || "Stacks Collectibles and Goods";
       siteSettings.store_location = document.getElementById("adminStoreLocation").value.trim() || "Tempe, AZ";
+      siteSettings.policy_note = document.getElementById("adminPolicyNote").value.trim();
       siteSettings.wallpaper_url = document.getElementById("adminWallpaperUrl").value.trim();
       siteSettings.logo_url = document.getElementById("adminLogoUrl").value.trim();
 
@@ -1007,6 +1604,7 @@
             id: 1,
             store_title: siteSettings.store_title,
             store_location: siteSettings.store_location,
+            policy_note: siteSettings.policy_note,
             wallpaper_url: siteSettings.wallpaper_url,
             logo_url: siteSettings.logo_url,
             updated_at: new Date().toISOString()
@@ -1020,31 +1618,24 @@
       applySiteSettings();
       await syncAuthState();
       hideDetailModal();
-      alert("Wallpaper and profile logo published live for all visitors and members!");
+      alert("Storefront updates published live for all visitors and members!");
     }
 
     async function adminOverrideMemberPin(memberId, displayName) {
       const newPin = prompt(`Enter 4-digit PIN override for ${displayName}:`);
       if (!newPin) return;
       if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from("members")
-          .update({ pin: newPin.trim() })
-          .eq("id", memberId);
-        if (error) {
-          alert("Error updating PIN: " + error.message);
-          return;
-        }
+        const { error } = await supabaseClient.from("members").update({ pin: newPin.trim() }).eq("id", memberId);
+        if (error) { alert("Error updating PIN: " + error.message); return; }
       }
       alert(`PIN for ${displayName} updated to ${newPin.trim()}.`);
-      openAdminControls();
+      await loadAdminMembersTab();
     }
 
+    // ==================== STOREFRONT, LISTING DETAILS & 24H COMMENTS ====================
     async function loadMemberCount() {
       if (!supabaseClient) return;
-      const { count } = await supabaseClient
-        .from("members")
-        .select("*", { count: "exact", head: true });
+      const { count } = await supabaseClient.from("members").select("*", { count: "exact", head: true });
       if (typeof count === "number") {
         document.getElementById("memberCount").textContent = count;
       }
@@ -1058,9 +1649,14 @@
           .order("created_at", { ascending: false });
 
         if (!error && data) {
-          allListings = data;
-          const active = data.filter((i) => i.status !== "sold");
-          const sold = data.filter((i) => i.status === "sold");
+          const now = Date.now();
+          allListings = data.filter((item) => {
+            if (item.is_admin_listing || item.seller_contact === ADMIN_EMAIL) return true;
+            if (!item.created_at) return true;
+            return (now - new Date(item.created_at).getTime()) <= TWO_WEEKS_MS;
+          });
+          const active = allListings.filter((i) => i.status !== "sold");
+          const sold = allListings.filter((i) => i.status === "sold");
           document.getElementById("activeCount").textContent = active.length;
           document.getElementById("soldCount").textContent = sold.length;
           renderListings(active);
@@ -1127,67 +1723,122 @@
       }).join("");
     }
 
-    function openListingDetail(id) {
+    async function openListingDetail(id) {
       const item = allListings.find((x) => String(x.id) === String(id));
       if (!item) return;
-      const imgSrc = (item.images && item.images[0]) || item.image_url || "https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods";
-      document.getElementById("modalBody").innerHTML = `
-        <img src="${imgSrc}" alt="${item.title}" style="width:100%;border-radius:10px;margin-bottom:12px;" />
+      const imgs = (item.images && item.images.length) ? item.images : [item.image_url || "https://placehold.co/600x450/162b4d/ffffff?text=Stacks+Goods"];
+      const galleryHtml = imgs.map((src) => `<img src="${src}" alt="${item.title}" style="width:100%;border-radius:10px;margin-bottom:8px;" />`).join("");
+
+      openModalWithHtml(`
+        ${galleryHtml}
         <h3 style="font-size:20px;margin-bottom:4px;">${item.title}</h3>
         <div style="font-size:22px;font-weight:800;color:#1464b8;margin-bottom:10px;">$${Number(item.price || 0).toLocaleString()}</div>
         <p style="font-size:14px;color:#334155;line-height:1.5;margin-bottom:12px;">${item.description || ""}</p>
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;">
+          <div><strong>Seller:</strong> ${item.seller_name || "Stacks Collectibles"}</div>
           <div><strong>Delivery / Pickup:</strong> ${item.shipping_info || "Ships via USPS or Local Pickup in Tempe, AZ"}</div>
           <div><strong>Accepted Payments:</strong> ${item.payment_methods || "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup"}</div>
           <div><strong>Location:</strong> ${item.location || siteSettings.store_location}</div>
         </div>
-        <button class="btn-primary" style="width:100%;margin-top:14px;" id="inquireBtn">
-          &#128172; Message Seller About This Item
-        </button>
-      `;
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-primary" style="flex:1;" id="inquireBtn">&#128172; Message Seller</button>
+          <button class="btn-secondary" onclick="shareListing('${item.title.replace(/'/g, "")}')">&#128279; Share</button>
+        </div>
+
+        <div class="comment-box">
+          <h4 style="font-size:14px;margin-bottom:6px;">&#128172; Public Item Comments (Auto-clears after 24h)</h4>
+          <div id="listingCommentsList">Loading comments...</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" id="newCommentInput" placeholder="Ask a public question about this item..." style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
+            <button class="btn-primary" style="padding:8px 12px;font-size:12px;" onclick="postListingComment('${item.id}')">Post</button>
+          </div>
+        </div>
+      `);
+
       document.getElementById("inquireBtn").onclick = () => {
-        hideDetailModal();
         if (!isAdminUser && !currentMember) {
           openAuthModal("join", `Join or sign in with your PIN to message the seller about "${item.title}" — or tap "Ask Admin" to send a question directly.`);
           return;
         }
-        alert(`Opening chat inquiry for: ${item.title}`);
+        openModalWithHtml(`
+          <h3 style="margin-bottom:8px;">Private Chat: ${item.title}</h3>
+          <div id="itemDirectChat"></div>
+        `);
+        renderPrivateChatsInto("itemDirectChat", item.seller_contact || ADMIN_EMAIL, `Hi! Is "${item.title}" still available?`);
       };
-      document.getElementById("detailModal").classList.remove("hidden");
+
+      await loadListingComments(item.id);
     }
 
-    function hideDetailModal() { document.getElementById("detailModal").classList.add("hidden"); }
-    function closeModal(e) { if (e.target.id === "detailModal") hideDetailModal(); }
+    async function loadListingComments(listingId) {
+      const listEl = document.getElementById("listingCommentsList");
+      if (!listEl) return;
+      let comments = [];
+      if (supabaseClient) {
+        const { data } = await supabaseClient
+          .from("listing_comments")
+          .select("*")
+          .eq("listing_id", String(listingId))
+          .order("created_at", { ascending: true });
+        const now = Date.now();
+        comments = (data || []).filter((c) => !c.created_at || (now - new Date(c.created_at).getTime()) <= COMMENT_TTL_MS);
+      }
+
+      if (!comments.length) {
+        listEl.innerHTML = `<p style="font-size:12px;color:#64748b;">No comments in the last 24 hours.</p>`;
+        return;
+      }
+
+      const myName = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "");
+      listEl.innerHTML = comments.map((c) => `
+        <div class="comment-item">
+          <strong>${c.author_name}:</strong> ${c.comment_text}
+          ${(isAdminUser || (myName && c.author_name === myName))
+            ? `<a href="javascript:void(0)" style="color:#dc2626;font-size:11px;margin-left:6px;" onclick="deleteListingComment('${c.id}', '${listingId}')">Delete</a>`
+            : ""}
+        </div>
+      `).join("");
+    }
+
+    async function postListingComment(listingId) {
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Join or sign in with your PIN to comment on listings — or tap 'Ask Admin' to send a question.");
+        return;
+      }
+      const input = document.getElementById("newCommentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const author_name = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "Member");
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").insert({
+          listing_id: String(listingId),
+          author_name,
+          comment_text: text
+        });
+      }
+      input.value = "";
+      await loadListingComments(listingId);
+    }
+
+    async function deleteListingComment(commentId, listingId) {
+      if (supabaseClient) {
+        await supabaseClient.from("listing_comments").delete().eq("id", commentId);
+      }
+      await loadListingComments(listingId);
+    }
+
     function incrementLikes() { const el = document.getElementById("likeCount"); el.textContent = Number(el.textContent) + 1; }
     function shareStore() {
       if (navigator.share) { navigator.share({ title: siteSettings.store_title, url: window.location.href }); }
       else { navigator.clipboard.writeText(window.location.href); alert("Store link copied to clipboard!"); }
     }
+    function shareListing(title) {
+      if (navigator.share) { navigator.share({ title: `${title} - ${siteSettings.store_title}`, url: window.location.href }); }
+      else { navigator.clipboard.writeText(window.location.href); alert("Listing link copied to clipboard!"); }
+    }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
-    function openSellingHub() {
-      if (!isAdminUser && !currentMember) {
-        openAuthModal("join", "Members only: Join with your name, email/cell, and a 4-digit PIN to list and manage items.");
-        return;
-      }
-      alert("Opening Selling Hub...");
-    }
-    function openNewListing() {
-      if (!isAdminUser && !currentMember) {
-        openAuthModal("join", "Members only: Create your 4-digit PIN to post a listing on Stacks Goods.");
-        return;
-      }
-      alert("Opening New Listing Composer...");
-    }
-    function openChats() {
-      if (!isAdminUser && !currentMember) {
-        openAuthModal("join", "Join or sign in to chat with sellers — or tap 'Ask Admin' to message Admin DS directly.");
-        return;
-      }
-      alert("Opening Member & Buyer Chats...");
-    }
-    function openProfile() {
-      openAuthModal("pin");
-    }
+    function openProfile() { openAuthModal("pin"); }
   </script>
 </body>
 </html>
