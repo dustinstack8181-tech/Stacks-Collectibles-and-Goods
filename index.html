@@ -201,7 +201,7 @@
 <body>
   <header class="top-header">
     <div class="header-left">
-      <div class="avatar-circle" id="userAvatar">DU</div>
+      <div class="avatar-circle" id="userAvatar">SG</div>
       <div class="brand-stack">
         <div class="brand-row">
           <span class="brand-name" id="headerStoreName">Stacks Collectibles</span>
@@ -348,30 +348,40 @@
       return id;
     }
 
+    function normalizePhone(raw) {
+      return (raw || "").replace(/\D/g, "");
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
       getDeviceId();
+      // Public visitors AND members load public wallpaper, logo, and listings immediately without logging in
       await loadSiteSettings();
-      await syncAuthState();
       await loadListings();
       await loadMemberCount();
+      await syncAuthState();
     });
 
     async function loadSiteSettings() {
       const savedLocal = JSON.parse(localStorage.getItem("stacks_site_settings") || "null");
       if (savedLocal) siteSettings = { ...siteSettings, ...savedLocal };
+      applySiteSettings();
 
       if (supabaseClient) {
-        const { data } = await supabaseClient
+        const { data, error } = await supabaseClient
           .from("site_settings")
           .select("*")
           .eq("id", 1)
           .maybeSingle();
-        if (data) {
+        if (!error && data) {
           siteSettings = { ...siteSettings, ...data };
-          localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
+          try {
+            localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
+          } catch (e) {
+            // Ignore localStorage quota if base64 image is large; live DB data still renders
+          }
+          applySiteSettings();
         }
       }
-      applySiteSettings();
     }
 
     function applySiteSettings() {
@@ -389,6 +399,7 @@
 
       if (siteSettings.logo_url) {
         document.getElementById("storeLogoInner").innerHTML = `<img src="${siteSettings.logo_url}" alt="Store Logo" />`;
+        document.getElementById("userAvatar").innerHTML = `<img src="${siteSettings.logo_url}" alt="SG" />`;
       }
     }
 
@@ -406,29 +417,31 @@
 
       let activeSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
-      // Check if another device logged in and superseded this device's session token
-      if (activeSession && supabaseClient && activeSession.email) {
+      // Check database for updated member record or new-device takeover
+      if (activeSession && supabaseClient && activeSession.id) {
         const { data: dbMem } = await supabaseClient
           .from("members")
-          .select("active_device_id, username, email, phone, legal_name, pin")
-          .eq("email", activeSession.email)
+          .select("*")
+          .eq("id", activeSession.id)
           .maybeSingle();
 
-        if (dbMem && dbMem.active_device_id && dbMem.active_device_id !== getDeviceId()) {
-          localStorage.removeItem(SESSION_KEY);
-          activeSession = null;
-        } else if (dbMem) {
-          activeSession = { ...activeSession, ...dbMem };
-          localStorage.setItem(SESSION_KEY, JSON.stringify(activeSession));
+        if (dbMem) {
+          if (dbMem.active_device_id && dbMem.active_device_id !== getDeviceId()) {
+            localStorage.removeItem(SESSION_KEY);
+            activeSession = null;
+          } else {
+            activeSession = { ...activeSession, ...dbMem };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(activeSession));
+          }
         }
       }
 
-      // If returning from a Supabase magic link email, automatically mark Admin/Member as signed in
+      // If returning from a Supabase magic link email, automatically sign in
       if (!activeSession && currentUser && currentUser.email) {
         const isEmailAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL;
         activeSession = {
           username: isEmailAdmin ? "admin" : currentUser.email.split("@")[0],
-          legal_name: isEmailAdmin ? "Dustin Stacks" : "",
+          legal_name: isEmailAdmin ? "Dustin Stacks" : currentUser.email.split("@")[0],
           email: currentUser.email.toLowerCase(),
           pin: isEmailAdmin ? ADMIN_DEFAULT_PIN : "",
           isAdmin: isEmailAdmin
@@ -442,6 +455,8 @@
         (currentMember && (currentMember.isAdmin || currentMember.email?.toLowerCase() === ADMIN_EMAIL))
       );
 
+      const displayName = currentMember?.legal_name || currentMember?.username || "Member";
+
       if (isAdminUser) {
         adminBadge.classList.remove("hidden");
         adminControlsBtn.classList.remove("hidden");
@@ -452,8 +467,8 @@
         adminBadge.classList.add("hidden");
         adminControlsBtn.classList.add("hidden");
         sellingHubBtn.classList.remove("hidden");
-        authBtnLabel.textContent = `@${currentMember.username}`;
-        storeMetaLine.textContent = `Member: ${currentMember.username} • ${siteSettings.store_location}`;
+        authBtnLabel.textContent = displayName;
+        storeMetaLine.textContent = `Member: ${displayName} • ${siteSettings.store_location}`;
       } else {
         adminBadge.classList.add("hidden");
         adminControlsBtn.classList.add("hidden");
@@ -469,33 +484,64 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
       localStorage.setItem(TRUSTED_KEY, JSON.stringify(sessionData));
 
-      if (supabaseClient && profile.email) {
-        await supabaseClient
-          .from("members")
-          .upsert(
-            {
-              username: profile.username,
-              legal_name: profile.legal_name || "",
-              email: profile.email.toLowerCase(),
-              phone: profile.phone || "",
-              pin: profile.pin || "",
-              active_device_id: deviceId,
-              status: "approved",
-              rules_agreed: true
-            },
-            { onConflict: "email" }
-          );
+      if (supabaseClient) {
+        const payload = {
+          username: profile.username || profile.legal_name || "Member",
+          legal_name: profile.legal_name || "",
+          email: profile.email ? profile.email.toLowerCase() : null,
+          phone: profile.phone || null,
+          pin: profile.pin || "",
+          active_device_id: deviceId,
+          status: "approved",
+          rules_agreed: true
+        };
+
+        if (profile.id) {
+          const { data } = await supabaseClient
+            .from("members")
+            .update(payload)
+            .eq("id", profile.id)
+            .select()
+            .maybeSingle();
+          if (data) {
+            const merged = { ...sessionData, ...data };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+            localStorage.setItem(TRUSTED_KEY, JSON.stringify(merged));
+          }
+        } else if (payload.email) {
+          const { data } = await supabaseClient
+            .from("members")
+            .upsert(payload, { onConflict: "email" })
+            .select()
+            .maybeSingle();
+          if (data) {
+            const merged = { ...sessionData, ...data };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+            localStorage.setItem(TRUSTED_KEY, JSON.stringify(merged));
+          }
+        } else {
+          const { data } = await supabaseClient
+            .from("members")
+            .insert(payload)
+            .select()
+            .maybeSingle();
+          if (data) {
+            const merged = { ...sessionData, ...data };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
+            localStorage.setItem(TRUSTED_KEY, JSON.stringify(merged));
+          }
+        }
       }
     }
 
-    function openAuthModal(defaultTab = "pin") {
-      // Already logged in -> show quick status & sign out
+    function openAuthModal(defaultTab = "pin", promptReason = "") {
       if (isAdminUser || currentMember) {
+        const who = isAdminUser ? "Dustin Stacks (Admin)" : (currentMember.legal_name || currentMember.username);
         document.getElementById("modalBody").innerHTML = `
           <h3 style="margin-bottom:8px;">Signed In</h3>
           <p style="font-size:14px;color:#334155;margin-bottom:14px;">
-            Active session: <strong>${isAdminUser ? "Dustin Stacks (Admin)" : "@" + currentMember.username}</strong><br/>
-            <span style="font-size:12px;color:#16a34a;">You will stay signed in on this device until you tap Sign Out or sign in on a new device.</span>
+            Active account: <strong>${who}</strong><br/>
+            <span style="font-size:12px;color:#16a34a;">Device remembered. You stay signed in until you tap Sign Out or log in on a new device.</span>
           </p>
           ${isAdminUser ? `<button class="btn-dark" style="width:100%;margin-bottom:8px;" onclick="hideDetailModal();openAdminControls();">Open Admin Controls</button>` : ""}
           <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out</button>
@@ -504,107 +550,135 @@
         return;
       }
 
-      // Check if this device previously verified a PIN and just logged out -> 1-tap instant sign-in without re-entering PIN
+      // Check if this device was previously used by a member/admin
       const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
-      const trustedHtml = trusted ? `
-        <div class="trusted-banner">
-          <div style="font-size:12px;font-weight:800;color:#065f46;margin-bottom:4px;">&#9989; Recognized Device</div>
-          <div style="font-size:13px;color:#1e293b;margin-bottom:10px;">
-            Welcome back, <strong>${trusted.isAdmin || trusted.email === ADMIN_EMAIL ? "Admin (DS)" : "@" + trusted.username}</strong>! No PIN needed on this device.
+      let trustedHtml = "";
+      if (trusted) {
+        const needsPinSetup = !trusted.pin;
+        const labelName = trusted.isAdmin || trusted.email === ADMIN_EMAIL ? "Admin (DS)" : (trusted.legal_name || trusted.username || "Member");
+        trustedHtml = needsPinSetup ? `
+          <div class="trusted-banner">
+            <div style="font-size:12px;font-weight:800;color:#065f46;margin-bottom:4px;">&#128273; Welcome Back, ${labelName}</div>
+            <div style="font-size:13px;color:#1e293b;margin-bottom:8px;">
+              Your device is recognized! Create a quick 4-digit PIN below to finish activating your profile:
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <input type="password" id="trustedCreatePin" maxlength="6" inputmode="numeric" placeholder="Choose a 4-digit PIN" />
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="completeTrustedPinSetup()">Save PIN &amp; Sign In</button>
           </div>
-          <button class="btn-primary" style="width:100%;" onclick="instantTrustedLogin()">One-Tap Sign In Now</button>
+        ` : `
+          <div class="trusted-banner">
+            <div style="font-size:12px;font-weight:800;color:#065f46;margin-bottom:4px;">&#9989; Known Device</div>
+            <div style="font-size:13px;color:#1e293b;margin-bottom:10px;">
+              Welcome back, <strong>${labelName}</strong>! Tap below to sign in right away.
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="instantTrustedLogin()">One-Tap Sign In</button>
+          </div>
+        `;
+      }
+
+      const reasonBanner = promptReason ? `
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:600;margin-bottom:12px;text-align:left;">
+          ${promptReason}
         </div>
       ` : "";
 
       document.getElementById("modalBody").innerHTML = `
-        <h3 style="margin-bottom:6px;">Stacks Goods Access</h3>
-        <p style="font-size:12px;color:#475569;margin-bottom:12px;">
-          Open to all ages (under 18 with parent or guardian consent).
+        <h3 style="margin-bottom:4px;">Stacks Goods Access</h3>
+        <p style="font-size:12px;color:#475569;margin-bottom:10px;">
+          Browse freely anytime. Join or sign in to list items or message sellers.
         </p>
 
+        ${reasonBanner}
         ${trustedHtml}
 
         <div class="tab-row">
-          <button class="tab-btn ${defaultTab === "pin" ? "active" : ""}" id="tabPin" onclick="switchAuthTab('pin')">PIN Access</button>
-          <button class="tab-btn ${defaultTab === "join" ? "active" : ""}" id="tabJoin" onclick="switchAuthTab('join')">New Member Join</button>
-          <button class="tab-btn ${defaultTab === "forgot" ? "active" : ""}" id="tabForgot" onclick="switchAuthTab('forgot')">Forgot PIN</button>
+          <button class="tab-btn ${defaultTab === "pin" ? "active" : ""}" id="tabPin" onclick="switchAuthTab('pin')">PIN Log In</button>
+          <button class="tab-btn ${defaultTab === "join" ? "active" : ""}" id="tabJoin" onclick="switchAuthTab('join')">Quick Join</button>
+          <button class="tab-btn ${defaultTab === "ask" ? "active" : ""}" id="tabAsk" onclick="switchAuthTab('ask')">Ask Admin</button>
         </div>
 
         <div id="panePin" class="${defaultTab === "pin" ? "" : "hidden"}">
           <div class="form-group">
-            <label>4-Digit PIN (or Username / Email + PIN on a new device)</label>
-            <input type="password" id="quickPinInput" maxlength="6" inputmode="numeric" placeholder="Enter your 4-digit PIN (e.g. 1309)" />
+            <label>4-Digit PIN (New device? Enter PIN + your Email or Cell below)</label>
+            <input type="password" id="quickPinInput" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" />
           </div>
           <div class="form-group">
-            <label>Username, Email, or Cell (optional if PIN is unique)</label>
-            <input type="text" id="quickIdentifierInput" placeholder="Username, email, or phone" />
+            <label>Email or Cell Number (required on a new device)</label>
+            <input type="text" id="quickIdentifierInput" placeholder="Email or cell phone number" />
           </div>
-          <button class="btn-primary" style="width:100%;" onclick="submitPinAccess()">Sign In with PIN</button>
+          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="submitPinAccess()">Sign In</button>
+          <button class="btn-secondary" style="width:100%;" onclick="switchAuthTab('forgot')">Forgot PIN / Existing Member Without PIN?</button>
         </div>
 
         <div id="paneJoin" class="${defaultTab === "join" ? "" : "hidden"}">
           <div class="form-group">
-            <label>Public Profile Username (shown on your profile &amp; listings)</label>
-            <input type="text" id="joinUsername" placeholder="e.g. TempeCollector" />
+            <label>First and Last Name</label>
+            <input type="text" id="joinLegalName" placeholder="e.g. Jordan Taylor" />
           </div>
           <div class="form-group">
-            <label>Full Legal Name (private — for verification &amp; order tracking)</label>
-            <input type="text" id="joinLegalName" placeholder="First and Last Legal Name" />
-          </div>
-          <div class="form-group">
-            <label>Email Address (for verification &amp; recovery link)</label>
-            <input type="email" id="joinEmail" placeholder="you@example.com" />
-          </div>
-          <div class="form-group">
-            <label>Cell Phone Number (for verification &amp; order tracking)</label>
-            <input type="tel" id="joinPhone" placeholder="(480) 555-0199" />
+            <label>Email Address or Cell Phone Number</label>
+            <input type="text" id="joinContact" placeholder="you@example.com or (480) 555-0199" />
           </div>
           <div class="form-group">
             <label>Create 4-Digit PIN</label>
             <input type="password" id="joinPin" maxlength="6" inputmode="numeric" placeholder="Choose a 4-digit PIN" />
           </div>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#334155;margin-bottom:12px;text-align:left;">
-            <input type="checkbox" id="joinConsent" checked style="margin-top:3px;" />
-            <span>I agree to the marketplace rules (all ages welcome; under 18 confirmed with parent/guardian consent).</span>
-          </label>
-          <button class="btn-primary" style="width:100%;" onclick="submitMemberJoin()">Create Profile &amp; Join</button>
+          <p style="font-size:11px;color:#64748b;margin-bottom:10px;text-align:left;">
+            Open to all ages (under 18 with parent/guardian consent). Your device will be remembered automatically.
+          </p>
+          <button class="btn-primary" style="width:100%;" onclick="submitQuickJoin()">Create PIN &amp; Join</button>
         </div>
 
-        <div id="paneForgot" class="${defaultTab === "forgot" ? "" : "hidden"}">
+        <div id="paneForgot" class="hidden">
           <p style="font-size:13px;color:#334155;margin-bottom:10px;line-height:1.45;">
-            On a new device or forgot your PIN? Verify with your <strong>Phone Number + Legal Name</strong> to reset your PIN right now, or send an <strong>Email Sign-In Link</strong>.
+            Already added as a member without a PIN, or forgot your PIN? Enter your <strong>First &amp; Last Name</strong> and <strong>Email or Cell</strong> to create a new PIN right now:
           </p>
           <div class="form-group">
-            <label>Cell Phone Number on File</label>
-            <input type="tel" id="forgotPhone" placeholder="(480) 555-0199" />
+            <label>First and Last Name on File</label>
+            <input type="text" id="forgotLegalName" placeholder="First and Last Name" />
           </div>
           <div class="form-group">
-            <label>Full Legal Name on File</label>
-            <input type="text" id="forgotLegalName" placeholder="Exact Legal Name" />
+            <label>Email or Cell Number on File</label>
+            <input type="text" id="forgotContact" placeholder="Email or cell phone number" />
           </div>
           <div class="form-group">
             <label>New 4-Digit PIN</label>
-            <input type="password" id="forgotNewPin" maxlength="6" inputmode="numeric" placeholder="Enter new PIN" />
+            <input type="password" id="forgotNewPin" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" />
           </div>
-          <button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="submitPhonePinReset()">Verify Phone &amp; Reset PIN</button>
+          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="submitCreateOrResetPin()">Set PIN &amp; Sign In</button>
+          <button class="btn-secondary" style="width:100%;" onclick="switchAuthTab('ask')">Need Help? Message Admin DS</button>
+        </div>
 
-          <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
-
+        <div id="paneAsk" class="${defaultTab === "ask" ? "" : "hidden"}">
+          <p style="font-size:13px;color:#334155;margin-bottom:10px;line-height:1.45;">
+            Have a question before joining or need Admin DS to help with your account? Send a direct note to Admin below:
+          </p>
           <div class="form-group">
-            <label>Or Sign In via Email Magic Link</label>
-            <input type="email" id="forgotEmailLink" placeholder="Enter your email address" />
+            <label>Your Name &amp; Best Contact (Email or Cell)</label>
+            <input type="text" id="guestContact" placeholder="Name + Email or Phone" />
           </div>
-          <button class="btn-secondary" style="width:100%;" onclick="sendRecoveryMagicLink()">Send Email Sign-In Link</button>
+          <div class="form-group">
+            <label>Your Question for Admin</label>
+            <textarea id="guestQuestion" rows="3" placeholder="Ask about an item, shipping, or account access..."></textarea>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="submitGuestQuestion()">Send Question to Admin</button>
         </div>
       `;
       document.getElementById("detailModal").classList.remove("hidden");
     }
 
     function switchAuthTab(tab) {
-      ["pin", "join", "forgot"].forEach((t) => {
+      ["pin", "join", "ask"].forEach((t) => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
-        document.getElementById("pane" + cap).classList.toggle("hidden", t !== tab);
+        const tabEl = document.getElementById("tab" + cap);
+        if (tabEl) tabEl.classList.toggle("active", t === tab);
+      });
+      ["pin", "join", "forgot", "ask"].forEach((p) => {
+        const cap = p.charAt(0).toUpperCase() + p.slice(1);
+        const paneEl = document.getElementById("pane" + cap);
+        if (paneEl) paneEl.classList.toggle("hidden", p !== tab);
       });
     }
 
@@ -616,6 +690,20 @@
       hideDetailModal();
     }
 
+    async function completeTrustedPinSetup() {
+      const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
+      const newPin = document.getElementById("trustedCreatePin").value.trim();
+      if (!trusted || !newPin) {
+        alert("Please choose a 4-digit PIN.");
+        return;
+      }
+      trusted.pin = newPin;
+      await persistLoginSession(trusted);
+      await syncAuthState();
+      hideDetailModal();
+      alert("PIN saved! You are signed in and this device is remembered.");
+    }
+
     async function submitPinAccess() {
       const pin = document.getElementById("quickPinInput").value.trim();
       const identifier = document.getElementById("quickIdentifierInput").value.trim().toLowerCase();
@@ -625,7 +713,7 @@
         return;
       }
 
-      // 1. Direct Admin PIN check (1309)
+      // Direct Admin PIN (1309)
       if (pin === ADMIN_DEFAULT_PIN && (!identifier || identifier === "admin" || identifier === ADMIN_EMAIL || identifier === "ds")) {
         const adminProfile = {
           username: "admin",
@@ -640,61 +728,84 @@
         return;
       }
 
-      // 2. Check Supabase members table by PIN (and optional username/email/phone)
       if (supabaseClient) {
-        let query = supabaseClient.from("members").select("*").eq("pin", pin);
-        if (identifier) {
-          query = query.or(`username.ilike.${identifier},email.ilike.${identifier},phone.eq.${identifier}`);
-        }
-        const { data } = await query.limit(2);
+        const { data: members } = await supabaseClient.from("members").select("*");
+        const cleanDigits = normalizePhone(identifier);
 
-        if (data && data.length === 1) {
-          const member = data[0];
+        // First check if an existing member matches identifier WITHOUT a PIN set yet
+        if (identifier) {
+          const noPinMatch = (members || []).find(
+            (m) =>
+              !m.pin &&
+              ((m.email && m.email.toLowerCase() === identifier) ||
+                (cleanDigits && m.phone && normalizePhone(m.phone) === cleanDigits))
+          );
+          if (noPinMatch) {
+            localStorage.setItem(TRUSTED_KEY, JSON.stringify(noPinMatch));
+            openAuthModal("pin");
+            return;
+          }
+        }
+
+        // Match PIN (+ optional email/phone on a new device)
+        const matches = (members || []).filter((m) => {
+          if (m.pin !== pin) return false;
+          if (!identifier) return true;
+          return (
+            (m.email && m.email.toLowerCase() === identifier) ||
+            (cleanDigits && m.phone && normalizePhone(m.phone) === cleanDigits) ||
+            (m.username && m.username.toLowerCase() === identifier)
+          );
+        });
+
+        if (matches.length === 1) {
+          const member = matches[0];
           member.isAdmin = member.email?.toLowerCase() === ADMIN_EMAIL;
           await persistLoginSession(member);
           await syncAuthState();
           hideDetailModal();
           return;
-        } else if (data && data.length > 1) {
-          alert("More than one member shares that PIN—please also enter your username, email, or cell number below.");
+        } else if (matches.length > 1) {
+          alert("Please also enter your Email or Cell Number in the second box to verify your account.");
           return;
         }
       }
 
-      // 3. Check local profile if offline/not yet synced
-      const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
-      if (trusted && trusted.pin === pin) {
-        await persistLoginSession(trusted);
-        await syncAuthState();
-        hideDetailModal();
-        return;
-      }
-
-      alert("PIN not found. If you haven't created a PIN yet, tap 'New Member Join', or tap 'Forgot PIN' to reset with your phone number or email.");
+      alert("Could not verify that PIN. Tap 'Quick Join' if you are new, or 'Forgot PIN / Existing Member Without PIN' below.");
     }
 
-    async function submitMemberJoin() {
-      const username = document.getElementById("joinUsername").value.trim();
+    async function submitQuickJoin() {
       const legal_name = document.getElementById("joinLegalName").value.trim();
-      const email = document.getElementById("joinEmail").value.trim().toLowerCase();
-      const phone = document.getElementById("joinPhone").value.trim();
+      const contact = document.getElementById("joinContact").value.trim();
       const pin = document.getElementById("joinPin").value.trim();
-      const consent = document.getElementById("joinConsent").checked;
 
-      if (!username || !legal_name || (!email && !phone) || !pin) {
-        alert("Please fill in your public username, legal name, email or cell number, and a 4-digit PIN.");
+      if (!legal_name || !contact || !pin) {
+        alert("Please enter your first and last name, email or cell phone number, and a 4-digit PIN.");
         return;
       }
-      if (!consent) {
-        alert("Please check the consent box to continue.");
-        return;
+
+      const isEmail = contact.includes("@");
+      const email = isEmail ? contact.toLowerCase() : null;
+      const phone = !isEmail ? contact : null;
+      const cleanDigits = normalizePhone(contact);
+
+      // Check if Admin already pre-added this member without a PIN
+      let existingRecord = null;
+      if (supabaseClient) {
+        const { data: members } = await supabaseClient.from("members").select("*");
+        existingRecord = (members || []).find(
+          (m) =>
+            (email && m.email && m.email.toLowerCase() === email) ||
+            (cleanDigits && m.phone && normalizePhone(m.phone) === cleanDigits)
+        );
       }
 
       const memberObj = {
-        username,
+        ...(existingRecord || {}),
+        username: existingRecord?.username || legal_name,
         legal_name,
-        email: email || `${username.toLowerCase()}@stacksgoods.local`,
-        phone,
+        email: email || existingRecord?.email || null,
+        phone: phone || existingRecord?.phone || null,
         pin,
         isAdmin: email === ADMIN_EMAIL
       };
@@ -703,56 +814,68 @@
       await syncAuthState();
       await loadMemberCount();
       hideDetailModal();
-      alert(`Welcome, @${username}! Your device is now remembered and you will stay signed in.`);
+      alert(`Welcome, ${legal_name}! Your PIN is set and this device is remembered.`);
     }
 
-    async function submitPhonePinReset() {
-      const phone = document.getElementById("forgotPhone").value.trim();
+    async function submitCreateOrResetPin() {
       const legalName = document.getElementById("forgotLegalName").value.trim().toLowerCase();
+      const contact = document.getElementById("forgotContact").value.trim().toLowerCase();
       const newPin = document.getElementById("forgotNewPin").value.trim();
 
-      if (!phone || !legalName || !newPin) {
-        alert("Enter your cell phone number on file, your legal name, and your new PIN.");
+      if (!legalName || !contact || !newPin) {
+        alert("Enter your first & last name, email or cell number, and your new 4-digit PIN.");
         return;
       }
 
-      const cleanPhone = phone.replace(/\D/g, "");
+      const cleanDigits = normalizePhone(contact);
       if (supabaseClient) {
-        const { data } = await supabaseClient.from("members").select("*");
-        const match = (data || []).find(
-          (m) =>
-            m.phone &&
-            m.phone.replace(/\D/g, "") === cleanPhone &&
-            m.legal_name &&
-            m.legal_name.trim().toLowerCase() === legalName
-        );
+        const { data: members } = await supabaseClient.from("members").select("*");
+        const match = (members || []).find((m) => {
+          const contactMatches =
+            (m.email && m.email.toLowerCase() === contact) ||
+            (cleanDigits && m.phone && normalizePhone(m.phone) === cleanDigits);
+          const nameMatches =
+            !m.legal_name || m.legal_name.trim().toLowerCase() === legalName;
+          return contactMatches && nameMatches;
+        });
 
         if (match) {
-          await supabaseClient.from("members").update({ pin: newPin }).eq("id", match.id);
-          const updated = { ...match, pin: newPin, isAdmin: match.email?.toLowerCase() === ADMIN_EMAIL };
+          const updated = {
+            ...match,
+            legal_name: match.legal_name || document.getElementById("forgotLegalName").value.trim(),
+            username: match.username || document.getElementById("forgotLegalName").value.trim(),
+            pin: newPin,
+            isAdmin: match.email?.toLowerCase() === ADMIN_EMAIL
+          };
           await persistLoginSession(updated);
           await syncAuthState();
           hideDetailModal();
-          alert("Phone verified! Your PIN has been reset and you are signed in.");
+          alert("PIN set! You are now signed in on this device.");
           return;
         }
       }
 
-      alert("Phone number and legal name did not match a member on file. Try the Email Sign-In Link below or ask Admin DS for a PIN reset override.");
+      alert("No matching account found on file. Tap 'Quick Join' to create your account, or 'Ask Admin' for help.");
     }
 
-    async function sendRecoveryMagicLink() {
-      const email = document.getElementById("forgotEmailLink").value.trim().toLowerCase();
-      if (!email) {
-        alert("Enter your email address first.");
+    async function submitGuestQuestion() {
+      const sender = document.getElementById("guestContact").value.trim();
+      const message = document.getElementById("guestQuestion").value.trim();
+      if (!sender || !message) {
+        alert("Enter your contact info and your question for Admin DS.");
         return;
       }
-      if (!supabaseClient) return;
-      const { error } = await supabaseClient.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: "https://stacksgoods.com/" }
-      });
-      alert(error ? "Error: " + error.message : `Sign-in link sent to ${email}! Tap the link in your email to sign in.`);
+
+      if (supabaseClient) {
+        await supabaseClient.from("admin_inquiries").insert({
+          sender_contact: sender,
+          question: message,
+          status: "unread"
+        });
+      }
+
+      hideDetailModal();
+      alert("Your question has been sent directly to Admin DS! Join anytime with a 4-digit PIN to list items or chat directly.");
     }
 
     async function signOutAll() {
@@ -772,6 +895,8 @@
       }
 
       let membersHtml = "<p style='font-size:12px;color:#64748b;'>Loading members...</p>";
+      let inquiriesHtml = "";
+
       if (supabaseClient) {
         const { data: members } = await supabaseClient
           .from("members")
@@ -782,17 +907,39 @@
           membersHtml = members.map((m) => `
             <div class="member-row">
               <div>
-                <strong>@${m.username || "Member"}</strong> (${m.legal_name || "No Legal Name"})<br/>
+                <strong>${m.legal_name || m.username || "Member"}</strong><br/>
                 <span style="color:#64748b;">${m.email || ""} ${m.phone ? "• " + m.phone : ""}</span><br/>
-                <span style="color:#1464b8;font-weight:700;">Current PIN: ${m.pin || "Not Set"}</span>
+                <span style="color:#1464b8;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
               </div>
-              <button class="btn-secondary" style="padding:5px 9px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.username || "Member").replace(/'/g, "")}')">
-                Reset PIN
+              <button class="btn-secondary" style="padding:5px 9px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}')">
+                Set / Reset PIN
               </button>
             </div>
           `).join("");
         } else {
           membersHtml = "<p style='font-size:12px;color:#64748b;'>No registered members found yet.</p>";
+        }
+
+        const { data: inquiries } = await supabaseClient
+          .from("admin_inquiries")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(10);
+
+        if (inquiries && inquiries.length > 0) {
+          inquiriesHtml = `
+            <div class="admin-section">
+              <h4>Visitor Questions to Admin</h4>
+              ${inquiries.map((q) => `
+                <div class="member-row">
+                  <div>
+                    <strong>${q.sender_contact}</strong><br/>
+                    <span style="color:#334155;">${q.question}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
         }
       }
 
@@ -800,7 +947,7 @@
         <h3 style="margin-bottom:10px;">&#128736; Admin Controls</h3>
 
         <div class="admin-section">
-          <h4>Storefront Wallpaper &amp; Branding</h4>
+          <h4>Storefront Wallpaper &amp; Profile Logo (Public for All Visitors)</h4>
           <div class="form-group">
             <label>Store Title</label>
             <input type="text" id="adminStoreTitle" value="${siteSettings.store_title}" />
@@ -815,15 +962,17 @@
             <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminWallpaperUrl')" />
           </div>
           <div class="form-group">
-            <label>Center Logo Image URL or Upload from Device</label>
+            <label>Center Profile Logo URL or Upload from Device</label>
             <input type="text" id="adminLogoUrl" value="${siteSettings.logo_url || ""}" placeholder="Paste logo URL or choose file below" />
             <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminLogoUrl')" />
           </div>
-          <button class="btn-primary" style="width:100%;" onclick="saveAdminStorefront()">Save Storefront &amp; Wallpaper</button>
+          <button class="btn-primary" style="width:100%;" onclick="saveAdminStorefront()">Save &amp; Publish to Live Site</button>
         </div>
 
+        ${inquiriesHtml}
+
         <div class="admin-section">
-          <h4>Member Directory &amp; PIN Reset Override</h4>
+          <h4>Member Directory &amp; PIN Override</h4>
           <div id="adminMembersList">${membersHtml}</div>
         </div>
       `;
@@ -834,8 +983,20 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById(targetInputId).value = reader.result;
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Resize cleanly so it saves fast to Supabase and displays reliably for all visitors
+          const maxW = targetInputId === "adminWallpaperUrl" ? 1400 : 400;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById(targetInputId).value = canvas.toDataURL("image/jpeg", 0.85);
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
@@ -846,18 +1007,35 @@
       siteSettings.wallpaper_url = document.getElementById("adminWallpaperUrl").value.trim();
       siteSettings.logo_url = document.getElementById("adminLogoUrl").value.trim();
 
-      localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
+      try {
+        localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
+      } catch (e) {}
+
       if (supabaseClient) {
-        await supabaseClient.from("site_settings").upsert({ id: 1, ...siteSettings });
+        const { error } = await supabaseClient
+          .from("site_settings")
+          .upsert({
+            id: 1,
+            store_title: siteSettings.store_title,
+            store_location: siteSettings.store_location,
+            wallpaper_url: siteSettings.wallpaper_url,
+            logo_url: siteSettings.logo_url,
+            updated_at: new Date().toISOString()
+          });
+        if (error) {
+          alert("Error saving to cloud: " + error.message);
+          return;
+        }
       }
+
       applySiteSettings();
       await syncAuthState();
       hideDetailModal();
-      alert("Storefront and wallpaper saved!");
+      alert("Wallpaper and profile logo published live for all visitors and members!");
     }
 
-    async function adminOverrideMemberPin(memberId, username) {
-      const newPin = prompt(`Enter new 4-digit PIN override for @${username}:`);
+    async function adminOverrideMemberPin(memberId, displayName) {
+      const newPin = prompt(`Enter 4-digit PIN override for ${displayName}:`);
       if (!newPin) return;
       if (supabaseClient) {
         const { error } = await supabaseClient
@@ -869,7 +1047,7 @@
           return;
         }
       }
-      alert(`PIN for @${username} updated to ${newPin.trim()}.`);
+      alert(`PIN for ${displayName} updated to ${newPin.trim()}.`);
       openAdminControls();
     }
 
@@ -980,6 +1158,10 @@
       `;
       document.getElementById("inquireBtn").onclick = () => {
         hideDetailModal();
+        if (!isAdminUser && !currentMember) {
+          openAuthModal("join", `Join or sign in with your PIN to message the seller about "${item.title}" — or tap "Ask Admin" to send a question directly.`);
+          return;
+        }
         alert(`Opening chat inquiry for: ${item.title}`);
       };
       document.getElementById("detailModal").classList.remove("hidden");
@@ -994,14 +1176,26 @@
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
     function openSellingHub() {
-      if (!isAdminUser && !currentMember) { openAuthModal("pin"); return; }
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Members only: Join with your name, email/cell, and a 4-digit PIN to list and manage items.");
+        return;
+      }
       alert("Opening Selling Hub...");
     }
     function openNewListing() {
-      if (!isAdminUser && !currentMember) { openAuthModal("join"); return; }
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Members only: Create your 4-digit PIN to post a listing on Stacks Goods.");
+        return;
+      }
       alert("Opening New Listing Composer...");
     }
-    function openChats() { alert("Opening Member & Buyer Chats..."); }
+    function openChats() {
+      if (!isAdminUser && !currentMember) {
+        openAuthModal("join", "Join or sign in to chat with sellers — or tap 'Ask Admin' to message Admin DS directly.");
+        return;
+      }
+      alert("Opening Member & Buyer Chats...");
+    }
     function openProfile() {
       openAuthModal("pin");
     }
