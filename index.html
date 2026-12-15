@@ -160,10 +160,14 @@
     }
     .tab-row { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
     .tab-btn {
-      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+      flex: 1; padding: 9px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
       background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
+    .trusted-banner {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px;
+      padding: 12px; margin-bottom: 14px; text-align: left;
+    }
     .admin-section {
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
       padding: 12px; margin-bottom: 12px; text-align: left;
@@ -314,6 +318,10 @@
     const SUPABASE_URL = "https://rxjueszszoggbdhichhq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gcmFLllwp9bJKEdBNyLnRw_oLukdVJB";
     const ADMIN_EMAIL = "dustinstack8181@gmail.com";
+    const ADMIN_DEFAULT_PIN = "1309";
+    const DEVICE_ID_KEY = "stacks_device_id";
+    const SESSION_KEY = "stacks_active_session";
+    const TRUSTED_KEY = "stacks_trusted_profile";
 
     const supabaseClient = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -331,7 +339,17 @@
       logo_url: ""
     };
 
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
+      getDeviceId();
       await loadSiteSettings();
       await syncAuthState();
       await loadListings();
@@ -386,12 +404,42 @@
         currentUser = session?.user || null;
       }
 
-      const savedMember = JSON.parse(localStorage.getItem("stacks_member_session") || "null");
-      currentMember = savedMember;
+      let activeSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 
+      // Check if another device logged in and superseded this device's session token
+      if (activeSession && supabaseClient && activeSession.email) {
+        const { data: dbMem } = await supabaseClient
+          .from("members")
+          .select("active_device_id, username, email, phone, legal_name, pin")
+          .eq("email", activeSession.email)
+          .maybeSingle();
+
+        if (dbMem && dbMem.active_device_id && dbMem.active_device_id !== getDeviceId()) {
+          localStorage.removeItem(SESSION_KEY);
+          activeSession = null;
+        } else if (dbMem) {
+          activeSession = { ...activeSession, ...dbMem };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(activeSession));
+        }
+      }
+
+      // If returning from a Supabase magic link email, automatically mark Admin/Member as signed in
+      if (!activeSession && currentUser && currentUser.email) {
+        const isEmailAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL;
+        activeSession = {
+          username: isEmailAdmin ? "admin" : currentUser.email.split("@")[0],
+          legal_name: isEmailAdmin ? "Dustin Stacks" : "",
+          email: currentUser.email.toLowerCase(),
+          pin: isEmailAdmin ? ADMIN_DEFAULT_PIN : "",
+          isAdmin: isEmailAdmin
+        };
+        await persistLoginSession(activeSession);
+      }
+
+      currentMember = activeSession;
       isAdminUser = Boolean(
         (currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL) ||
-        (currentMember && currentMember.email && currentMember.email.toLowerCase() === ADMIN_EMAIL)
+        (currentMember && (currentMember.isAdmin || currentMember.email?.toLowerCase() === ADMIN_EMAIL))
       );
 
       if (isAdminUser) {
@@ -415,42 +463,83 @@
       }
     }
 
-    function openAuthModal(defaultTab = "signin") {
+    async function persistLoginSession(profile) {
+      const deviceId = getDeviceId();
+      const sessionData = { ...profile, active_device_id: deviceId };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+      localStorage.setItem(TRUSTED_KEY, JSON.stringify(sessionData));
+
+      if (supabaseClient && profile.email) {
+        await supabaseClient
+          .from("members")
+          .upsert(
+            {
+              username: profile.username,
+              legal_name: profile.legal_name || "",
+              email: profile.email.toLowerCase(),
+              phone: profile.phone || "",
+              pin: profile.pin || "",
+              active_device_id: deviceId,
+              status: "approved",
+              rules_agreed: true
+            },
+            { onConflict: "email" }
+          );
+      }
+    }
+
+    function openAuthModal(defaultTab = "pin") {
+      // Already logged in -> show quick status & sign out
       if (isAdminUser || currentMember) {
         document.getElementById("modalBody").innerHTML = `
-          <h3 style="margin-bottom:8px;">Account Status</h3>
+          <h3 style="margin-bottom:8px;">Signed In</h3>
           <p style="font-size:14px;color:#334155;margin-bottom:14px;">
-            Signed in as <strong>${isAdminUser ? "Dustin Stacks (Admin)" : "@" + currentMember.username}</strong>
+            Active session: <strong>${isAdminUser ? "Dustin Stacks (Admin)" : "@" + currentMember.username}</strong><br/>
+            <span style="font-size:12px;color:#16a34a;">You will stay signed in on this device until you tap Sign Out or sign in on a new device.</span>
           </p>
-          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="hideDetailModal();openProfile();">Open Profile Settings</button>
+          ${isAdminUser ? `<button class="btn-dark" style="width:100%;margin-bottom:8px;" onclick="hideDetailModal();openAdminControls();">Open Admin Controls</button>` : ""}
           <button class="btn-danger" style="width:100%;" onclick="signOutAll()">Sign Out</button>
         `;
         document.getElementById("detailModal").classList.remove("hidden");
         return;
       }
 
+      // Check if this device previously verified a PIN and just logged out -> 1-tap instant sign-in without re-entering PIN
+      const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
+      const trustedHtml = trusted ? `
+        <div class="trusted-banner">
+          <div style="font-size:12px;font-weight:800;color:#065f46;margin-bottom:4px;">&#9989; Recognized Device</div>
+          <div style="font-size:13px;color:#1e293b;margin-bottom:10px;">
+            Welcome back, <strong>${trusted.isAdmin || trusted.email === ADMIN_EMAIL ? "Admin (DS)" : "@" + trusted.username}</strong>! No PIN needed on this device.
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="instantTrustedLogin()">One-Tap Sign In Now</button>
+        </div>
+      ` : "";
+
       document.getElementById("modalBody").innerHTML = `
-        <h3 style="margin-bottom:6px;">Stacks Goods Member Access</h3>
+        <h3 style="margin-bottom:6px;">Stacks Goods Access</h3>
         <p style="font-size:12px;color:#475569;margin-bottom:12px;">
           Open to all ages (under 18 with parent or guardian consent).
         </p>
+
+        ${trustedHtml}
+
         <div class="tab-row">
-          <button class="tab-btn ${defaultTab === "signin" ? "active" : ""}" id="tabSignin" onclick="switchAuthTab('signin')">Sign In (PIN)</button>
-          <button class="tab-btn ${defaultTab === "join" ? "active" : ""}" id="tabJoin" onclick="switchAuthTab('join')">Join / Set PIN</button>
+          <button class="tab-btn ${defaultTab === "pin" ? "active" : ""}" id="tabPin" onclick="switchAuthTab('pin')">PIN Access</button>
+          <button class="tab-btn ${defaultTab === "join" ? "active" : ""}" id="tabJoin" onclick="switchAuthTab('join')">New Member Join</button>
           <button class="tab-btn ${defaultTab === "forgot" ? "active" : ""}" id="tabForgot" onclick="switchAuthTab('forgot')">Forgot PIN</button>
         </div>
 
-        <div id="paneSignin" class="${defaultTab === "signin" ? "" : "hidden"}">
+        <div id="panePin" class="${defaultTab === "pin" ? "" : "hidden"}">
           <div class="form-group">
-            <label>Username, Email, or Cell Number</label>
-            <input type="text" id="loginIdentifier" placeholder="Enter your username, email, or cell" />
+            <label>4-Digit PIN (or Username / Email + PIN on a new device)</label>
+            <input type="password" id="quickPinInput" maxlength="6" inputmode="numeric" placeholder="Enter your 4-digit PIN (e.g. 1309)" />
           </div>
           <div class="form-group">
-            <label>4-Digit PIN (leave blank if you haven't created a PIN yet)</label>
-            <input type="password" id="loginPin" maxlength="6" inputmode="numeric" placeholder="••••" />
+            <label>Username, Email, or Cell (optional if PIN is unique)</label>
+            <input type="text" id="quickIdentifierInput" placeholder="Username, email, or phone" />
           </div>
-          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="submitPinLogin()">Sign In</button>
-          <button class="btn-secondary" style="width:100%;" onclick="sendAdminMagicLink()">Admin Magic Link (dustinstack8181@gmail.com)</button>
+          <button class="btn-primary" style="width:100%;" onclick="submitPinAccess()">Sign In with PIN</button>
         </div>
 
         <div id="paneJoin" class="${defaultTab === "join" ? "" : "hidden"}">
@@ -459,11 +548,11 @@
             <input type="text" id="joinUsername" placeholder="e.g. TempeCollector" />
           </div>
           <div class="form-group">
-            <label>Full Legal Name (kept private for order tracking &amp; account recovery)</label>
+            <label>Full Legal Name (private — for verification &amp; order tracking)</label>
             <input type="text" id="joinLegalName" placeholder="First and Last Legal Name" />
           </div>
           <div class="form-group">
-            <label>Email Address (for verification &amp; PIN recovery)</label>
+            <label>Email Address (for verification &amp; recovery link)</label>
             <input type="email" id="joinEmail" placeholder="you@example.com" />
           </div>
           <div class="form-group">
@@ -483,41 +572,105 @@
 
         <div id="paneForgot" class="${defaultTab === "forgot" ? "" : "hidden"}">
           <p style="font-size:13px;color:#334155;margin-bottom:10px;line-height:1.45;">
-            Verify your <strong>Legal Name</strong> along with the <strong>Email or Cell Number</strong> on file to reset your PIN right away, or message Admin DS for an instant PIN override.
+            On a new device or forgot your PIN? Verify with your <strong>Phone Number + Legal Name</strong> to reset your PIN right now, or send an <strong>Email Sign-In Link</strong>.
           </p>
           <div class="form-group">
-            <label>Legal Name on File</label>
-            <input type="text" id="forgotLegalName" placeholder="Exact Legal Name" />
+            <label>Cell Phone Number on File</label>
+            <input type="tel" id="forgotPhone" placeholder="(480) 555-0199" />
           </div>
           <div class="form-group">
-            <label>Email or Cell Number on File</label>
-            <input type="text" id="forgotContact" placeholder="Email or phone number" />
+            <label>Full Legal Name on File</label>
+            <input type="text" id="forgotLegalName" placeholder="Exact Legal Name" />
           </div>
           <div class="form-group">
             <label>New 4-Digit PIN</label>
             <input type="password" id="forgotNewPin" maxlength="6" inputmode="numeric" placeholder="Enter new PIN" />
           </div>
-          <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="submitForgotPinReset()">Verify &amp; Set New PIN</button>
-          <button class="btn-secondary" style="width:100%;" onclick="requestAdminPinHelp()">Request Admin PIN Reset Override</button>
+          <button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="submitPhonePinReset()">Verify Phone &amp; Reset PIN</button>
+
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
+
+          <div class="form-group">
+            <label>Or Sign In via Email Magic Link</label>
+            <input type="email" id="forgotEmailLink" placeholder="Enter your email address" />
+          </div>
+          <button class="btn-secondary" style="width:100%;" onclick="sendRecoveryMagicLink()">Send Email Sign-In Link</button>
         </div>
       `;
       document.getElementById("detailModal").classList.remove("hidden");
     }
 
     function switchAuthTab(tab) {
-      ["signin", "join", "forgot"].forEach((t) => {
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
-        document.getElementById("pane" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      ["pin", "join", "forgot"].forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
+        document.getElementById("pane" + cap).classList.toggle("hidden", t !== tab);
       });
     }
 
-    async function sendAdminMagicLink() {
-      if (!supabaseClient) return;
-      const { error } = await supabaseClient.auth.signInWithOtp({
-        email: ADMIN_EMAIL,
-        options: { emailRedirectTo: "https://stacksgoods.com/" }
-      });
-      alert(error ? "Error: " + error.message : "Magic sign-in link sent to dustinstack8181@gmail.com!");
+    async function instantTrustedLogin() {
+      const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
+      if (!trusted) return;
+      await persistLoginSession(trusted);
+      await syncAuthState();
+      hideDetailModal();
+    }
+
+    async function submitPinAccess() {
+      const pin = document.getElementById("quickPinInput").value.trim();
+      const identifier = document.getElementById("quickIdentifierInput").value.trim().toLowerCase();
+
+      if (!pin) {
+        alert("Enter your 4-digit PIN.");
+        return;
+      }
+
+      // 1. Direct Admin PIN check (1309)
+      if (pin === ADMIN_DEFAULT_PIN && (!identifier || identifier === "admin" || identifier === ADMIN_EMAIL || identifier === "ds")) {
+        const adminProfile = {
+          username: "admin",
+          legal_name: "Dustin Stacks",
+          email: ADMIN_EMAIL,
+          pin: ADMIN_DEFAULT_PIN,
+          isAdmin: true
+        };
+        await persistLoginSession(adminProfile);
+        await syncAuthState();
+        hideDetailModal();
+        return;
+      }
+
+      // 2. Check Supabase members table by PIN (and optional username/email/phone)
+      if (supabaseClient) {
+        let query = supabaseClient.from("members").select("*").eq("pin", pin);
+        if (identifier) {
+          query = query.or(`username.ilike.${identifier},email.ilike.${identifier},phone.eq.${identifier}`);
+        }
+        const { data } = await query.limit(2);
+
+        if (data && data.length === 1) {
+          const member = data[0];
+          member.isAdmin = member.email?.toLowerCase() === ADMIN_EMAIL;
+          await persistLoginSession(member);
+          await syncAuthState();
+          hideDetailModal();
+          return;
+        } else if (data && data.length > 1) {
+          alert("More than one member shares that PIN—please also enter your username, email, or cell number below.");
+          return;
+        }
+      }
+
+      // 3. Check local profile if offline/not yet synced
+      const trusted = JSON.parse(localStorage.getItem(TRUSTED_KEY) || "null");
+      if (trusted && trusted.pin === pin) {
+        await persistLoginSession(trusted);
+        await syncAuthState();
+        hideDetailModal();
+        return;
+      }
+
+      alert("PIN not found. If you haven't created a PIN yet, tap 'New Member Join', or tap 'Forgot PIN' to reset with your phone number or email.");
     }
 
     async function submitMemberJoin() {
@@ -529,130 +682,82 @@
       const consent = document.getElementById("joinConsent").checked;
 
       if (!username || !legal_name || (!email && !phone) || !pin) {
-        alert("Please enter your public username, legal name, email or cell number, and a PIN.");
+        alert("Please fill in your public username, legal name, email or cell number, and a 4-digit PIN.");
         return;
       }
       if (!consent) {
-        alert("Please check the consent and marketplace rules box to continue.");
+        alert("Please check the consent box to continue.");
         return;
       }
 
       const memberObj = {
         username,
         legal_name,
-        email,
+        email: email || `${username.toLowerCase()}@stacksgoods.local`,
         phone,
         pin,
-        status: "approved",
-        rules_agreed: true
+        isAdmin: email === ADMIN_EMAIL
       };
 
-      if (supabaseClient) {
-        const { data, error } = await supabaseClient
-          .from("members")
-          .upsert(memberObj, { onConflict: "email" })
-          .select()
-          .maybeSingle();
-        if (!error && data) Object.assign(memberObj, data);
-      }
-
-      localStorage.setItem("stacks_member_session", JSON.stringify(memberObj));
+      await persistLoginSession(memberObj);
       await syncAuthState();
       await loadMemberCount();
       hideDetailModal();
-      alert(`Welcome to Stacks Goods, @${username}! Your profile is ready.`);
+      alert(`Welcome, @${username}! Your device is now remembered and you will stay signed in.`);
     }
 
-    async function submitPinLogin() {
-      const identifier = document.getElementById("loginIdentifier").value.trim().toLowerCase();
-      const pin = document.getElementById("loginPin").value.trim();
-
-      if (!identifier) {
-        alert("Enter your username, email, or cell number.");
-        return;
-      }
-
-      let found = null;
-      if (supabaseClient) {
-        const { data } = await supabaseClient
-          .from("members")
-          .select("*")
-          .or(`username.ilike.${identifier},email.ilike.${identifier},phone.eq.${identifier}`)
-          .limit(1);
-        if (data && data.length > 0) found = data[0];
-      }
-
-      if (!found) {
-        const localSaved = JSON.parse(localStorage.getItem("stacks_member_session") || "null");
-        if (
-          localSaved &&
-          (localSaved.username?.toLowerCase() === identifier ||
-            localSaved.email?.toLowerCase() === identifier ||
-            localSaved.phone === identifier)
-        ) {
-          found = localSaved;
-        }
-      }
-
-      // If no profile or no PIN created yet, open the Join / Set PIN tab so they can pick their username and set a PIN
-      if (!found || !found.pin) {
-        switchAuthTab("join");
-        if (identifier.includes("@")) document.getElementById("joinEmail").value = identifier;
-        else if (/\d{7,}/.test(identifier.replace(/\D/g, ""))) document.getElementById("joinPhone").value = identifier;
-        else document.getElementById("joinUsername").value = identifier;
-        alert("No PIN is set up for this account yet. Pick your public username and verify your details to set your PIN!");
-        return;
-      }
-
-      if (found.pin !== pin) {
-        alert("Incorrect PIN. Tap 'Forgot PIN' above to verify and reset your PIN.");
-        return;
-      }
-
-      localStorage.setItem("stacks_member_session", JSON.stringify(found));
-      await syncAuthState();
-      hideDetailModal();
-    }
-
-    async function submitForgotPinReset() {
+    async function submitPhonePinReset() {
+      const phone = document.getElementById("forgotPhone").value.trim();
       const legalName = document.getElementById("forgotLegalName").value.trim().toLowerCase();
-      const contact = document.getElementById("forgotContact").value.trim().toLowerCase();
       const newPin = document.getElementById("forgotNewPin").value.trim();
 
-      if (!legalName || !contact || !newPin) {
-        alert("Enter your legal name, email/cell on file, and your new PIN.");
+      if (!phone || !legalName || !newPin) {
+        alert("Enter your cell phone number on file, your legal name, and your new PIN.");
         return;
       }
 
+      const cleanPhone = phone.replace(/\D/g, "");
       if (supabaseClient) {
-        const { data } = await supabaseClient
-          .from("members")
-          .select("*")
-          .or(`email.ilike.${contact},phone.eq.${contact}`)
-          .limit(1);
+        const { data } = await supabaseClient.from("members").select("*");
+        const match = (data || []).find(
+          (m) =>
+            m.phone &&
+            m.phone.replace(/\D/g, "") === cleanPhone &&
+            m.legal_name &&
+            m.legal_name.trim().toLowerCase() === legalName
+        );
 
-        if (data && data.length > 0 && data[0].legal_name && data[0].legal_name.trim().toLowerCase() === legalName) {
-          await supabaseClient.from("members").update({ pin: newPin }).eq("id", data[0].id);
-          const updated = { ...data[0], pin: newPin };
-          localStorage.setItem("stacks_member_session", JSON.stringify(updated));
+        if (match) {
+          await supabaseClient.from("members").update({ pin: newPin }).eq("id", match.id);
+          const updated = { ...match, pin: newPin, isAdmin: match.email?.toLowerCase() === ADMIN_EMAIL };
+          await persistLoginSession(updated);
           await syncAuthState();
           hideDetailModal();
-          alert("Identity verified! Your PIN has been reset and you are signed in.");
+          alert("Phone verified! Your PIN has been reset and you are signed in.");
           return;
         }
       }
 
-      alert("Could not automatically match that Legal Name and Email/Cell on file. Tap 'Request Admin PIN Reset Override' so Admin DS can reset it for you.");
+      alert("Phone number and legal name did not match a member on file. Try the Email Sign-In Link below or ask Admin DS for a PIN reset override.");
     }
 
-    function requestAdminPinHelp() {
-      const contact = document.getElementById("forgotContact").value.trim() || "Member";
-      alert(`PIN reset request logged for ${contact}. Admin DS can reset your PIN immediately from Admin Controls.`);
+    async function sendRecoveryMagicLink() {
+      const email = document.getElementById("forgotEmailLink").value.trim().toLowerCase();
+      if (!email) {
+        alert("Enter your email address first.");
+        return;
+      }
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: "https://stacksgoods.com/" }
+      });
+      alert(error ? "Error: " + error.message : `Sign-in link sent to ${email}! Tap the link in your email to sign in.`);
     }
 
     async function signOutAll() {
       if (supabaseClient) await supabaseClient.auth.signOut();
-      localStorage.removeItem("stacks_member_session");
+      localStorage.removeItem(SESSION_KEY);
       currentUser = null;
       currentMember = null;
       isAdminUser = false;
@@ -748,7 +853,7 @@
       applySiteSettings();
       await syncAuthState();
       hideDetailModal();
-      alert("Storefront and wallpaper updated!");
+      alert("Storefront and wallpaper saved!");
     }
 
     async function adminOverrideMemberPin(memberId, username) {
@@ -889,7 +994,7 @@
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
     function openSellingHub() {
-      if (!isAdminUser && !currentMember) { openAuthModal("signin"); return; }
+      if (!isAdminUser && !currentMember) { openAuthModal("pin"); return; }
       alert("Opening Selling Hub...");
     }
     function openNewListing() {
@@ -898,8 +1003,7 @@
     }
     function openChats() { alert("Opening Member & Buyer Chats..."); }
     function openProfile() {
-      if (!isAdminUser && !currentMember) { openAuthModal("signin"); return; }
-      openAuthModal("signin");
+      openAuthModal("pin");
     }
   </script>
 </body>
