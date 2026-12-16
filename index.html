@@ -9,15 +9,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #eef3f8;
-      color: #1a2433;
+      background-color: #cbd5e1;
+      color: #0f172a;
       padding-bottom: 108px;
     }
     .hidden { display: none !important; }
     .top-header {
-      position: sticky; top: 0; z-index: 100; background: #ffffff;
+      position: sticky; top: 0; z-index: 100; background: #e2e8f0;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border-bottom: 1px solid #dce4ee; gap: 6px;
+      padding: 10px 12px; border-bottom: 1px solid #94a3b8; gap: 6px;
     }
     .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
     .avatar-circle {
@@ -30,54 +30,58 @@
     .brand-stack { display: flex; flex-direction: column; min-width: 0; flex: 1; overflow: hidden; }
     .brand-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
     .brand-name {
-      font-size: 15px; font-weight: 800; color: #1464b8;
+      font-size: 15px; font-weight: 800; color: #0f4c8a;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
     .admin-pill {
-      background: #fde8e8; color: #c81e1e; font-size: 9px; font-weight: 800;
+      background: #fecaca; color: #991b1b; font-size: 9px; font-weight: 800;
       padding: 2px 5px; border-radius: 999px; letter-spacing: 0.3px; flex-shrink: 0;
     }
-    .brand-location { font-size: 12px; color: #5c6b7e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-location { font-size: 12px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .auth-btn {
-      display: flex; align-items: center; gap: 5px; background: #ffffff;
-      border: 1.5px solid #cbd5e1; border-radius: 999px; padding: 6px 10px;
-      font-size: 12px; font-weight: 600; color: #1e293b; cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 5px; background: #cbd5e1;
+      border: 1.5px solid #94a3b8; border-radius: 999px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer; white-space: nowrap;
     }
     .menu-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #dce4ee;
-      background: #f8fafc; font-size: 16px; cursor: pointer; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #94a3b8;
+      background: #cbd5e1; font-size: 16px; color: #0f172a; cursor: pointer; flex-shrink: 0;
     }
     @media (max-width: 400px) {
       .brand-name { font-size: 14px; }
       .auth-btn { padding: 5px 8px; font-size: 11px; }
     }
-    .search-wrapper { background: #ffffff; padding: 8px 14px 12px; border-bottom: 1px solid #dce4ee; }
+    .search-wrapper { background: #e2e8f0; padding: 8px 14px 12px; border-bottom: 1px solid #94a3b8; }
     .search-box {
-      display: flex; align-items: center; background: #f1f5f9;
-      border: 1px solid #cbd5e1; border-radius: 999px; padding: 8px 14px; gap: 8px;
+      display: flex; align-items: center; background: #cbd5e1;
+      border: 1px solid #94a3b8; border-radius: 999px; padding: 8px 14px; gap: 8px;
     }
-    .search-box input { border: none; background: transparent; width: 100%; font-size: 14px; color: #1e293b; outline: none; }
+    .search-box input { border: none; background: transparent; width: 100%; font-size: 14px; color: #0f172a; outline: none; }
+    .search-box input::placeholder { color: #475569; }
     .main-container { max-width: 960px; margin: 14px auto 0; padding: 0 14px; }
     .store-card {
-      background: #ffffff; border-radius: 16px; overflow: hidden;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); text-align: center; padding-bottom: 18px;
+      background: #e2e8f0; border-radius: 16px; overflow: hidden;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); text-align: center; padding-bottom: 18px;
     }
     .hero-banner {
       position: relative;
       background: linear-gradient(135deg, #0b162c 0%, #162b4d 60%, #1e3a66 100%);
       background-size: cover; background-position: center;
-      color: #ffffff; padding: 40px 16px 56px; min-height: 175px;
+      color: #ffffff; width: 100%; aspect-ratio: 16 / 9; min-height: 215px; max-height: 430px;
       display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid #94a3b8;
     }
     .hero-banner.has-custom-wallpaper .hero-overlay { display: none; }
+    .hero-overlay { padding: 24px 16px; }
     .hero-overlay h1 { font-size: 38px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 10px rgba(0,0,0,0.45); }
     .hero-sub { color: #fbbf24; font-weight: 800; font-size: 13px; letter-spacing: 1.5px; margin-top: 2px; }
     .hero-tagline { margin-top: 10px; font-size: 14px; color: #e2e8f0; }
     .store-logo-ring {
       position: relative; z-index: 2;
-      width: 96px; height: 96px; margin: -48px auto 10px; border-radius: 50%;
-      background: #ffffff; padding: 4px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      width: 92px; height: 92px; margin: 14px auto 10px; border-radius: 50%;
+      background: #cbd5e1; padding: 4px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
     }
     .store-logo-inner {
       width: 100%; height: 100%; border-radius: 50%; background: #141b29; color: #ffffff;
@@ -93,126 +97,126 @@
       display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
       background: #1d9bf0; color: #ffffff; border-radius: 50%; font-size: 11px; vertical-align: middle;
     }
-    .store-meta { font-size: 13px; color: #64748b; margin-top: 4px; }
-    .policy-note { font-size: 12px; color: #475569; margin-top: 4px; font-weight: 600; }
+    .store-meta { font-size: 13px; color: #475569; margin-top: 4px; }
+    .policy-note { font-size: 12px; color: #334155; margin-top: 4px; font-weight: 700; padding: 0 12px; }
     .trust-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 8px; font-size: 13px; }
-    .rating-stars { color: #f59e0b; font-weight: 700; }
-    .rating-stars small { color: #64748b; font-weight: 500; }
-    .sync-status { color: #16a34a; font-weight: 600; }
+    .rating-stars { color: #d97706; font-weight: 700; }
+    .rating-stars small { color: #475569; font-weight: 500; }
+    .sync-status { color: #15803d; font-weight: 700; }
     .store-actions { display: flex; justify-content: center; gap: 8px; margin: 14px 12px 12px; flex-wrap: wrap; }
     .btn-primary, .btn-secondary, .btn-dark, .btn-danger, .btn-success {
       padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .btn-primary { background: #1464b8; color: #ffffff; border: none; }
     .btn-dark { background: #0f172a; color: #fbbf24; border: 1.5px solid #fbbf24; }
-    .btn-secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .btn-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .btn-secondary { background: #cbd5e1; color: #0f172a; border: 1px solid #94a3b8; }
+    .btn-danger { background: #fecaca; color: #991b1b; border: 1px solid #f87171; }
+    .btn-success { background: #bbf7d0; color: #166534; border: 1px solid #4ade80; }
     .store-stats {
-      display: flex; justify-content: center; gap: 14px; font-size: 13px; color: #475569;
-      border-top: 1px solid #f1f5f9; padding-top: 12px; margin: 0 16px; flex-wrap: wrap;
+      display: flex; justify-content: center; gap: 14px; font-size: 13px; color: #334155;
+      border-top: 1px solid #cbd5e1; padding-top: 12px; margin: 0 16px; flex-wrap: wrap;
     }
     .like-pill {
-      background: #fee2e2; color: #dc2626; border: none; border-radius: 999px;
+      background: #fecaca; color: #b91c1c; border: none; border-radius: 999px;
       padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .category-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 2px; scrollbar-width: none; }
     .category-bar::-webkit-scrollbar { display: none; }
     .cat-pill {
-      background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 7px 14px;
+      background: #e2e8f0; border: 1px solid #94a3b8; color: #1e293b; padding: 7px 14px;
       border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
     .cat-pill.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
     .listings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 680px) { .listings-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; } }
     .listing-card {
-      background: #ffffff; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); cursor: pointer;
+      background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.10); cursor: pointer;
       transition: transform 0.15s ease; display: flex; flex-direction: column;
     }
     .listing-card:hover { transform: translateY(-2px); }
-    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #e2e8f0; }
+    .listing-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #cbd5e1; }
     .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .ship-badge {
-      position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.85);
+      position: absolute; top: 8px; left: 8px; background: rgba(15, 23, 42, 0.88);
       color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
     }
     .listing-body { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
     .listing-price { font-size: 17px; font-weight: 800; color: #0f172a; }
     .listing-title { font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.3; }
-    .listing-sub { font-size: 11px; color: #64748b; }
+    .listing-sub { font-size: 11px; color: #475569; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 200;
       display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-card {
-      background: #ffffff; border-radius: 16px; max-width: 520px; width: 100%;
-      padding: 18px; position: relative; max-height: 88vh; overflow-y: auto;
+      background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 16px; max-width: 520px; width: 100%;
+      padding: 18px; position: relative; max-height: 88vh; overflow-y: auto; color: #0f172a;
     }
     .modal-close {
-      position: absolute; top: 12px; right: 14px; background: #f1f5f9; border: none;
+      position: absolute; top: 12px; right: 14px; background: #cbd5e1; border: 1px solid #94a3b8;
       width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; z-index: 5;
     }
     .form-group { margin-bottom: 12px; text-align: left; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-size: 14px; color: #0f172a; background: #f8fafc;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #94a3b8; border-radius: 10px;
+      font-size: 14px; color: #0f172a; background: #f1f5f9;
     }
-    .tab-row { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; overflow-x: auto; }
+    .tab-row { display: flex; gap: 5px; margin-bottom: 12px; border-bottom: 1px solid #94a3b8; padding-bottom: 8px; overflow-x: auto; }
     .tab-btn {
-      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #94a3b8;
+      background: #cbd5e1; color: #0f172a; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: #1464b8; color: #ffffff; border-color: #1464b8; }
     .trusted-banner {
-      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px;
+      background: #d1fae5; border: 1.5px solid #34d399; border-radius: 12px;
       padding: 12px; margin-bottom: 14px; text-align: left;
     }
     .admin-section {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      background: #cbd5e1; border: 1px solid #94a3b8; border-radius: 12px;
       padding: 12px; margin-bottom: 12px; text-align: left;
     }
     .admin-section h4 { font-size: 14px; color: #0f172a; margin-bottom: 8px; }
     .member-row {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-      padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;
+      padding: 9px 0; border-bottom: 1px solid #94a3b8; font-size: 12px;
     }
     .member-row:last-child { border-bottom: none; }
     .photo-preview-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .photo-preview-thumb {
-      width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1;
+      width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #94a3b8;
     }
     .comment-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      background: #cbd5e1; border: 1px solid #94a3b8; border-radius: 12px;
       padding: 12px; margin-top: 14px; text-align: left;
     }
     .comment-item {
-      padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px;
+      padding: 8px 0; border-bottom: 1px solid #94a3b8; font-size: 13px;
     }
     .comment-item:last-child { border-bottom: none; }
     .chat-bubble {
       padding: 9px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.4;
     }
-    .chat-mine { background: #dbeafe; color: #1e3a8a; margin-left: 22px; }
-    .chat-theirs { background: #f1f5f9; color: #0f172a; margin-right: 22px; }
+    .chat-mine { background: #bfdbfe; color: #1e3a8a; margin-left: 22px; }
+    .chat-theirs { background: #cbd5e1; color: #0f172a; margin-right: 22px; border: 1px solid #94a3b8; }
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #ffffff;
-      border-top: 1px solid #dce4ee; display: grid; grid-template-columns: repeat(5, 1fr);
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #e2e8f0;
+      border-top: 1px solid #94a3b8; display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: center; z-index: 150;
     }
     .nav-item {
       background: none; border: none; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
-      color: #475569; gap: 2px; cursor: pointer;
+      align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+      color: #334155; gap: 2px; cursor: pointer;
     }
-    .nav-item.active { color: #1464b8; }
+    .nav-item.active { color: #0f4c8a; }
     .nav-icon { font-size: 18px; }
     .fab-slot { display: flex; justify-content: center; align-items: center; }
     .fab-add {
       width: 52px; height: 52px; border-radius: 50%; background: #1464b8; color: #ffffff;
-      border: 4px solid #ffffff; font-size: 28px; line-height: 1; margin-top: -22px;
-      box-shadow: 0 4px 12px rgba(20, 100, 184, 0.35); cursor: pointer;
+      border: 4px solid #e2e8f0; font-size: 28px; line-height: 1; margin-top: -22px;
+      box-shadow: 0 4px 12px rgba(20, 100, 184, 0.4); cursor: pointer;
     }
   </style>
 </head>
@@ -624,14 +628,14 @@
       }
 
       const reasonBanner = promptReason ? `
-        <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:600;margin-bottom:12px;text-align:left;">
+        <div style="background:#dbeafe;border:1px solid #93c5fd;color:#1e3a8a;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:600;margin-bottom:12px;text-align:left;">
           ${promptReason}
         </div>
       ` : "";
 
       openModalWithHtml(`
         <h3 style="margin-bottom:4px;">Stacks Goods Access</h3>
-        <p style="font-size:12px;color:#475569;margin-bottom:10px;">
+        <p style="font-size:12px;color:#334155;margin-bottom:10px;">
           Browse freely anytime. Join or sign in to list items or message sellers.
         </p>
 
@@ -670,14 +674,14 @@
             <label>Create 4-Digit PIN</label>
             <input type="password" id="joinPin" maxlength="6" inputmode="numeric" placeholder="Choose a 4-digit PIN" />
           </div>
-          <p style="font-size:11px;color:#64748b;margin-bottom:10px;text-align:left;">
+          <p style="font-size:11px;color:#475569;margin-bottom:10px;text-align:left;">
             Open to all ages (under 18 with parent/guardian consent). Your device will be remembered automatically.
           </p>
           <button class="btn-primary" style="width:100%;" onclick="submitQuickJoin()">Create PIN &amp; Join</button>
         </div>
 
         <div id="paneForgot" class="hidden">
-          <p style="font-size:13px;color:#334155;margin-bottom:10px;line-height:1.45;">
+          <p style="font-size:13px;color:#1e293b;margin-bottom:10px;line-height:1.45;">
             Already added as a member without a PIN, or forgot your PIN? Enter your <strong>First &amp; Last Name</strong> and <strong>Email or Cell</strong> to create a new PIN right now:
           </p>
           <div class="form-group">
@@ -697,7 +701,7 @@
         </div>
 
         <div id="paneAsk" class="${defaultTab === "ask" ? "" : "hidden"}">
-          <p style="font-size:13px;color:#334155;margin-bottom:10px;line-height:1.45;">
+          <p style="font-size:13px;color:#1e293b;margin-bottom:10px;line-height:1.45;">
             Have a question before joining or need Admin DS to help with your account? Send a direct note to Admin below:
           </p>
           <div class="form-group">
@@ -933,7 +937,7 @@
       const who = isAdminUser ? "Dustin Stacks (Admin)" : (currentMember.legal_name || currentMember.username || "Member");
       openModalWithHtml(`
         <h3 style="margin-bottom:4px;">${who}</h3>
-        <p style="font-size:12px;color:#16a34a;margin-bottom:12px;">&#9989; Device remembered &bull; Signed in</p>
+        <p style="font-size:12px;color:#15803d;font-weight:700;margin-bottom:12px;">&#9989; Device remembered &bull; Signed in</p>
 
         <div class="tab-row">
           <button class="tab-btn active" id="profTabInfo" onclick="switchProfileTab('info')">My Info &amp; PIN</button>
@@ -1014,7 +1018,7 @@
       draftListingImages = [];
       openModalWithHtml(`
         <h3 style="margin-bottom:4px;">Post New Listing</h3>
-        <p style="font-size:12px;color:#475569;margin-bottom:12px;">
+        <p style="font-size:12px;color:#334155;margin-bottom:12px;">
           Add up to 5 photos. ${isAdminUser ? "Admin listings stay active until you mark them sold." : "Member listings stay active for 14 days."}
         </p>
         <div class="form-group">
@@ -1166,7 +1170,7 @@
         : allListings.filter((l) => l.seller_contact && l.seller_contact === myContact);
 
       if (!mine.length) {
-        container.innerHTML = `<p style="font-size:13px;color:#64748b;padding:12px 0;">No listings yet. Tap <strong>+ New Listing</strong> to post your first item.</p>`;
+        container.innerHTML = `<p style="font-size:13px;color:#475569;padding:12px 0;">No listings yet. Tap <strong>+ New Listing</strong> to post your first item.</p>`;
         return;
       }
 
@@ -1174,7 +1178,7 @@
         <div class="member-row">
           <div style="flex:1;">
             <strong>${item.title}</strong> — $${Number(item.price || 0).toLocaleString()}<br/>
-            <span style="color:#64748b;">${item.category} &bull; Status: <strong>${item.status || "active"}</strong></span>
+            <span style="color:#475569;">${item.category} &bull; Status: <strong>${item.status || "active"}</strong></span>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="openEditListingModal('${item.id}')">Edit</button>
@@ -1262,7 +1266,7 @@
       }
       openModalWithHtml(`
         <h3 style="margin-bottom:4px;">&#128172; Private Chats</h3>
-        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">
+        <p style="font-size:12px;color:#475569;margin-bottom:10px;">
           Message any member or seller directly. ${isAdminUser ? "Admin view shows all member conversations." : ""}
         </p>
         <div id="mainChatsContainer">Loading messages...</div>
@@ -1316,19 +1320,19 @@
                 <div style="font-size:11px;font-weight:700;margin-bottom:2px;">
                   ${m.sender_name} &rarr; ${m.recipient_name || m.recipient_key}
                   ${m.listing_title ? `(${m.listing_title})` : ""}
-                  ${m.edited ? `<span style="color:#d97706;">(edited)</span>` : ""}
+                  ${m.edited ? `<span style="color:#b45309;">(edited)</span>` : ""}
                 </div>
                 <div>${m.message}</div>
                 ${(isMine || isAdminUser) ? `
                   <div style="margin-top:4px;font-size:11px;">
                     <a href="javascript:void(0)" onclick="editPrivateMessage('${m.id}', '${containerId}')">Edit</a> &bull;
-                    <a href="javascript:void(0)" style="color:#dc2626;" onclick="deletePrivateMessage('${m.id}', '${containerId}')">Delete</a>
+                    <a href="javascript:void(0)" style="color:#b91c1c;" onclick="deletePrivateMessage('${m.id}', '${containerId}')">Delete</a>
                   </div>
                 ` : ""}
               </div>
             `;
           }).join("")
-        : `<p style="font-size:12px;color:#64748b;margin-bottom:10px;">No private messages yet. Start a conversation below!</p>`;
+        : `<p style="font-size:12px;color:#475569;margin-bottom:10px;">No private messages yet. Start a conversation below!</p>`;
 
       container.innerHTML = `
         <div style="max-height:220px;overflow-y:auto;margin-bottom:10px;padding-right:4px;">
@@ -1497,15 +1501,15 @@
       if (!supabaseClient) return;
       const { data: members } = await supabaseClient.from("members").select("*").order("created_at", { ascending: false });
       if (!members || !members.length) {
-        el.innerHTML = "<p style='font-size:12px;color:#64748b;'>No members yet.</p>";
+        el.innerHTML = "<p style='font-size:12px;color:#475569;'>No members yet.</p>";
         return;
       }
       el.innerHTML = members.map((m) => `
         <div class="member-row">
           <div style="flex:1;">
             <strong>${m.legal_name || m.username || "Member"}</strong><br/>
-            <span style="color:#64748b;">${m.email || ""} ${m.phone ? "• " + m.phone : ""}</span><br/>
-            <span style="color:#1464b8;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
+            <span style="color:#475569;">${m.email || ""} ${m.phone ? "• " + m.phone : ""}</span><br/>
+            <span style="color:#0f4c8a;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}')">Set PIN</button>
@@ -1553,14 +1557,14 @@
       if (!supabaseClient) return;
       const { data: inquiries } = await supabaseClient.from("admin_inquiries").select("*").order("created_at", { ascending: false }).limit(20);
       if (!inquiries || !inquiries.length) {
-        el.innerHTML = "<p style='font-size:12px;color:#64748b;'>No visitor questions yet.</p>";
+        el.innerHTML = "<p style='font-size:12px;color:#475569;'>No visitor questions yet.</p>";
         return;
       }
       el.innerHTML = inquiries.map((q) => `
         <div class="member-row">
           <div>
             <strong>${q.sender_contact}</strong><br/>
-            <span style="color:#334155;">${q.question}</span>
+            <span style="color:#1e293b;">${q.question}</span>
           </div>
         </div>
       `).join("");
@@ -1698,7 +1702,7 @@
     function renderListings(items) {
       const grid = document.getElementById("listingsGrid");
       if (!items.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;">No matching listings found.</p>`;
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#475569;padding:24px;">No matching listings found.</p>`;
         return;
       }
       grid.innerHTML = items.map((item) => {
@@ -1732,9 +1736,9 @@
       openModalWithHtml(`
         ${galleryHtml}
         <h3 style="font-size:20px;margin-bottom:4px;">${item.title}</h3>
-        <div style="font-size:22px;font-weight:800;color:#1464b8;margin-bottom:10px;">$${Number(item.price || 0).toLocaleString()}</div>
-        <p style="font-size:14px;color:#334155;line-height:1.5;margin-bottom:12px;">${item.description || ""}</p>
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;">
+        <div style="font-size:22px;font-weight:800;color:#0f4c8a;margin-bottom:10px;">$${Number(item.price || 0).toLocaleString()}</div>
+        <p style="font-size:14px;color:#1e293b;line-height:1.5;margin-bottom:12px;">${item.description || ""}</p>
+        <div style="background:#cbd5e1;border:1px solid #94a3b8;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;">
           <div><strong>Seller:</strong> ${item.seller_name || "Stacks Collectibles"}</div>
           <div><strong>Delivery / Pickup:</strong> ${item.shipping_info || "Ships via USPS or Local Pickup in Tempe, AZ"}</div>
           <div><strong>Accepted Payments:</strong> ${item.payment_methods || "Zelle, Venmo, Cash App, PayPal, or Cash at Pickup"}</div>
@@ -1750,7 +1754,7 @@
           <h4 style="font-size:14px;margin-bottom:6px;">&#128172; Public Item Comments (Auto-clears after 24h)</h4>
           <div id="listingCommentsList">Loading comments...</div>
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <input type="text" id="newCommentInput" placeholder="Ask a public question about this item..." style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;" />
+            <input type="text" id="newCommentInput" placeholder="Ask a public question about this item..." style="flex:1;padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;background:#f1f5f9;" />
             <button class="btn-primary" style="padding:8px 12px;font-size:12px;" onclick="postListingComment('${item.id}')">Post</button>
           </div>
         </div>
@@ -1786,7 +1790,7 @@
       }
 
       if (!comments.length) {
-        listEl.innerHTML = `<p style="font-size:12px;color:#64748b;">No comments in the last 24 hours.</p>`;
+        listEl.innerHTML = `<p style="font-size:12px;color:#475569;">No comments in the last 24 hours.</p>`;
         return;
       }
 
@@ -1795,7 +1799,7 @@
         <div class="comment-item">
           <strong>${c.author_name}:</strong> ${c.comment_text}
           ${(isAdminUser || (myName && c.author_name === myName))
-            ? `<a href="javascript:void(0)" style="color:#dc2626;font-size:11px;margin-left:6px;" onclick="deleteListingComment('${c.id}', '${listingId}')">Delete</a>`
+            ? `<a href="javascript:void(0)" style="color:#b91c1c;font-size:11px;margin-left:6px;" onclick="deleteListingComment('${c.id}', '${listingId}')">Delete</a>`
             : ""}
         </div>
       `).join("");
