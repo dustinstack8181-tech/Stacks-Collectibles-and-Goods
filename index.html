@@ -1483,47 +1483,67 @@
 
       const myName = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "Member");
       const myKey = isAdminUser ? ADMIN_EMAIL : (currentMember?.email || currentMember?.phone || myName);
+      const myKeyLower = (myKey || "").toLowerCase();
 
       let membersList = [];
       let messages = [];
+      let debugErrors = [];
 
       if (supabaseClient) {
-        const { data: mData } = await supabaseClient.from("members").select("id, legal_name, username, email, phone");
-        membersList = mData || [];
+        const { data: mData, error: mErr } = await supabaseClient.from("members").select("*");
+        if (mErr) {
+          debugErrors.push("Members error: " + mErr.message);
+        } else {
+          membersList = mData || [];
+        }
 
-        const { data: cData } = await supabaseClient
+        const { data: cData, error: cErr } = await supabaseClient
           .from("private_messages")
           .select("*")
-          .order("created_at", { ascending: true })
-          .limit(60);
-        const myKeyLower = (myKey || "").toLowerCase();
-        messages = (cData || []).filter((msg) =>
-          isAdminUser ||
-          (msg.sender_key || "").toLowerCase() === myKeyLower ||
-          (msg.recipient_key || "").toLowerCase() === myKeyLower ||
-          (msg.recipient_key || "").toLowerCase() === "all"
-        );
+          .limit(100);
+        if (cErr) {
+          debugErrors.push("Messages error: " + cErr.message);
+        } else {
+          const sorted = (cData || []).slice().sort((a, b) => {
+            const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+            const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+            return ta - tb;
+          });
+          messages = sorted.filter((msg) =>
+            isAdminUser ||
+            (msg.sender_key || "").toLowerCase() === myKeyLower ||
+            (msg.recipient_key || "").toLowerCase() === myKeyLower ||
+            (msg.recipient_key || "").toLowerCase() === "all"
+          );
+        }
       }
 
       const recipientOptions = [
         `<option value="${ADMIN_EMAIL}">Admin DS (Store Owner)</option>`,
         ...membersList
-          .filter((m) => (m.email || m.phone) && (m.email !== myKey && m.phone !== myKey))
+          .filter((m) => {
+            const val = (m.email || m.phone || m.legal_name || m.username || "").trim();
+            return val && val.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && val.toLowerCase() !== myKeyLower;
+          })
           .map((m) => {
-            const val = m.email || m.phone;
+            const val = (m.email || m.phone || m.legal_name || m.username || "").trim();
             const label = m.legal_name || m.username || val;
             return `<option value="${val}" ${presetRecipient === val ? "selected" : ""}>${label}</option>`;
           })
       ].join("");
 
+      const errorBanner = debugErrors.length
+        ? `<div style="background:#fee2e2;color:#991b1b;border:1px solid #f87171;border-radius:8px;padding:8px;font-size:11px;margin-bottom:8px;">${debugErrors.join("<br/>")}</div>`
+        : "";
+
       const threadHtml = messages.length
         ? messages.map((m) => {
-            const isMine = m.sender_key === myKey;
+            const isMine = (m.sender_key || "").toLowerCase() === myKeyLower;
             const msgBody = m.body || m.message || "";
             return `
               <div class="chat-bubble ${isMine ? "chat-mine" : "chat-theirs"}">
                 <div style="font-size:11px;font-weight:700;margin-bottom:2px;">
-                  ${m.sender_name} &rarr; ${m.recipient_name || m.recipient_key}
+                  ${m.sender_name || m.sender_key || "Member"} &rarr; ${m.recipient_name || m.recipient_key || "Admin DS"}
                   ${m.listing_title ? `(${m.listing_title})` : ""}
                   ${m.edited ? `<span style="color:#b45309;">(edited)</span>` : ""}
                 </div>
@@ -1540,6 +1560,7 @@
         : `<p style="font-size:12px;color:#475569;margin-bottom:10px;">No private messages yet. Start a conversation below!</p>`;
 
       container.innerHTML = `
+        ${errorBanner}
         <div style="max-height:220px;overflow-y:auto;margin-bottom:10px;padding-right:4px;">
           ${threadHtml}
         </div>
