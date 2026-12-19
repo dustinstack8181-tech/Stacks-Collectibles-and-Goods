@@ -1496,11 +1496,12 @@
           .select("*")
           .order("created_at", { ascending: true })
           .limit(60);
+        const myKeyLower = (myKey || "").toLowerCase();
         messages = (cData || []).filter((msg) =>
           isAdminUser ||
-          msg.sender_key === myKey ||
-          msg.recipient_key === myKey ||
-          msg.recipient_key === "all"
+          (msg.sender_key || "").toLowerCase() === myKeyLower ||
+          (msg.recipient_key || "").toLowerCase() === myKeyLower ||
+          (msg.recipient_key || "").toLowerCase() === "all"
         );
       }
 
@@ -1572,7 +1573,8 @@
           sender_name: myName,
           recipient_key,
           recipient_name,
-          body: text
+          body: text,
+          message: text
         });
         if (error) { alert("Error sending message: " + error.message); return; }
         await createNotification(recipient_key, "chat", `Message from ${myName}`, text);
@@ -1586,7 +1588,7 @@
       const updatedText = prompt("Edit message:");
       if (!updatedText) return;
       if (supabaseClient) {
-        await supabaseClient.from("private_messages").update({ body: updatedText.trim(), edited: true }).eq("id", msgId);
+        await supabaseClient.from("private_messages").update({ body: updatedText.trim(), message: updatedText.trim(), edited: true }).eq("id", msgId);
       }
       await renderPrivateChatsInto(containerId);
     }
@@ -1752,10 +1754,12 @@
 
     async function adminApproveMember(memberId) {
       if (supabaseClient) {
-        await supabaseClient.from("members").update({ status: "approved" }).eq("id", memberId);
+        const { error } = await supabaseClient.from("members").update({ status: "approved" }).eq("id", memberId);
+        if (error) { alert("Could not approve member: " + error.message); return; }
       }
       await loadAdminMembersTab();
       await refreshNotifications();
+      alert("Member approved!");
     }
 
     async function adminAddMember() {
