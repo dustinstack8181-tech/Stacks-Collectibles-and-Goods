@@ -312,6 +312,7 @@
             &#128736; Admin Controls <span class="notif-badge hidden" id="adminBtnBadge">0</span>
           </button>
           <button class="btn-primary hidden" id="sellingHubBtn" onclick="openSellingHub()">&#128200; Selling Hub</button>
+          <button class="btn-primary" id="followStoreBtn" onclick="followStacksGoods()">&#11088; Follow</button>
           <button class="btn-secondary" onclick="openProfile()">&#128100; My Profile</button>
           <button class="btn-secondary" onclick="shareStore()">&#128279; Share</button>
         </div>
@@ -399,7 +400,8 @@
       store_location: "Tempe, AZ",
       policy_note: "Open to all ages • Under 18 welcome with parent or guardian consent",
       wallpaper_url: "",
-      logo_url: ""
+      logo_url: "",
+      facebook_url: ""
     };
 
     function getDeviceId() {
@@ -1663,6 +1665,10 @@
               <input type="text" id="adminLogoUrl" value="${siteSettings.logo_url || ""}" placeholder="Paste logo URL or choose file below" />
               <input type="file" accept="image/*" style="margin-top:6px;" onchange="handleAdminImageUpload(event, 'adminLogoUrl')" />
             </div>
+            <div class="form-group">
+              <label>Facebook Page URL (for Follow button)</label>
+              <input type="url" id="adminFacebookUrl" value="${siteSettings.facebook_url || ""}" placeholder="https://facebook.com/yourpage" />
+            </div>
             <button class="btn-primary" style="width:100%;" onclick="saveAdminStorefront()">Save &amp; Publish to Live Site</button>
           </div>
         </div>
@@ -1765,17 +1771,28 @@
             <span style="color:#0f4c8a;font-weight:700;">PIN: ${m.pin || "Not Set (Needs PIN)"}</span>
           </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
-            ${m.status === "pending" ? `<button class="btn-success" style="padding:4px 8px;font-size:11px;" onclick="adminApproveMember('${m.id}')">Approve</button>` : ""}
-            <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}')">Set PIN</button>
-            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMember('${m.id}')">Remove</button>
+            ${m.status === "pending" ? `<button class="btn-success" style="padding:4px 8px;font-size:11px;" onclick="adminApproveMember('${m.id || ""}', '${(m.email || "").replace(/'/g, "")}', '${(m.phone || "").replace(/'/g, "")}', '${(m.legal_name || m.username || "").replace(/'/g, "")}')">Approve</button>` : ""}
+            <button class="btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="adminOverrideMemberPin('${m.id || ""}', '${(m.legal_name || m.username || "Member").replace(/'/g, "")}', '${(m.email || "").replace(/'/g, "")}', '${(m.phone || "").replace(/'/g, "")}')">Set PIN</button>
+            <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="adminDeleteMember('${m.id || ""}', '${(m.email || "").replace(/'/g, "")}', '${(m.phone || "").replace(/'/g, "")}')">Remove</button>
           </div>
         </div>
       `).join("");
     }
 
-    async function adminApproveMember(memberId) {
+    function applyMemberMatchQuery(q, memberId, email, phone, nameFallback) {
+      const cleanId = (memberId && memberId !== "null" && memberId !== "undefined") ? memberId : "";
+      if (cleanId) return q.eq("id", cleanId);
+      if (email) return q.eq("email", email);
+      if (phone) return q.eq("phone", phone);
+      if (nameFallback) return q.eq("legal_name", nameFallback);
+      return q;
+    }
+
+    async function adminApproveMember(memberId, email = "", phone = "", nameFallback = "") {
       if (supabaseClient) {
-        const { error } = await supabaseClient.from("members").update({ status: "approved" }).eq("id", memberId);
+        let q = supabaseClient.from("members").update({ status: "approved" });
+        q = applyMemberMatchQuery(q, memberId, email, phone, nameFallback);
+        const { error } = await q;
         if (error) { alert("Could not approve member: " + error.message); return; }
       }
       await loadAdminMembersTab();
@@ -1807,10 +1824,12 @@
       await loadAdminMembersTab();
     }
 
-    async function adminDeleteMember(memberId) {
+    async function adminDeleteMember(memberId, email = "", phone = "") {
       if (!confirm("Remove this member from the directory?")) return;
       if (supabaseClient) {
-        await supabaseClient.from("members").delete().eq("id", memberId);
+        let q = supabaseClient.from("members").delete();
+        q = applyMemberMatchQuery(q, memberId, email, phone, "");
+        await q;
       }
       await loadMemberCount();
       await loadAdminMembersTab();
@@ -1860,6 +1879,7 @@
       siteSettings.policy_note = document.getElementById("adminPolicyNote").value.trim();
       siteSettings.wallpaper_url = document.getElementById("adminWallpaperUrl").value.trim();
       siteSettings.logo_url = document.getElementById("adminLogoUrl").value.trim();
+      siteSettings.facebook_url = (document.getElementById("adminFacebookUrl")?.value || "").trim();
 
       try {
         localStorage.setItem("stacks_site_settings", JSON.stringify(siteSettings));
@@ -1875,6 +1895,7 @@
             policy_note: siteSettings.policy_note,
             wallpaper_url: siteSettings.wallpaper_url,
             logo_url: siteSettings.logo_url,
+            facebook_url: siteSettings.facebook_url || "",
             updated_at: new Date().toISOString()
           });
         if (error) {
@@ -1889,11 +1910,13 @@
       alert("Storefront updates published live for all visitors and members!");
     }
 
-    async function adminOverrideMemberPin(memberId, displayName) {
+    async function adminOverrideMemberPin(memberId, displayName, email = "", phone = "") {
       const newPin = prompt(`Enter 4-digit PIN override for ${displayName}:`);
       if (!newPin) return;
       if (supabaseClient) {
-        const { error } = await supabaseClient.from("members").update({ pin: newPin.trim() }).eq("id", memberId);
+        let q = supabaseClient.from("members").update({ pin: newPin.trim() });
+        q = applyMemberMatchQuery(q, memberId, email, phone, displayName);
+        const { error } = await q;
         if (error) { alert("Error updating PIN: " + error.message); return; }
       }
       alert(`PIN for ${displayName} updated to ${newPin.trim()}.`);
@@ -2119,6 +2142,21 @@
       else { navigator.clipboard.writeText(window.location.href); alert("Listing link copied to clipboard!"); }
     }
     function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+    async function followStacksGoods() {
+      const who = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "A visitor");
+      if (supabaseClient) {
+        await createNotification(ADMIN_EMAIL, "pending_member", "New follower", `${who} clicked Follow on Stacks Collectibles & Goods.`);
+      }
+      const fb = (siteSettings.facebook_url || "").trim();
+      if (fb) {
+        alert("Thanks for following Stacks Collectibles & Goods! Opening our Facebook page...");
+        window.open(fb, "_blank", "noopener,noreferrer");
+      } else {
+        alert("Thanks for following Stacks Collectibles & Goods! You'll see updates here and on our Facebook page (Admin can set the Facebook URL in Admin Controls → Site & Theme).");
+      }
+    }
+
     function openProfile() { openAuthModal("pin"); }
   </script>
 </body>
