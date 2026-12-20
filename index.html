@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stacks Collectibles and Goods | Tempe, AZ</title>
+  <title>Stacksgoods.com | Tempe, AZ</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -253,7 +253,7 @@
       <div class="avatar-circle" id="userAvatar">SG</div>
       <div class="brand-stack">
         <div class="brand-row">
-          <span class="brand-name" id="headerStoreName">Stacks Collectibles</span>
+          <span class="brand-name" id="headerStoreName">Stacksgoods.com</span>
           <span class="admin-pill hidden" id="adminBadge">ADMIN</span>
         </div>
         <span class="brand-location" id="headerLocation">Tempe, AZ</span>
@@ -283,7 +283,7 @@
     <section class="store-card">
       <div class="hero-banner" id="heroBanner">
         <div class="hero-overlay">
-          <h1>STACKS</h1>
+          <h1>STACKSGOODS.COM</h1>
           <p class="hero-sub">COLLECTIBLES AND GOODS</p>
           <p class="hero-tagline">Where Rare Finds Meet Real Collectors</p>
         </div>
@@ -298,7 +298,7 @@
       </div>
 
       <div class="store-info">
-        <h2 id="mainStoreTitle">Stacks Collectibles and Goods <span class="verified-check">&#10004;</span></h2>
+        <h2 id="mainStoreTitle">Stacksgoods.com <span class="verified-check">&#10004;</span></h2>
         <p class="store-meta" id="storeMetaLine">Tempe, AZ &bull; Verified Seller</p>
         <p class="policy-note" id="policyNote">Open to all ages &bull; Under 18 welcome with parent or guardian consent</p>
 
@@ -396,7 +396,7 @@
     let modalHistoryDepth = 0;
     let allNotifications = [];
     let siteSettings = {
-      store_title: "Stacks Collectibles and Goods",
+      store_title: "Stacksgoods.com",
       store_location: "Tempe, AZ",
       policy_note: "Open to all ages • Under 18 welcome with parent or guardian consent",
       wallpaper_url: "",
@@ -553,6 +553,8 @@
 
     function applySiteSettings() {
       document.getElementById("mainStoreTitle").innerHTML = `${siteSettings.store_title} <span class="verified-check">&#10004;</span>`;
+      const hdrName = document.getElementById("headerStoreName");
+      if (hdrName) hdrName.textContent = siteSettings.store_title || "Stacksgoods.com";
       document.getElementById("headerLocation").textContent = siteSettings.store_location;
       if (siteSettings.policy_note) {
         document.getElementById("policyNote").textContent = siteSettings.policy_note;
@@ -1874,7 +1876,7 @@
     }
 
     async function saveAdminStorefront() {
-      siteSettings.store_title = document.getElementById("adminStoreTitle").value.trim() || "Stacks Collectibles and Goods";
+      siteSettings.store_title = document.getElementById("adminStoreTitle").value.trim() || "Stacksgoods.com";
       siteSettings.store_location = document.getElementById("adminStoreLocation").value.trim() || "Tempe, AZ";
       siteSettings.policy_note = document.getElementById("adminPolicyNote").value.trim();
       siteSettings.wallpaper_url = document.getElementById("adminWallpaperUrl").value.trim();
@@ -2146,14 +2148,14 @@
     async function followStacksGoods() {
       const who = isAdminUser ? "Admin DS" : (currentMember?.legal_name || currentMember?.username || "A visitor");
       if (supabaseClient) {
-        await createNotification(ADMIN_EMAIL, "pending_member", "New follower", `${who} clicked Follow on Stacks Collectibles & Goods.`);
+        await createNotification(ADMIN_EMAIL, "pending_member", "New follower", `${who} clicked Follow on Stacksgoods.com.`);
       }
       const fb = (siteSettings.facebook_url || "").trim();
       if (fb) {
-        alert("Thanks for following Stacks Collectibles & Goods! Opening our Facebook page...");
+        alert("Thanks for following Stacksgoods.com! Opening our Facebook page...");
         window.open(fb, "_blank", "noopener,noreferrer");
       } else {
-        alert("Thanks for following Stacks Collectibles & Goods! You'll see updates here and on our Facebook page (Admin can set the Facebook URL in Admin Controls → Site & Theme).");
+        alert("Thanks for following Stacksgoods.com! You'll see updates here and on our Facebook page (Admin can set the Facebook URL in Admin Controls → Site & Theme).");
       }
     }
 
